@@ -36,6 +36,7 @@ const CoreSyntax = (
         add(&mut map, import "./field.ks");
         add(&mut map, import "./if.ks");
         add(&mut map, import "./typeof.ks");
+        add(&mut map, import "./loop.ks");
         map
     );
 );

@@ -7,6 +7,23 @@ const Ast :: Type = @native "type Ast";
 impl syntax (true) = `(@native "true" :: Bool);
 impl syntax (false) = `(@native "false" :: Bool);
 
+impl syntax (loop ( $body )) = `(
+    unwindable loop_block (
+        @loop (
+            unwindable loop_body (
+                $body
+            )
+        )
+    )
+);
+
+impl syntax (break) = `(
+    unwind loop_block ();
+);
+impl syntax (continue) = `(
+    unwind loop_body ();
+);
+
 impl syntax ($arg |> $f) = `(
     # TODO eval order
     $f($arg)

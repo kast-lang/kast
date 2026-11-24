@@ -29,6 +29,7 @@ const ExprShape = newtype (
     }
     | :Scope Expr
     | :Quote QuoteExpr.t
+    | :Loop Expr
 );
 
 const Expr = Rc.t[newtype {

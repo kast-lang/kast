@@ -305,6 +305,11 @@ const Interpreter = (
                     eval(else_case)
                 )
             )
+            | :Loop ref body => (
+                @loop (
+                    eval(body);
+                )
+            )
         );
         result
     );
