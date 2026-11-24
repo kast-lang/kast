@@ -1,15 +1,13 @@
 const guess_number_game = () => (
     module:
     let picked = random.gen_range(1, 10);
-    # let mut first = true;
-    let mut first = 1 > 0;
+    let mut first = true;
     let go :: () -> () = () => (
         # debug.print(picked);
         # print("\n");
         let guess = io.prompt(if first then "Guess a number: " else "Guess again: ")
             |> parse;
-        # first = false;
-        first = 0 != 0;
+        first = false;
         # debug.print(guess);
         if picked < guess then (
             print("Picked number is less\n");
