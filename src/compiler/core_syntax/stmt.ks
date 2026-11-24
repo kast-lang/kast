@@ -9,7 +9,7 @@ const compile_stmt = (
         |> AstHelpers.expect_single_child(:None);
     {
         .shape = :Expr :Stmt compile[Expr](expr, .expected_ty = :None),
-        .ty = Ty.UNIT,
+        .ty = check_expected(Ty.UNIT, .expected_ty, .span = ast^.span),
     }
 );
 

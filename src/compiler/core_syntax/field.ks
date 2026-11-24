@@ -50,7 +50,7 @@ const compile_field = (
             .obj,
             .field,
         },
-        .ty = field_ty,
+        .ty = check_expected(field_ty, .expected_ty, .span = ast^.span),
     }
 );
 

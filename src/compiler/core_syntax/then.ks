@@ -23,9 +23,14 @@ const compile_then = (
         );
         &mut list |> ArrayList.push_back(compile[Expr](ast, .expected_ty));
     );
+    let ty = if len == 0 then (
+        check_expected(Ty.UNIT, .expected_ty, .span = ast^.span)
+    ) else (
+        list.[len - 1]^.ty
+    );
     {
         .shape = :Expr :Then list,
-        .ty = Ty.UNIT,
+        .ty,
     }
 );
 

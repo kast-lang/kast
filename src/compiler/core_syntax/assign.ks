@@ -15,7 +15,7 @@ const compile_assign = (
             .assignee,
             .value,
         },
-        .ty = Ty.UNIT,
+        .ty = check_expected(Ty.UNIT, .expected_ty, .span = ast^.span),
     }
 );
 

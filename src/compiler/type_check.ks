@@ -94,3 +94,14 @@ const type_check_impl = (
     );
     Inference.Var.unite(actual, expected, unite_shape);
 );
+
+const check_expected = (
+    actual :: Ty,
+    .expected_ty :: Option.t[Ty],
+    .span :: Span,
+) -> Ty => (
+    if expected_ty is :Some expected then (
+        type_check(.actual, .expected, .span);
+    );
+    actual
+);

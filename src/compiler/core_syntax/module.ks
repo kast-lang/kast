@@ -35,7 +35,7 @@ const compile_module = (
             .body,
             .bindings,
         },
-        .ty = module_ty,
+        .ty = check_expected(module_ty, .expected_ty, .span = ast^.span),
     }
 );
 

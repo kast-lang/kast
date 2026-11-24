@@ -84,7 +84,7 @@ const compile_apply = (
     );
     {
         .shape = :Expr :Apply { .f, .args },
-        .ty = f_ty^^.result,
+        .ty = check_expected(f_ty^^.result, .expected_ty, .span = ast^.span),
     }
 );
 

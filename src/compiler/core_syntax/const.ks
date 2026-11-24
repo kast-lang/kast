@@ -38,7 +38,7 @@ const compile_const = (
     );
     {
         .shape = :Expr expr_shape,
-        .ty = Ty.UNIT,
+        .ty = check_expected(Ty.UNIT, .expected_ty, .span = ast^.span),
     }
 );
 

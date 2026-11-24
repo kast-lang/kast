@@ -181,7 +181,7 @@ const compile_quote = (
     };
     {
         .shape = :Expr :Quote quote.go(quoted),
-        .ty = Ty.AST,
+        .ty = check_expected(Ty.AST, .expected_ty, .span = ast^.span),
     }
 );
 

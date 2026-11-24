@@ -88,7 +88,7 @@ const compile_impl_syntax = (
     );
     {
         .shape = :Expr :Unit,
-        .ty = Ty.UNIT,
+        .ty = check_expected(Ty.UNIT, .expected_ty, .span = ast^.span),
     }
 );
 

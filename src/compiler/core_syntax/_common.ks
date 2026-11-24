@@ -2,6 +2,7 @@ module:
 
 use (import "../_common.ks").*;
 use (import "../scope.ks").*;
+use (import "../type_check.ks").*;
 
 const CompileSpecific = [K] type (
     (&Ast.t, .root :: &Ast.Group, .expected_ty :: Option.t[Ty]) -> K
@@ -38,7 +39,7 @@ const impl_any_expr_syntax = (
         .expected_ty :: Option.t[Ty],
     ) -> AnyExpr,
 ) -> std.Ast => `(
-   const CompileTrait = [Self] newtype {
+    const CompileTrait = [Self] newtype {
         .compile :: (
             &Ast.t,
             .root :: &Ast.Group,

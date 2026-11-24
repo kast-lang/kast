@@ -9,6 +9,13 @@ const impl_for = (K :: Type) -> std.Ast => `(
         let { expr, ty } = root
             |> AstHelpers.expect_two_children(:Some { "expr", "type" });
         let ty = eval_ast_as_type(ty);
+        if expected_ty is :Some expected then (
+            type_check(
+                .actual = ty,
+                .expected,
+                .span = ast^.span,
+            );
+        );
         compile[K](expr, .expected_ty = :Some ty)
     )
 );
