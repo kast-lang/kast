@@ -80,6 +80,36 @@ const Native = (
         }))
     );
 
+    const init_parse = () => (
+        let name = "parse";
+        let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
+            if &args |> ArrayList.length != 1 then (
+                panic("Expected 1 arg");
+            );
+            let s = args.[0] |> expect_value.with_span.into_string;
+            let result = parse(&s |> RcStr.as_str);
+            Rc.new({
+                .shape = :Int result,
+                .ty = Ty.INT,
+            })
+        );
+        let ty = Ty.new_inferred(:Fn Rc.new({
+            .args = (
+                let mut args = ArrayList.new();
+                &mut args |> ArrayList.push_back(Ty.STRING);
+                args
+            ),
+            .result = Ty.INT,
+        }));
+        init_value(name, Rc.new({
+            .shape = :NativeFn {
+                .name = RcStr.allocate(name),
+                .@"impl",
+            },
+            .ty,
+        }))
+    );
+
     const init_print = () => (
         let name = "print";
         let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
@@ -99,6 +129,68 @@ const Native = (
                 args
             ),
             .result = Ty.UNIT,
+        }));
+        init_value(name, Rc.new({
+            .shape = :NativeFn {
+                .name = RcStr.allocate(name),
+                .@"impl",
+            },
+            .ty,
+        }))
+    );
+
+    const init_prompt = () => (
+        let name = "prompt";
+        let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
+            if &args |> ArrayList.length != 1 then (
+                panic("Expected 1 arg");
+            );
+            let s = args.[0] |> expect_value.with_span.into_string;
+            let result = std.io.input(&s |> RcStr.as_str);
+            Rc.new({
+                .shape = :String RcStr.from_String(result),
+                .ty = Ty.STRING,
+            })
+        );
+        let ty = Ty.new_inferred(:Fn Rc.new({
+            .args = (
+                let mut args = ArrayList.new();
+                &mut args |> ArrayList.push_back(Ty.STRING);
+                args
+            ),
+            .result = Ty.STRING,
+        }));
+        init_value(name, Rc.new({
+            .shape = :NativeFn {
+                .name = RcStr.allocate(name),
+                .@"impl",
+            },
+            .ty,
+        }))
+    );
+
+    const init_random = () => (
+        let name = "random.gen_range";
+        let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
+            if &args |> ArrayList.length != 2 then (
+                panic("Expected 2 args");
+            );
+            let min = args.[0] |> expect_value.with_span.into_int;
+            let max = args.[1] |> expect_value.with_span.into_int;
+            let result = std.random.gen_range(.min, .max);
+            Rc.new({
+                .shape = :Int result,
+                .ty = Ty.INT,
+            })
+        );
+        let ty = Ty.new_inferred(:Fn Rc.new({
+            .args = (
+                let mut args = ArrayList.new();
+                &mut args |> ArrayList.push_back(Ty.INT);
+                &mut args |> ArrayList.push_back(Ty.INT);
+                args
+            ),
+            .result = Ty.INT,
         }));
         init_value(name, Rc.new({
             .shape = :NativeFn {
@@ -156,8 +248,11 @@ const Native = (
         init_cmp_op("!=", (a, b) => a != b);
         init_cmp_op(">=", (a, b) => a >= b);
         init_cmp_op(">", (a, b) => a > b);
+        init_parse();
         init_print();
+        init_prompt();
         init_debug_print();
+        init_random();
         map
     );
 

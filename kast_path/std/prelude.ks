@@ -7,6 +7,11 @@ const Ast :: Type = @native "type Ast";
 impl syntax (true) = `(@native "true" :: Bool);
 impl syntax (false) = `(@native "false" :: Bool);
 
+impl syntax ($arg |> $f) = `(
+    # TODO eval order
+    $f($arg)
+);
+
 const op = (
     module:
 
@@ -24,12 +29,12 @@ impl syntax ($a / $b) = `(op.div($a, $b));
 const cmp = (
     module:
 
-    const less :: (Int, Int) -> Int = @native "<";
-    const less_or_equal :: (Int, Int) -> Int = @native "<=";
-    const equal :: (Int, Int) -> Int = @native "==";
-    const not_equal :: (Int, Int) -> Int = @native "!=";
-    const greater_or_equal :: (Int, Int) -> Int = @native ">=";
-    const greater :: (Int, Int) -> Int = @native ">";
+    const less :: (Int, Int) -> Bool = @native "<";
+    const less_or_equal :: (Int, Int) -> Bool = @native "<=";
+    const equal :: (Int, Int) -> Bool = @native "==";
+    const not_equal :: (Int, Int) -> Bool = @native "!=";
+    const greater_or_equal :: (Int, Int) -> Bool = @native ">=";
+    const greater :: (Int, Int) -> Bool = @native ">";
 );
 
 impl syntax ($a < $b) = `(cmp.less($a, $b));
@@ -43,9 +48,18 @@ const io = (
     module:
 
     const print :: String -> () = @native "print";
+    const prompt :: String -> String = @native "prompt";
 );
 
 const print = io.print;
+
+const parse :: String -> Int = @native "parse";
+
+const random = (
+    module:
+
+    const gen_range :: (Int, Int) -> Int = @native "random.gen_range";
+);
 
 const debug = (
     module:
