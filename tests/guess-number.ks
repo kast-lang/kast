@@ -1,9 +1,15 @@
 const guess_number_game = () => (
     let picked = random.gen_range(1, 10);
     let mut first = true;
-    @loop (
-        let guess = io.prompt(if first then "Guess a number: " else "Guess again: ")
-            |> parse;
+    loop (
+        let guess_str = io.prompt(
+            if first then (
+                "Guess a number: "
+            ) else (
+                "Guess again: "
+            )
+        );
+        let guess = guess_str |> parse;
         first = false;
         if picked < guess then (
             print("Picked number is less\n");
@@ -11,7 +17,7 @@ const guess_number_game = () => (
             print("Picked number is greater\n");
         ) else (
             print("You guessed!\n");
-            # break;
+            break;
         );
     );
 );

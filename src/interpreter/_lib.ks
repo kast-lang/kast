@@ -310,6 +310,36 @@ const Interpreter = (
                     eval(body);
                 )
             )
+            | :Unwindable {
+                .token = ref token,
+                .body = ref body,
+            } => (
+                unwindable raw_token (
+                    with Scope.Context = Scope.new(
+                        .parent = :Some (@current Scope.Context),
+                    );
+                    pattern_match_and_inject_bindings(
+                        token,
+                        Place.init(Rc.new({
+                            .shape = :UnwindToken {
+                                .id = Id.gen(),
+                                .raw = raw_token,
+                            },
+                            .ty = token^^.ty,
+                        })),
+                    );
+                    eval(body)
+                )
+            )
+            | :Unwind {
+                .token = ref token,
+                .value = ref value,
+            } => (
+                let token = eval(token)
+                    |> expect_value.into_unwind_token(.span = token^^.span);
+                let value = eval(value);
+                unwind (token.raw) value
+            )
         );
         result
     );

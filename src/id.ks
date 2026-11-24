@@ -1,3 +1,5 @@
+use (import "./output.ks").*;
+
 module:
 
 const Id = newtype {
@@ -36,5 +38,9 @@ impl Id as module = (
         let raw = next_id^;
         next_id^ += 1;
         { .raw }
+    );
+
+    const print = (self :: &Id) => (
+        locked_output.write_str(&to_string(self^.raw) |> as_str);
     );
 );

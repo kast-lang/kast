@@ -10,7 +10,7 @@ const compile_loop = (
     let body = compile[Expr](body, .expected_ty = :Some Ty.UNIT);
     {
         .shape = :Expr :Loop body,
-        .ty = expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred),
+        .ty = unreachable_ty(.expected_ty)
     }
 );
 

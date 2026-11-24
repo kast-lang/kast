@@ -37,6 +37,8 @@ const CoreSyntax = (
         add(&mut map, import "./if.ks");
         add(&mut map, import "./typeof.ks");
         add(&mut map, import "./loop.ks");
+        add(&mut map, import "./unwindable.ks");
+        add(&mut map, import "./unwind.ks");
         map
     );
 );

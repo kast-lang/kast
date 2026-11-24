@@ -10,7 +10,13 @@ const ValueShape = newtype (
     | :Tuple TupleValue
     | :NativeFn NativeFn
     | :Ast Ast.t
+    | :UnwindToken UnwindTokenValue
 );
+
+const UnwindTokenValue = newtype {
+    .id :: Id,
+    .raw :: std.UnwindToken[Value],
+};
 
 const TupleValue = newtype {
     .fields :: Tuple.t[Place],
@@ -66,6 +72,11 @@ impl ValueShape as module = (
             )
             | :Ast ref ast => (
                 Ast.print(ast);
+            )
+            | :UnwindToken { .id = ref id, .raw = _ } => (
+                locked_output.write_str("<unwind token ");
+                Id.print(id);
+                locked_output.write_str(">");
             )
         );
     );

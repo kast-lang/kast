@@ -30,6 +30,14 @@ const ExprShape = newtype (
     | :Scope Expr
     | :Quote QuoteExpr.t
     | :Loop Expr
+    | :Unwindable {
+        .token :: Pattern,
+        .body :: Expr,
+    }
+    | :Unwind {
+        .token :: Expr,
+        .value :: Expr,
+    }
 );
 
 const Expr = Rc.t[newtype {

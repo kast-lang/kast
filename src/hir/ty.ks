@@ -6,6 +6,7 @@ const TyShape = newtype (
     | :Type
     | :Fn FnTy
     | :Tuple TupleTy
+    | :UnwindToken Ty
     | :Ast
 );
 
@@ -68,6 +69,11 @@ impl TyShape as module = (
             | :Fn ref f => FnTy.print(f)
             | :Tuple ref t => TupleTy.print(t)
             | :Ast => locked_output.write_str("Ast")
+            | :UnwindToken ref ty => (
+                locked_output.write_str("UnwindToken[");
+                Ty.print(ty);
+                locked_output.write_str("]");
+            )
         );
     );
 );

@@ -105,3 +105,9 @@ const check_expected = (
     );
     actual
 );
+
+const unreachable_ty = (
+    .expected_ty :: Option.t[Ty],
+) -> Ty => (
+    expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred)
+);

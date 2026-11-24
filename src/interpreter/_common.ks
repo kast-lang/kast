@@ -60,6 +60,11 @@ const expect_value = (
     const into_string = include_ast impl_value_into("String", RcStr, `(String));
     const into_type = include_ast impl_value_into("Type", Ty, `(Type));
     const into_ast = include_ast impl_value_into("Ast", Ast.t, `(Ast));
+    const into_unwind_token = include_ast impl_value_into(
+        "unwind token",
+        UnwindTokenValue,
+        `(UnwindToken),
+    );
 
     const with_span = (
         module:
