@@ -273,7 +273,7 @@ const Compiler = (
         ),
         .ident = (name, .span, .expected_ty) => (
             let local = Scope.lookup(name, .span);
-            match local^.shape with (
+            let result = match local^.shape with (
                 | :Binding binding => (
                     if not binding^.mutable then (
                         let diagnostic = {
@@ -328,7 +328,15 @@ const Compiler = (
                     };
                     Diagnostic.report_and_unwind(diagnostic)
                 )
-            )
+            );
+            if expected_ty is :Some expected_ty then (
+                type_check(
+                    .actual = result^.ty,
+                    .expected = expected_ty,
+                    .span,
+                );
+            );
+            result
         ),
         .core_syntax = (core_syntax, ...args) => (
             core_syntax^.compile.assignee(...args)
@@ -366,11 +374,12 @@ const Compiler = (
                 .mutable = @current InMut,
                 .span,
             });
-            Rc.new({
+            let result = Rc.new({
                 .shape = :Binding binding,
                 .ty,
                 .span,
-            })
+            });
+            result
         ),
         .core_syntax = (core_syntax, ...args) => (
             core_syntax^.compile.pattern(...args)

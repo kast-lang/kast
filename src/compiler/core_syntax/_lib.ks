@@ -39,6 +39,7 @@ const CoreSyntax = (
         add(&mut map, import "./loop.ks");
         add(&mut map, import "./unwindable.ks");
         add(&mut map, import "./unwind.ks");
+        add(&mut map, import "./placeholder.ks");
         map
     );
 );
