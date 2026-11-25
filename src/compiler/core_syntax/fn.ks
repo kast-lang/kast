@@ -5,10 +5,15 @@ const compile_fn = (
     .root :: &Ast.Group,
     .expected_ty :: Option.t[Ty],
 ) -> AnyExpr => (
-    let expected_ty :: Option.t[type (&FnTy)] = expected_ty
+    let mut do_type_check = false;
+    let expected_fn_ty :: Option.t[type (&FnTy)] = expected_ty
         |> Option.and_then(expected_ty => with_return (
-            match &expected_ty |> Ty.ensure_inferred_or(() => return :None) with (
-                | &(:Fn ref ty) => :Some ty
+            let inferred = &expected_ty |> Ty.ensure_inferred_or(() => (
+                do_type_check = true;
+                return :None
+            ));
+            match inferred^ with (
+                | :Fn ref ty => :Some ty
                 | _ => (
                     let diagnostic = {
                         .severity = :Error,
@@ -36,8 +41,8 @@ const compile_fn = (
         .binary_rule_name = "core:comma",
         .trailing_or_leading_rule_name = :Some "core:trailing comma",
     ) |> ArrayList.from_iter;
-    if expected_ty is :Some expected_ty then (
-        let expected_args_len = &expected_ty^^.args |> ArrayList.length;
+    if expected_fn_ty is :Some expected_fn_ty then (
+        let expected_args_len = &expected_fn_ty^^.args |> ArrayList.length;
         let actual_args_len = &args_asts |> ArrayList.length;
         if expected_args_len != actual_args_len then (
             let diagnostic = {
@@ -56,12 +61,12 @@ const compile_fn = (
         );
     );
     for { i, arg } in args_asts |> ArrayList.into_iter |> std.iter.enumerate do (
-        let expected_arg_ty = expected_ty
-            |> Option.map(expected_ty => expected_ty^^.args.[i]);
+        let expected_arg_ty = expected_fn_ty
+            |> Option.map(expected_fn_ty => expected_fn_ty^^.args.[i]);
         &mut args |> ArrayList.push_back(compile[Pattern](arg, .expected_ty = expected_arg_ty));
     );
-    let expected_result_ty = expected_ty
-        |> Option.map(expected_ty => expected_ty^^.result);
+    let expected_result_ty = expected_fn_ty
+        |> Option.map(expected_fn_ty => expected_fn_ty^^.result);
     let result_type = &root^.children
         |> Tuple.get_named_opt(&RcStr.allocate("result"))
         |> Option.map(result_group => (
@@ -107,9 +112,19 @@ const compile_fn = (
             |> ArrayList.from_iter,
         .result = result_type,
     });
+    let ty = Ty.new_inferred(:Fn ty);
+    if do_type_check then (
+        if expected_ty is :Some expected_ty then (
+            type_check(
+                .actual = ty,
+                .expected = expected_ty,
+                .span = ast^.span,
+            );
+        );
+    );
     {
         .shape = :Expr :Fn { .args, .body },
-        .ty = Ty.new_inferred(:Fn ty),
+        .ty,
     }
 );
 
