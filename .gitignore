@@ -5,3 +5,4 @@
 .kast_history
 /*perf.data*
 /.clangd
+/a.out

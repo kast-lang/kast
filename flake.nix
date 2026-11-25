@@ -146,6 +146,7 @@
             -pthread
             -DKAST_DEBUG
           '';
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.raylib ];
         };
       });
 }
