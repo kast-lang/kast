@@ -24,18 +24,25 @@ const Repl = (
     const Args = (
         module:
 
-        const t = newtype {  };
+        const t = newtype {
+            .paths :: ArrayList.t[String],
+        };
 
-        const default = () -> t => {  };
+        const default = () -> t => {
+            .paths = ArrayList.new(),
+        };
 
         const parse = (start_index :: Int32) -> t => (
+            let mut paths = ArrayList.new();
             let mut i = start_index;
             while i < std.sys.argc() do (
                 let arg = std.sys.argv_at(i);
-                Diagnostic.abort(&format!("unexpected arg \(String.escape(arg))") |> as_str);
+                &mut paths |> ArrayList.push_back(
+                    Common.path_arg_for_syntax(arg, .@"syntax" = :None)
+                );
                 i += 1;
             );
-            {  }
+            { .paths }
         );
     );
 

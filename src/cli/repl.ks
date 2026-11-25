@@ -40,7 +40,22 @@ const Repl = (
             );
         );
         Common.with_compiler_interpreter(
-            () => run_with(.ruleset = &ruleset, .eval),
+            () => (
+                for path in &args.paths |> ArrayList.iter do (
+                    let source = Source.read(&SourcePath.parse(path |> as_str));
+                    let mut lexer = Lexer.new(source);
+                    let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));
+                    let parsed = Parser.parse(
+                        .ruleset = &ruleset,
+                        .entire_source_span = Source.entire_span(&source),
+                        .path = source.path,
+                        .token_stream = &mut token_stream,
+                    );
+                    let compiled = Compiler.compile[Expr](&parsed.ast, .expected_ty = :None);
+                    Interpreter.eval(&compiled);
+                );
+                run_with(.ruleset = &ruleset, .eval)
+            ),
         );
     );
 );

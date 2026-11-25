@@ -1,3 +1,5 @@
+module:
+
 use (import "../diagnostic.ks").*;
 use (import "../token_stream.ks").*;
 use (import "../source.ks").*;
@@ -10,8 +12,6 @@ use (import "../compiler/_lib.ks").*;
 use (import "../interpreter/_lib.ks").*;
 use (import "../hir/_lib.ks").*;
 use std.rc.Rc;
-
-module:
 
 const Common = (
     module:
