@@ -4,6 +4,8 @@ const Int :: Type = @native "type Int";
 const String :: Type = @native "type String";
 const Ast :: Type = @native "type Ast";
 
+impl syntax (@comment_out ($body)) = `();
+
 impl syntax (true) = `(@native "true" :: Bool);
 impl syntax (false) = `(@native "false" :: Bool);
 
