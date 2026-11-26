@@ -1690,7 +1690,7 @@ let impl_syntax : core_syntax =
                E_Fn { def; ty } |> init_expr span C.state
              in
              let impl = Interpreter.eval C.state.interpreter impl_expr in
-             Hashtbl.add C.state.custom_syntax_impls rule.id impl;
+             Hashtbl.replace C.state.custom_syntax_impls rule.id impl;
              const_expr (V_Unit |> Value.inferred ~span) span C.state
              |> Compiler.data_add Expr (impl_expr, impl) kind
            | _ ->
@@ -1717,7 +1717,7 @@ let impl_syntax : core_syntax =
                 Kast_default_syntax.ruleset
                 |> Kast_parser.Ruleset.find_rule_opt Global name
                 |> (function
-                 | Some rule -> Hashtbl.add C.state.custom_syntax_impls rule.id impl
+                 | Some rule -> Hashtbl.replace C.state.custom_syntax_impls rule.id impl
                  | None ->
                    Error.error span "Syntax rule not found: %a" String.print_debug name)
               | None -> Error.error name_expr.data.span "Name must be a string");

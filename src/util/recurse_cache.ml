@@ -33,14 +33,14 @@ module RecurseCache = struct
 
     let enter id cache : unit =
       let visit_count = cache |> visit_count id in
-      Hashtbl.add cache.visit_count id (visit_count + 1);
+      Hashtbl.replace cache.visit_count id (visit_count + 1);
       let current_depth = cache |> depth id in
-      Hashtbl.add cache.depth id (current_depth + 1)
+      Hashtbl.replace cache.depth id (current_depth + 1)
     ;;
 
     let exit id cache =
       let current_depth = cache |> depth id in
-      Hashtbl.add cache.depth id (current_depth - 1)
+      Hashtbl.replace cache.depth id (current_depth - 1)
     ;;
 
     let clear { visit_count; depth } =

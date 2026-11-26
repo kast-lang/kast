@@ -226,7 +226,22 @@ let rec import ?(prelude : bool = true) ~(span : span) (module C : S) (uri : Uri
   let result : State.imported = calculate_import ~prelude ~span (module C) uri in
   Log.trace (fun log ->
     log "imported (maybe cached) %a at %a" Uri.print uri Span.print span);
-  Hashtbl.add_seq C.state.custom_syntax_impls (Hashtbl.to_seq result.custom_syntax_impls);
+  Log.trace (fun log ->
+    log
+      "importing %d custom syntax impls (existing=%d) from %a into %a: %a"
+      (Hashtbl.length result.custom_syntax_impls)
+      (Hashtbl.length C.state.custom_syntax_impls)
+      Uri.print
+      uri
+      (Option.print Uri.print)
+      C.state.currently_compiled_file
+      (List.print Id.print)
+      (Hashtbl.to_seq result.custom_syntax_impls
+       |> List.of_seq
+       |> List.map (fun (id, _) -> id)));
+  Hashtbl.replace_seq
+    C.state.custom_syntax_impls
+    (Hashtbl.to_seq result.custom_syntax_impls);
   (* TODO what if its going to be evaluated in a different interpreter? *)
   C.state.interpreter.natives.by_name
   <- StringMap.union

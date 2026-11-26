@@ -649,7 +649,7 @@ and monomorphized_place ~span ~(state : state) (place : place) : place =
   | Some result -> result
   | None ->
     let result = Substitute_bindings.sub_place ~span ~state:(sub_here state) place in
-    Hashtbl.add state.monomorphization_state.place place.id result;
+    Hashtbl.replace state.monomorphization_state.place place.id result;
     result
 
 and monomorphized_value ~span ~(state : state) (id : Id.t) (value : value) : value =
@@ -657,7 +657,7 @@ and monomorphized_value ~span ~(state : state) (id : Id.t) (value : value) : val
   | Some ty -> ty
   | None ->
     let result = Substitute_bindings.sub_value ~span ~state:(sub_here state) value in
-    Hashtbl.add state.monomorphization_state.value id result;
+    Hashtbl.replace state.monomorphization_state.value id result;
     result
 
 and monomorphized_ty ~span ~(state : state) id ty : ty =
@@ -666,7 +666,7 @@ and monomorphized_ty ~span ~(state : state) id ty : ty =
   | None ->
     let ty = Substitute_bindings.sub_ty ~span ~state:(sub_here state) ty in
     Log.trace (fun log -> log "monomorphized ty at %a = %a" Span.print span Ty.print ty);
-    Hashtbl.add state.monomorphization_state.ty id ty;
+    Hashtbl.replace state.monomorphization_state.ty id ty;
     ty
 
 and monomorphized_ir_data_ty ~state (data : ir_data) : ty =
@@ -895,7 +895,7 @@ and eval_expr_native : state -> expr -> Types.expr_native -> value =
         Error.error expr.data.span "no native %a" String.print_debug native_expr;
         V_Error |> Value.inferred ~span
     in
-    Hashtbl.add state.monomorphization_state.native id value;
+    Hashtbl.replace state.monomorphization_state.native id value;
     value
 
 and eval_expr_module : state -> expr -> Types.expr_module -> value =

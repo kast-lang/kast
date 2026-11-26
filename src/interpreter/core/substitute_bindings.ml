@@ -73,7 +73,7 @@ module Impl = struct
       match Hashtbl.find_opt ctx.subs key with
       | None ->
         let subs = Inference.Var.Map.create () in
-        Hashtbl.add ctx.subs key subs;
+        Hashtbl.replace ctx.subs key subs;
         subs
       | Some subs -> subs
     in

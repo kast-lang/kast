@@ -399,7 +399,7 @@ module Var = struct
             new_id
             Int.print
             (Hashtbl.length map.by_recurse_id));
-        Hashtbl.add map.by_recurse_id new_id value;
+        Hashtbl.replace map.by_recurse_id new_id value;
         Log.trace (fun log ->
           log "varmap.add %a to map %a" Id.print new_id Id.print map.id);
         data.on_unite <- check_unite new_id :: data.on_unite

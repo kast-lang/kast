@@ -41,7 +41,7 @@ module InitAst = struct
         }
       in
       let result : Ast.t = { shape; data } in
-      Hashtbl.add ctx id result;
+      Hashtbl.replace ctx id result;
       result
 
   and init_string_part : Kast_ast.T.str_part -> Ast.str_part = function
@@ -132,7 +132,7 @@ module InitAstDefSite = struct
         }
       in
       let result : Ast.t = { shape; data } in
-      Hashtbl.add ctx.inited id result;
+      Hashtbl.replace ctx.inited id result;
       result
 
   and init_string_part : Ast.str_part -> Ast.str_part = function
