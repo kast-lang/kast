@@ -1,6 +1,6 @@
 use (import "./_common.ks").*;
 use (import "./scope.ks").*;
-use (import "./native.ks").*;
+use (import "./native/_lib.ks").*;
 use (import "./quote.ks").*;
 
 const super = @current_scope;
@@ -213,6 +213,25 @@ const Interpreter = (
         )
     );
 
+    const unsafe_cast = (value :: Value, ty :: Ty, .span :: Span) -> Value => (
+        match value^.shape with (
+            | _ => (
+                let diagnostic = {
+                    .severity = :Error,
+                    .source = :Interpreter,
+                    .span,
+                    .message = () => (
+                        Value.print(&value);
+                        locked_output.write_str(" can not be casted into ");
+                        Ty.print(&ty);
+                    ),
+                    .related = ArrayList.new(),
+                };
+                Diagnostic.report_and_unwind(diagnostic)
+            )
+        )
+    );
+
     const eval = (expr :: &Expr) -> Value => (
         let span = expr^^.span;
         let result = match expr^^.shape with (
@@ -339,6 +358,10 @@ const Interpreter = (
                     |> expect_value.into_unwind_token(.span = token^^.span);
                 let value = eval(value);
                 unwind (token.raw) value
+            )
+            | :UnsafeCast ref value => (
+                let value = eval(value);
+                unsafe_cast(value, expr^^.ty, .span)
             )
         );
         result

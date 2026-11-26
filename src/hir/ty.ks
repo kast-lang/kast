@@ -8,7 +8,13 @@ const TyShape = newtype (
     | :Tuple TupleTy
     | :UnwindToken Ty
     | :Ast
+    | :Opaque OpaqueTy
 );
+
+const OpaqueTy = newtype {
+    .id :: Id,
+    .name :: Option.t[RcStr],
+};
 
 const TupleTy = Rc.t[newtype {
     .fields :: Tuple.t[Ty],
@@ -73,6 +79,14 @@ impl TyShape as module = (
                 locked_output.write_str("UnwindToken[");
                 Ty.print(ty);
                 locked_output.write_str("]");
+            )
+            | :Opaque ref ty => (
+                locked_output.write_str("@opaque ");
+                if ty^.name is :Some ref name then (
+                    locked_output.write_escaped(name);
+                ) else (
+                    Id.print(&ty^.id);
+                );
             )
         );
     );

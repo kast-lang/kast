@@ -11,7 +11,10 @@ const ValueShape = newtype (
     | :NativeFn NativeFn
     | :Ast Ast.t
     | :UnwindToken UnwindTokenValue
+    | :NativeOpaque NativeOpaqueValue
 );
+
+const NativeOpaqueValue = @opaque_type "size_t";
 
 const UnwindTokenValue = newtype {
     .id :: Id,
@@ -77,6 +80,9 @@ impl ValueShape as module = (
                 locked_output.write_str("<unwind token ");
                 Id.print(id);
                 locked_output.write_str(">");
+            )
+            | :NativeOpaque _ => (
+                locked_output.write_str("<opaque>");
             )
         );
     );

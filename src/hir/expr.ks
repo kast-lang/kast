@@ -38,6 +38,7 @@ const ExprShape = newtype (
         .token :: Expr,
         .value :: Expr,
     }
+    | :UnsafeCast Expr
 );
 
 const Expr = Rc.t[newtype {

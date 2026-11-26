@@ -40,6 +40,8 @@ const CoreSyntax = (
         add(&mut map, import "./unwindable.ks");
         add(&mut map, import "./unwind.ks");
         add(&mut map, import "./placeholder.ks");
+        add(&mut map, import "./opaque.ks");
+        add(&mut map, import "./unsafe_cast.ks");
         map
     );
 );

@@ -27,24 +27,6 @@ const AstHelpers = (
         Diagnostic.report_and_unwind(diagnostic)
     );
 
-    const expect_string = (ast :: &Ast.t) -> RcStr => with_return (
-        if ast^.shape^ is :Token { .shape = ref shape, ... } then (
-            if shape^^ is :String { .contents, ... } then (
-                return contents;
-            );
-        );
-        let diagnostic = {
-            .severity = :Error,
-            .source = :Compiler,
-            .message = () => (
-                locked_output.write_str("Expected a string token");
-            ),
-            .span = ast^.span,
-            .related = ArrayList.new(),
-        };
-        Diagnostic.report_and_unwind(diagnostic)
-    );
-
     const expect_string_literal = (ast :: &Ast.t) -> RcStr => with_return (
         if ast^.shape^ is :Token { .shape = ref shape, ... } then (
             if shape^^ is :String { .contents, ... } then (

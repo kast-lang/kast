@@ -99,6 +99,7 @@
 @syntax "unary +" 45 @wrap never = "+" _;
 @syntax "with_return" 60 @wrap never = "with_return" " " body;
 @syntax "core:cast" 60.5 @wrap never = value " " "as" " " target;
+@syntax "core:unsafe_cast" 60.5 @wrap never = "@unsafe_cast" " " _;
 @syntax "core:ref" 61 @wrap never = "&" _ ->;
 @syntax "core:ref_mut" 61 @wrap never = "&" "mut" " " _ ->;
 @syntax "&str" 61 @wrap never = "&" "str";
@@ -109,10 +110,10 @@
 @syntax "core:apply" 70 @wrap never = <- f _=(@wrap if_any "(" ""/"\n\t" args:any ""/"\\\n" ")");
 @syntax "invoke_macro" 70 @wrap never = <- macro "!" _=(@wrap if_any "(" ""/"\n\t" ast:any ""/"\\\n" ")");
 @syntax "core:mut" 500 @wrap never = "mut" " " _;
-@syntax "core:type expr" 500 @wrap never = "type" " " _;
 @syntax "core:newtype" 500 @wrap never = "newtype" " " _;
 @syntax "core:typeof" 500 @wrap never = "typeof" " " _;
-@syntax "core:type" 500 @wrap never = "type";
+@syntax "core:type" 500 @wrap never = "type" expr=( " " "@expr" " " _ )?;
+@syntax "type expr" 500 @wrap never = "type" _;
 @syntax "true" 500 @wrap never = "true";
 @syntax "false" 500 @wrap never = "false";
 @syntax "loop" 500 @wrap if_any = "loop" " " "(" " "/"\n\t" _:any " "/"\\\n" ")";
@@ -124,6 +125,8 @@
 @syntax "claim" 500 @wrap never = "@claim" " " _;
 @syntax "core:auto_instantiate" 500 @wrap never = "@auto_instantiate" " " _;
 @syntax "core:loop" 500 @wrap if_any = "@loop" " " "(" " "/"\n\t" _:any " "/"\\\n" ")";
+@syntax "core:opaque" 800 @wrap never = "@opaque" name=(" " "@name" " " _ )?;
+@syntax "opaque_with_name" 800 @wrap never = "@opaque" name;
 @syntax "core:scope" 1000 @wrap if_any = "(" ""/"\n\t" _:any ""/"\\\n" ")";
 @syntax "core:record" 1000 @wrap if_any = "{" " "/"\n\t" _:any " "/"\\\n" "}";
 @syntax "core:placeholder" 1000 @wrap never = "_";

@@ -4,6 +4,8 @@ const Int :: Type = @native "type Int";
 const String :: Type = @native "type String";
 const Ast :: Type = @native "type Ast";
 
+impl syntax (@opaque $name) = `(@opaque @name $name);
+impl syntax (type $expr) = `(type @expr $expr);
 impl syntax (@comment_out ($body)) = `();
 
 impl syntax (true) = `(@native "true" :: Bool);
@@ -84,4 +86,14 @@ const debug = (
     module:
 
     const print :: Int -> () = @native "debug.print";
+);
+
+const ffi = (
+    module:
+
+    const Address = type @opaque "void*";
+    const DynamicLibrary = type @opaque;
+
+    const dlopen :: String -> DynamicLibrary = @native "ffi.dlopen";
+    const dlsym :: (DynamicLibrary, String) -> Address = @native "ffi.dlsym";
 );

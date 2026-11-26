@@ -60,6 +60,11 @@ const expect_value = (
     const into_string = include_ast impl_value_into("String", RcStr, `(String));
     const into_type = include_ast impl_value_into("Type", Ty, `(Type));
     const into_ast = include_ast impl_value_into("Ast", Ast.t, `(Ast));
+    const into_native_opaque = include_ast impl_value_into(
+        "native opaque",
+        NativeOpaqueValue,
+        `(NativeOpaque),
+    );
     const into_unwind_token = include_ast impl_value_into(
         "unwind token",
         UnwindTokenValue,
@@ -77,9 +82,12 @@ const expect_value = (
         );
 
         const into_int = (args :: ValueWithSpan) => expect_value.into_int(...args);
+        const into_bool = (args :: ValueWithSpan) => expect_value.into_bool(...args);
         const into_string = (args :: ValueWithSpan) => expect_value.into_string(...args);
         const into_type = (args :: ValueWithSpan) => expect_value.into_type(...args);
         const into_ast = (args :: ValueWithSpan) => expect_value.into_ast(...args);
+        const into_native_opaque = (args :: ValueWithSpan) => expect_value.into_native_opaque(...args);
+        const into_unwind_token = (args :: ValueWithSpan) => expect_value.into_unwind_token(...args);
 
         # include_ast impl_with_span(into_int);
         # include_ast impl_with_span(into_string);
