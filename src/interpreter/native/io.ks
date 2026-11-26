@@ -22,7 +22,7 @@ const init_print = () => (
     }));
     init_value(name, Rc.new({
         .shape = :NativeFn {
-            .name = RcStr.allocate(name),
+            .name = :Some RcStr.allocate(name),
             .@"impl",
         },
         .ty,
@@ -52,7 +52,7 @@ const init_prompt = () => (
     }));
     init_value(name, Rc.new({
         .shape = :NativeFn {
-            .name = RcStr.allocate(name),
+            .name = :Some RcStr.allocate(name),
             .@"impl",
         },
         .ty,

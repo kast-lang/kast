@@ -46,9 +46,11 @@ use (import "../diagnostic.ks").*;
 use (import "../ast.ks").*;
 use (import "../token.ks").*;
 use (import "../tuple.ks").*;
+use (import "../log.ks").*;
 use (import "../hir/_lib.ks").*;
 use (import "../rc_str.ks").*;
 use (import "../lazy.ks").*;
+use (import "../ffi.ks").*;
 use std.collections.OrdMap;
 use std.rc.Rc;
 

@@ -214,21 +214,177 @@ const Interpreter = (
     );
 
     const unsafe_cast = (value :: Value, ty :: Ty, .span :: Span) -> Value => (
+        let unable = (name :: &str) -> Never => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Interpreter,
+                .span,
+                .message = () => (
+                    locked_output.write_str("unable to use ");
+                    locked_output.write_str(name);
+                    locked_output.write_str(" in ffi");
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        );
+        let not_inferred = () => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Interpreter,
+                .span,
+                .message = () => (
+                    locked_output.write_str("couldn't infer cast target type");
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        );
+        let fail = () => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Interpreter,
+                .span,
+                .message = () => (
+                    Value.print(&value);
+                    locked_output.write_str(" can not be casted into ");
+                    Ty.print(&ty);
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        );
         match value^.shape with (
-            | _ => (
-                let diagnostic = {
-                    .severity = :Error,
-                    .source = :Interpreter,
-                    .span,
-                    .message = () => (
-                        Value.print(&value);
-                        locked_output.write_str(" can not be casted into ");
-                        Ty.print(&ty);
-                    ),
-                    .related = ArrayList.new(),
-                };
-                Diagnostic.report_and_unwind(diagnostic)
+            | :NativeOpaque opaque => (
+                let ty_shape = &ty |> Ty.ensure_inferred_or(not_inferred);
+                match ty_shape^ with (
+                    | :Fn fn_ty => (
+                        let {
+                            .args = ref arg_types,
+                            .result = ref result_ty,
+                        } = fn_ty^;
+                        let fn_ptr = @native "(void*)\(opaque)";
+                        let convert_type = (ty :: &Ty, .is_return :: Bool) -> ffi.Type => (
+                            let unable = s => unable(s) |> from_never;
+                            let ty = ty |> Ty.ensure_inferred_or(not_inferred);
+                            match ty^ with (
+                                | :Unit => (
+                                    if is_return then (
+                                        @native "ffi_type_void"
+                                    ) else (
+                                        unable("unit as arg")
+                                    )
+                                )
+                                | :Bool => @native "ffi_type_uchar"
+                                | :Int => @native "ffi_type_sint32"
+                                | :String => @native "ffi_type_pointer"
+                                | :Type => unable("type")
+                                | :Fn _ => unable("fn")
+                                | :Tuple _ => unable("tuple")
+                                | :UnwindToken _ => unable("unwind token")
+                                | :Ast => unable("ast")
+                                | :Opaque _ => unable("opaque")
+                            )
+                        );
+                        let ffi_result = convert_type(result_ty, .is_return = true);
+                        let mut ffi_args = ArrayList.new();
+                        for arg in arg_types |> ArrayList.iter do (
+                            &mut ffi_args |> ArrayList.push_back(
+                                convert_type(arg, .is_return = false)
+                            );
+                        );
+                        let mut ffi_args_as_ptrs = ArrayList.new();
+                        for arg in &ffi_args |> ArrayList.iter do (
+                            &mut ffi_args_as_ptrs |> ArrayList.push_back(arg);
+                        );
+                        let cif = ffi.prep_cif(
+                            @native "FFI_DEFAULT_ABI",
+                            &ffi_result,
+                            &ffi_args_as_ptrs |> ArrayList.as_slice,
+                        );
+                        let result_ty = result_ty^;
+                        let @"impl" = @move (
+                            args :: ArrayList.t[ValueWithSpan],
+                            .caller :: Span,
+                        ) -> Value => (
+                            Log.info!("calling ffi fn");
+                            let mut ffi_args = ArrayList.new();
+                            for &{ ref arg, .span = arg_span } in &args |> ArrayList.iter do (
+                                let unable = s => unable(s) |> from_never;
+                                let arg_ptr :: std.target.c.void_ptr = match arg^^.shape with (
+                                    | :Unit => unable("unit as arg")
+                                    | :Bool ref value => @native "\(value)"
+                                    | :Int ref value => (
+                                        Log.info!("arg int \(value^)");
+                                        @native "\(value)"
+                                    )
+                                    | :String ref s => (
+                                        # TODO leaks?
+                                        let c_string = std.target.c.C_String.from_str(s |> RcStr.as_str);
+                                        @native "\(Box.leak(Box.new(c_string)))"
+                                    )
+                                    | :Type _ => unable("type")
+                                    | :Fn _ => unable("fn")
+                                    | :Tuple _ => unable("tuple")
+                                    | :UnwindToken _ => unable("unwind token")
+                                    | :Ast _ => unable("ast")
+                                    | :NativeOpaque _ => unable("native opaque")
+                                );
+                                &mut ffi_args |> ArrayList.push_back(arg_ptr);
+                            );
+                            let call = result_ptr => (
+                                ffi.call(&cif, fn_ptr, result_ptr, &ffi_args |> ArrayList.as_slice);
+                            );
+                            let result_ty_shape = &result_ty
+                                |> Ty.ensure_inferred_or(() => panic("unreachable"));
+                            let unable = s => unable(s) |> from_never;
+                            let result_shape :: ValueShape = match result_ty_shape^ with (
+                                | :Unit => (
+                                    Log.info!("DO CALL");
+                                    call(@native "NULL");
+                                    :Unit
+                                )
+                                | :Bool => (
+                                    # TODO smaller than register - needs to be ffi_arg
+                                    let mut value = @native "#uninitialized";
+                                    call(@native "\(&mut value)");
+                                    :Bool value
+                                )
+                                | :Int => (
+                                    let mut value = @native "#uninitialized";
+                                    call(@native "\(&mut value)");
+                                    :Int value
+                                )
+                                | :String => (
+                                    let mut c_string = @native "#uninitialized";
+                                    call(@native "\(&mut c_string)");
+                                    :String RcStr.from_String(std.target.c.C_str.to_String(c_string))
+                                )
+                                | :Type => unable("type")
+                                | :Fn _ => unable("fn")
+                                | :Tuple _ => unable("tuple")
+                                | :UnwindToken _ => unable("unwind token")
+                                | :Ast => unable("ast")
+                                | :Opaque _ => unable("opaque")
+                            );
+                            Rc.new({
+                                .shape = result_shape,
+                                .ty = result_ty,
+                            })
+                        );
+                        Log.info!("constructed ffi fn");
+                        Rc.new({
+                            .shape = :NativeFn {
+                                .name = :None,
+                                .@"impl",
+                            },
+                            .ty,
+                        })
+                    )
+                    | _ => fail()
+                )
             )
+            | _ => fail()
         )
     );
 

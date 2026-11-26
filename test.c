@@ -1,4 +1,5 @@
 #include <dlfcn.h>
+#include <ffi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,6 +27,7 @@ void* load_symbol(void* lib, const char* name) {
 typedef struct {
     void* lib;
     ssize_t (*write)(int fd, const void* buf, size_t n);
+    void (*printf)(const char* fmt, int x);
 } libc;
 
 libc LIBC;
@@ -34,6 +36,7 @@ void load_libc(void) {
     // LIBC.lib = open_dynlib("libc.so.6");
     // LIBC.write = load_symbol(LIBC.lib, "write");
     LIBC.write = load_symbol(RTLD_DEFAULT, "write");
+    LIBC.printf = load_symbol(RTLD_DEFAULT, "printf");
 }
 
 void print(const char* s) {
@@ -78,6 +81,15 @@ void load_raylib(void) {
 int main(void) {
     load_libc();
     load_raylib();
+    {
+        int fd = fileno(stdout);
+        void* data = "Hello\n";
+        size_t len = strlen(data);
+        void* args[] = {&fd, &data, &len};
+        LIBC.write(fd, data, len);
+    }
+    LIBC.printf("int = %d\n", 123);
+    return 0;
     print("start\n");
     raylib.InitWindow(300, 300, "hi");
     print("window initialized\n");

@@ -118,6 +118,7 @@
             libunwind
             clang-tools
             tcc
+            libffi
           ];
           shellHook = ''
             echo Hello from Kast dev shell
@@ -141,7 +142,7 @@
             -Wfatal-errors
             -Wmissing-field-initializers
             -O1
-            -lbacktrace -lunwind -g -rdynamic
+            -lffi -lbacktrace -lunwind -g -rdynamic
             -fsanitize=address,undefined,leak
             -pthread
             -DKAST_DEBUG

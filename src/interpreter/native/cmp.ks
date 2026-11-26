@@ -21,7 +21,7 @@ const init_cmp_op = (name :: &str, f :: (Int, Int) -> Bool) => (
     }));
     init_value(name, Rc.new({
         .shape = :NativeFn {
-            .name = RcStr.allocate(name),
+            .name = :Some RcStr.allocate(name),
             .@"impl",
         },
         .ty,

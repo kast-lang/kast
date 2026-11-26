@@ -25,7 +25,7 @@ const init_gen_range = () => (
     }));
     init_value(name, Rc.new({
         .shape = :NativeFn {
-            .name = RcStr.allocate(name),
+            .name = :Some RcStr.allocate(name),
             .@"impl",
         },
         .ty,

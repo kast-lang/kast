@@ -113,7 +113,7 @@
 @syntax "core:newtype" 500 @wrap never = "newtype" " " _;
 @syntax "core:typeof" 500 @wrap never = "typeof" " " _;
 @syntax "core:type" 500 @wrap never = "type" expr=( " " "@expr" " " _ )?;
-@syntax "type expr" 500 @wrap never = "type" _;
+@syntax "type expr" 500 @wrap never = "type" " " _;
 @syntax "true" 500 @wrap never = "true";
 @syntax "false" 500 @wrap never = "false";
 @syntax "loop" 500 @wrap if_any = "loop" " " "(" " "/"\n\t" _:any " "/"\\\n" ")";

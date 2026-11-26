@@ -65,7 +65,7 @@ const init_dlopen = () => (
         );
         Rc.new({
             .shape = :NativeFn {
-                .name = RcStr.allocate(name),
+                .name = :Some RcStr.allocate(name),
                 .@"impl",
             },
             .ty = expected_ty,
@@ -153,7 +153,7 @@ const init_dlsym = () => (
         );
         Rc.new({
             .shape = :NativeFn {
-                .name = RcStr.allocate(name),
+                .name = :Some RcStr.allocate(name),
                 .@"impl",
             },
             .ty = expected_ty,
@@ -173,6 +173,7 @@ const init_dlsym = () => (
 
 () => (
     @native "#include <dlfcn.h>";
+    @native "#include <ffi.h>";
     init_dlopen();
     init_dlsym();
 )

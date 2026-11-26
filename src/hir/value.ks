@@ -47,7 +47,7 @@ const Fn = newtype {
 };
 
 const NativeFn = newtype {
-    .name :: RcStr,
+    .name :: Option.t[RcStr],
     .@"impl" :: (ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
 };
 
@@ -70,7 +70,10 @@ impl ValueShape as module = (
             | :Tuple ref t => TupleValue.print(t)
             | :NativeFn ref f => (
                 locked_output.write_str("<native ");
-                locked_output.write(&f^.name);
+                match f^.name with (
+                    | :Some ref name => locked_output.write(name)
+                    | :None => locked_output.write_str("fn")
+                );
                 locked_output.write_str(">")
             )
             | :Ast ref ast => (
