@@ -13,11 +13,7 @@ const compile_fn_type = (
         |> AstHelpers.expect_single_child(:None);
     let args_ast = args_ast |> AstHelpers.unwrap_optional("core:scope");
     let mut args = ArrayList.new();
-    for arg in Ast.iter_list(
-        args_ast,
-        .binary_rule_name = "core:comma",
-        .trailing_or_leading_rule_name = :Some "core:trailing comma",
-    ) do (
+    for arg in args_ast |> iter_comma_separated_list do (
         &mut args |> ArrayList.push_back(compile_type_expr(arg));
     );
     let result = compile_type_expr(result);

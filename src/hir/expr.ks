@@ -39,6 +39,9 @@ const ExprShape = newtype (
         .value :: Expr,
     }
     | :UnsafeCast Expr
+    | :Tuple {
+        .fields :: Tuple.t[Expr],
+    }
 );
 
 const Expr = Rc.t[newtype {
@@ -101,6 +104,9 @@ const TyExprShape = newtype (
     | :Fn {
         .args :: ArrayList.t[TyExpr],
         .result :: TyExpr,
+    }
+    | :Tuple {
+        .fields :: Tuple.t[TyExpr],
     }
 );
 

@@ -4,6 +4,16 @@ use (import "../_common.ks").*;
 use (import "../scope.ks").*;
 use (import "../type_check.ks").*;
 
+const iter_comma_separated_list = (
+    ast :: &Ast.t,
+) -> std.iter.Iterable[type (&Ast.t)] => (
+    Ast.iter_list(
+        ast,
+        .binary_rule_name = "core:comma",
+        .trailing_or_leading_rule_name = :Some "core:trailing comma",
+    )
+);
+
 const CompileSpecific = [K] type (
     (&Ast.t, .root :: &Ast.Group, .expected_ty :: Option.t[Ty]) -> K
 );

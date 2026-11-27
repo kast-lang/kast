@@ -36,11 +36,9 @@ const compile_fn = (
     let args_ast = args_ast
         |> AstHelpers.unwrap_optional("core:scope");
     let mut args = ArrayList.new();
-    let mut args_asts = Ast.iter_list(
-        args_ast,
-        .binary_rule_name = "core:comma",
-        .trailing_or_leading_rule_name = :Some "core:trailing comma",
-    ) |> ArrayList.from_iter;
+    let mut args_asts = args_ast
+        |> iter_comma_separated_list
+        |> ArrayList.from_iter;
     if expected_fn_ty is :Some expected_fn_ty then (
         let expected_args_len = &expected_fn_ty^^.args |> ArrayList.length;
         let actual_args_len = &args_asts |> ArrayList.length;

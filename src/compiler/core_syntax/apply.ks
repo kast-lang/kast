@@ -43,11 +43,8 @@ const compile_apply = (
     );
     let mut args = ArrayList.new();
     for { i, arg_ast } in (
-        Ast.iter_list(
-            args_ast,
-            .binary_rule_name = "core:comma",
-            .trailing_or_leading_rule_name = :Some "core:trailing comma",
-        )
+        args_ast
+            |> iter_comma_separated_list
             |> std.iter.enumerate
     ) do (
         if i >= &f_ty^^.args |> ArrayList.length then (

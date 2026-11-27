@@ -16,18 +16,14 @@ let EndDrawing :: () -> Bool = (
     @unsafe_cast ffi.dlsym(raylib, "EndDrawing")
 );
 
-@comment_out (
-    const Color = type {
-        .r :: UInt8,
-        .g :: UInt8,
-        .b :: UInt8,
-        .a :: UInt8,
-    };
-);
+const Color = type {
+    .r :: UInt8,
+    .g :: UInt8,
+    .b :: UInt8,
+    .a :: UInt8,
+};
 
-let ClearBackground :: (
-    UInt32,
-) -> () = (
+let ClearBackground :: Color -> () = (
     # let ClearBackground :: (color :: Color) -> () = (
     @unsafe_cast ffi.dlsym(raylib, "ClearBackground")
 );
@@ -35,6 +31,6 @@ let ClearBackground :: (
 InitWindow(300, 300, "hi");
 while not WindowShouldClose() do (
     BeginDrawing();
-    ClearBackground(0xffffaaaa);
+    ClearBackground({ .r = 200, .b = 200, .g = 255, .a = 255 });
     EndDrawing();
 );

@@ -25,6 +25,29 @@ const Tuple = (
         | :Name RcStr
     );
 
+    impl Member as module = (
+        module:
+
+        const index = (self :: Member) -> Option.t[Int32] => (
+            match self with (
+                | :Index i => :Some i
+                | :Name _ => :None
+            )
+        );
+
+        const name = (self :: Member) -> Option.t[RcStr] => (
+            match self with (
+                | :Index _ => :None
+                | :Name name => :Some name
+            )
+        );
+    );
+
+    const length = [T] (self :: &Tuple.t[T]) -> Int32 => (
+        (&self^.unnamed |> ArrayList.length)
+        + (&self^.name_order |> ArrayList.length)
+    );
+
     const get = [T] (
         self :: &Tuple.t[T],
         member :: Member,
