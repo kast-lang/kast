@@ -1,4 +1,5 @@
 #include <Kast/conv.h>
+#include <ctype.h>
 
 String Float32_to_String(Float32 x) {
     return Kast_asprintf("%g", x);
@@ -21,19 +22,58 @@ String Byte_to_String(Byte x) {
 }
 
 Int32 Int32_from_String(StringView s) {
-    // TODO negative, failures
-    Int32 result = 0;
-    for (size_t i = 0; i < s.length; i++) {
-        result = result * 10 + s.buf[i] - '0';
-    }
-    return result;
+    return Int64_from_String(s);
 }
 
 Int64 Int64_from_String(StringView s) {
-    // TODO negative, failures
     Int64 result = 0;
-    for (size_t i = 0; i < s.length; i++) {
-        result = result * 10 + s.buf[i] - '0';
+    size_t i = 0;
+    bool neg = false;
+    if (i == s.length) {
+        exit_with_error("failed to parse int64: can not be empty");
+    }
+    if (s.buf[i] == '-') {
+        neg = true;
+        i++;
+    }
+    if (i == s.length) {
+        exit_with_error("failed to parse int64: expected a digit after -");
+    }
+    if (!isdigit(s.buf[i])) {
+        exit_with_error("failed to parse int64: must start with digit");
+    }
+    Int64 base = 10;
+    if (i + 1 < s.length && s.buf[i] == '0' && s.buf[i + 1] == 'x') {
+        base = 16;
+        i += 2;
+    }
+    if (i + 1 < s.length && s.buf[i] == '0' && s.buf[i + 1] == 'o') {
+        base = 8;
+        i += 2;
+    }
+    if (i + 1 < s.length && s.buf[i] == '0' && s.buf[i + 1] == 'b') {
+        base = 2;
+        i += 2;
+    }
+    for (; i < s.length; i++) {
+        char c = s.buf[i];
+        Int64 digit;
+        if ('0' <= c && c <= '9') {
+            digit = c - '0';
+        } else if ('a' <= c && c <= 'z') {
+            digit = 10 + (c - 'a');
+        } else if ('A' <= c && c <= 'Z') {
+            digit = 10 + (c - 'A');
+        } else {
+            exit_with_error("expected %lld-base digit, got %c", base, c);
+        }
+        if (digit >= base) {
+            exit_with_error("expected %lld-base digit, %c is too big", base, c);
+        }
+        result = result * base + digit;
+    }
+    if (neg) {
+        result = -result;
     }
     return result;
 }
