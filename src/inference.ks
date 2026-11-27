@@ -1,5 +1,5 @@
 use (import "./dsu.ks").*;
-use (import "../output.ks").*;
+use (import "./output.ks").*;
 
 module:
 
