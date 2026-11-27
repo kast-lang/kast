@@ -4,7 +4,7 @@ const Int :: Type = @native "type Int";
 const String :: Type = @native "type String";
 const Ast :: Type = @native "type Ast";
 
-impl syntax (@opaque $name) = `(@opaque @name $name);
+impl syntax (@opaque$name) = `(@opaque @name $name);
 impl syntax (type $expr) = `(type @expr $expr);
 impl syntax (@comment_out ($body)) = `();
 
@@ -17,6 +17,20 @@ impl syntax (loop ( $body )) = `(
             unwindable loop_body (
                 $body
             )
+        )
+    )
+);
+
+impl syntax (not $x) = `(
+    if $x then false else true
+);
+
+impl syntax (while $condition do $body) = `(
+    loop (
+        if $condition then (
+            $body
+        ) else (
+            break;
         )
     )
 );
@@ -91,7 +105,7 @@ const debug = (
 const ffi = (
     module:
 
-    const Address = type @opaque "void*";
+    const Address = type @opaque"void*";
     const DynamicLibrary = type @opaque;
 
     const dlopen :: String -> DynamicLibrary = @native "ffi.dlopen";

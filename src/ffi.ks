@@ -5,6 +5,7 @@ const ffi = (
 
     const Cif = newtype {
         .raw :: @opaque_type "ffi_cif",
+        .needs_return_ffi_arg :: Bool,
         .return_type :: Type,
         .args :: ArrayList.t[Type],
         .args_as_ptrs :: ArrayList.t[type (&Type)],
@@ -19,6 +20,7 @@ const ffi = (
     ) -> Cif => (
         let mut cif :: Cif = {
             .raw = @native "#uninitialized",
+            .needs_return_ffi_arg = false,
             .return_type,
             .args,
             .args_as_ptrs = ArrayList.new(),
@@ -36,6 +38,11 @@ const ffi = (
         if @native "\(result) != FFI_OK" then (
             panic("prep_cif failed");
         );
+        if @native "\(&cif.return_type)->type != FFI_TYPE_VOID" then (
+            if @native "\(&cif.return_type)->size < sizeof(ffi_arg)" then (
+                cif.needs_return_ffi_arg = true;
+            );
+        );
         cif
     );
 
@@ -46,6 +53,12 @@ const ffi = (
         return_value :: std.target.c.void_ptr,
         args :: Slice.t[std.target.c.void_ptr],
     ) => (
-        @native "ffi_call(\(&cif^.raw), \(f), \(return_value), \(args.array))";
+        if cif^.needs_return_ffi_arg then (
+            let mut return_value_ffi_arg :: @opaque_type "ffi_arg" = @native "#uninitialized";
+            @native "ffi_call(\(&cif^.raw), \(f), \(&mut return_value_ffi_arg), \(args.array))";
+            @native "memcpy(\(return_value), \(&return_value_ffi_arg), \(&cif^.return_type)->size)";
+        ) else (
+            @native "ffi_call(\(&cif^.raw), \(f), \(return_value), \(args.array))";
+        );
     );
 );

@@ -338,7 +338,6 @@ const Interpreter = (
                                     :Unit
                                 )
                                 | :Bool => (
-                                    # TODO smaller than register - needs to be ffi_arg
                                     let mut value = @native "#uninitialized";
                                     call(@native "\(&mut value)");
                                     :Bool value

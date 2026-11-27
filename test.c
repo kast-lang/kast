@@ -96,6 +96,7 @@ ffi_cif prep_exit_cif(void) {
 }
 
 int main(int argc, const char* argv[]) {
+    printf("%zu\n", sizeof(ffi_arg));
     load_libc();
     {
         // LIBC.exit(67);

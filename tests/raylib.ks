@@ -4,13 +4,13 @@ let InitWindow :: (
     Int,
     String,
 ) -> () = @unsafe_cast ffi.dlsym(raylib, "InitWindow");
+let WindowShouldClose :: () -> Bool = @unsafe_cast ffi.dlsym(raylib, "WindowShouldClose");
+let BeginDrawing :: () -> Bool = @unsafe_cast ffi.dlsym(raylib, "BeginDrawing");
+let EndDrawing :: () -> Bool = @unsafe_cast ffi.dlsym(raylib, "EndDrawing");
 
 InitWindow(300, 300, "hi");
-@comment_out (
-    print("window initialized\n");
-    while not WindowShouldClose() do (
-        BeginDrawing();
-        # ClearBackground(RAYWHITE);
-        EndDrawing();
-    );
+while not WindowShouldClose() do (
+    BeginDrawing();
+    # ClearBackground(RAYWHITE);
+    EndDrawing();
 );
