@@ -12,21 +12,21 @@ const Compiler = (
     use (import "./core_syntax/_lib.ks").*;
     use (import "./custom_syntax.ks").*;
 
-    const State = newtype {
+    const State = Rc.t[newtype {
         .core_syntax :: CoreSyntax.Map,
         .custom_syntax :: OrdMap.t[RcStr, CustomSyntax],
-    };
+    }];
 
-    const StateContext = @context type (Rc.t[State]);
-    const Context = CompilerContext;
+    const StateContext = @context State;
+    const FnsContext = super.FnsContext;
     const InMut = super.InMut;
 
     const init = () -> {
-        .compiler :: CompilerContextT,
+        .fns :: Fns,
         .state :: State,
         .scope :: Scope.t,
     } => {
-        .compiler = {
+        .fns = {
             .inject_assignee_bindings = Scope.inject_assignee_bindings,
             .compile = {
                 .any_expr = compile[AnyExpr],
@@ -38,10 +38,10 @@ const Compiler = (
             },
             .impl_syntax,
         },
-        .state = {
+        .state = Rc.new({
             .core_syntax = CoreSyntax.init(),
             .custom_syntax = OrdMap.new(),
-        },
+        }),
         .scope = Scope.new(
             .parent = :None,
             .recursive = false,

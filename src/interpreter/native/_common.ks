@@ -2,17 +2,7 @@ module:
 
 use (import "../_common.ks").*;
 
-const Native = (
-    module:
-
-    const t = newtype {
-        .get :: (Ty, .span :: Span) -> Value,
-    };
-
-    const Map = OrdMap.t[RcStr, t];
-);
-
-const InitContext = @context type(&mut Native.Map);
+const InitContext = @context type (&mut Native.Map);
 
 const init_value = (
     name :: &str,

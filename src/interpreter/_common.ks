@@ -9,6 +9,12 @@ use (import "../hir/_lib.ks").*;
 use (import "../lazy.ks").*;
 use std.rc.Rc;
 
+const forward = (name :: std.Ast) -> std.Ast => `(
+    const $name = (...args) => (
+        (@current (@no_hygiene Interpreter).FnsContext).$name(...args)
+    );
+);
+
 const impl_value_into = (
     name :: &str,
     T :: std.Type,
@@ -98,12 +104,48 @@ const expect_value = (
     );
 );
 
-const InterpreterContextT = newtype {
-    .eval :: &Expr -> Value,
-};
+const Native = (
+    module:
 
-const InterpreterContext = @context InterpreterContextT;
+    const t = newtype {
+        .get :: (Ty, .span :: Span) -> Value,
+    };
 
-const eval = (expr :: &Expr) -> Value => (
-    (@current InterpreterContext).eval(expr)
+    const Map = OrdMap.t[RcStr, t];
 );
+
+const Interpreter = (
+    module:
+
+    const State = Rc.t[newtype {
+        .natives :: Native.Map,
+    }];
+    const StateContext = @context State;
+
+    const Fns = newtype {
+        .eval :: &Expr -> Value,
+        .eval_place :: &PlaceExpr -> Place,
+        .eval_ty :: &TyExpr -> Ty,
+        .assign :: (&Assignee, Place) -> (),
+        .read_place :: (&Place, .span :: Span) -> &Value,
+        .claim :: (Place, .span :: Span) -> Value,
+        .claim_move :: (
+            .from :: Place,
+            .into :: &mut Place,
+            .span :: Span,
+        ) -> (),
+        .pattern_match_and_inject_bindings :: (&Pattern, Place) -> (),
+        .get_field :: (&Place, &RcStr, .span :: Span) -> &Place,
+    };
+    const FnsContext = @context Fns;
+);
+
+forward!(eval);
+forward!(eval_place);
+forward!(eval_ty);
+forward!(assign);
+forward!(read_place);
+forward!(claim);
+forward!(claim_move);
+forward!(pattern_match_and_inject_bindings);
+forward!(get_field);

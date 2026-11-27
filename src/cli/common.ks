@@ -134,14 +134,22 @@ const Common = (
 
     const with_compiler_interpreter = [R] (f :: () -> R) -> R => (
         let ruleset = default_syntax_ruleset();
-        let { .compiler, .state = mut compiler_state, .scope } = Compiler.init();
-        with Compiler.Context = compiler;
-        with Compiler.StateContext = Rc.new(compiler_state);
+        let {
+            .fns = compiler_fns,
+            .state = mut compiler_state,
+            .scope,
+        } = Compiler.init();
+        with Compiler.FnsContext = compiler_fns;
+        with Compiler.StateContext = compiler_state;
         with Compiler.Scope.Context = scope;
         with Compiler.InMut = false;
-        let { .interpreter, .state = interpreter_state, .scope } = Interpreter.init();
-        with Interpreter.Context = interpreter;
-        with Interpreter.StateContext = Rc.new(interpreter_state);
+        let {
+            .fns = interpreter_fns,
+            .state = interpreter_state,
+            .scope,
+        } = Interpreter.init();
+        with Interpreter.FnsContext = interpreter_fns;
+        with Interpreter.StateContext = interpreter_state;
         with Interpreter.Scope.Context = scope;
         (
             # Prelude

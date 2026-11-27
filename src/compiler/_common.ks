@@ -59,7 +59,7 @@ const type_expr_to_expr = (expr :: TyExpr) -> Expr => (
 
 const CompileSpecific = [K] type ((&Ast.t, .expected_ty :: Option.t[Ty]) -> K);
 
-const CompilerContextT = newtype {
+const Fns = newtype {
     .inject_assignee_bindings :: &Assignee -> (),
     .compile :: {
         .any_expr :: CompileSpecific[AnyExpr],
@@ -77,7 +77,7 @@ const CompilerContextT = newtype {
     ) -> (),
 };
 
-const CompilerContext = @context CompilerContextT;
+const FnsContext = @context Fns;
 
 const InMut = @context Bool;
 
@@ -87,22 +87,22 @@ const CompileImpl = (
     const Compilable = [Self] CompileSpecific[Self];
 
     impl AnyExpr as Compilable = ((...args) => (
-        (@current CompilerContext).compile.any_expr(...args)
+        (@current FnsContext).compile.any_expr(...args)
     ));
     impl Expr as Compilable = ((...args) => (
-        (@current CompilerContext).compile.expr(...args)
+        (@current FnsContext).compile.expr(...args)
     ));
     impl PlaceExpr as Compilable = ((...args) => (
-        (@current CompilerContext).compile.place_expr(...args)
+        (@current FnsContext).compile.place_expr(...args)
     ));
     impl TyExpr as Compilable = ((...args) => (
-        (@current CompilerContext).compile.ty_expr(...args)
+        (@current FnsContext).compile.ty_expr(...args)
     ));
     impl Assignee as Compilable = ((...args) => (
-        (@current CompilerContext).compile.assignee(...args)
+        (@current FnsContext).compile.assignee(...args)
     ));
     impl Pattern as Compilable = ((...args) => (
-        (@current CompilerContext).compile.pattern(...args)
+        (@current FnsContext).compile.pattern(...args)
     ));
 );
 
@@ -110,11 +110,11 @@ const compile = [K] (ast :: &Ast.t, .expected_ty :: Option.t[Ty]) -> K => (
     (K as CompileImpl.Compilable)(ast, .expected_ty)
 );
 
-const compile_type_expr = (ast :: &Ast.t) -> TyExpr => (
+const compile_ty_expr = (ast :: &Ast.t) -> TyExpr => (
     compile[TyExpr](ast, .expected_ty = :Some Ty.TYPE)
 );
 
-const eval_ast_as_type = (ast :: &Ast.t) -> Ty => (
-    let expr = compile_type_expr(ast);
-    Interpreter.eval_type(&expr)
+const eval_ast_as_ty = (ast :: &Ast.t) -> Ty => (
+    let expr = compile_ty_expr(ast);
+    Interpreter.eval_ty(&expr)
 );

@@ -99,7 +99,7 @@ const parse_body = [T] (
                         ))
                         | :Some &field_ty => field_ty
                     );
-                    let ty = ty |> Option.map(ty => eval_ast_as_type(ty));
+                    let ty = ty |> Option.map(ty => eval_ast_as_ty(ty));
                     if ty is :Some ty then (
                         type_check(
                             .actual = ty,

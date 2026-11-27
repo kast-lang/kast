@@ -8,7 +8,7 @@ const compile_type = (
         let expr = expr
             |> Ast.unwrap_child_group
             |> AstHelpers.expect_single_child(:None);
-        compile_type_expr(expr)
+        compile_ty_expr(expr)
     ) else (
         Rc.new({
             .shape = :Const Ty.TYPE,

@@ -73,7 +73,7 @@ const compile_fn = (
             let result_type_ast = &result_group^.children
                 |> Tuple.get_unnamed(0)
                 |> Ast.unwrap_child_value;
-            let result_type = eval_ast_as_type(result_type_ast);
+            let result_type = eval_ast_as_ty(result_type_ast);
             if expected_result_ty is :Some expected_result_ty then (
                 type_check(
                     .actual = result_type,

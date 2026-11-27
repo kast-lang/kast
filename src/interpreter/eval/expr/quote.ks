@@ -1,4 +1,4 @@
-use (import "./_common.ks").*;
+use (import "../_common.ks").*;
 
 const quote_impl = (
     # TODO copypasta from quote Ast -> QuoteExpr
@@ -136,8 +136,9 @@ const quote_impl = (
     );
 );
 
-module:
-
-const quote = (expr :: &QuoteExpr.t) -> Ast.t => (
-    quote_impl.go(expr)
-);
+(.expr, quote_expr) => (
+    Rc.new({
+        .shape = :Ast quote_impl.go(quote_expr),
+        .ty = Ty.AST,
+    })
+)

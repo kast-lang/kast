@@ -14,9 +14,9 @@ const compile_fn_type = (
     let args_ast = args_ast |> AstHelpers.unwrap_optional("core:scope");
     let mut args = ArrayList.new();
     for arg in args_ast |> iter_comma_separated_list do (
-        &mut args |> ArrayList.push_back(compile_type_expr(arg));
+        &mut args |> ArrayList.push_back(compile_ty_expr(arg));
     );
-    let result = compile_type_expr(result);
+    let result = compile_ty_expr(result);
     Rc.new({
         .shape = :Fn { .args, .result },
         .span = ast^.span,

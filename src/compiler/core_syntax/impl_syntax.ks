@@ -80,7 +80,7 @@ const compile_impl_syntax = (
         )
     );
     let @"impl" = compile[Expr](@"impl", .expected_ty = :Some Ty.AST);
-    (@current CompilerContext).impl_syntax(
+    (@current FnsContext).impl_syntax(
         .rule,
         .pattern_root,
         .bindings = (@current M.Context).bindings,
