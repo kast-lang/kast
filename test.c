@@ -28,15 +28,16 @@ typedef struct {
     void* lib;
     ssize_t (*write)(int fd, const void* buf, size_t n);
     void (*printf)(const char* fmt, int x);
+    void (*exit)(int);
 } libc;
 
 libc LIBC;
 
 void load_libc(void) {
-    // LIBC.lib = open_dynlib("libc.so.6");
-    // LIBC.write = load_symbol(LIBC.lib, "write");
-    LIBC.write = load_symbol(RTLD_DEFAULT, "write");
-    LIBC.printf = load_symbol(RTLD_DEFAULT, "printf");
+    LIBC.lib = open_dynlib("libc.so.6");
+    LIBC.write = load_symbol(LIBC.lib, "write");
+    LIBC.printf = load_symbol(LIBC.lib, "printf");
+    LIBC.exit = load_symbol(LIBC.lib, "exit");
 }
 
 void print(const char* s) {
@@ -78,15 +79,55 @@ void load_raylib(void) {
     raylib.ClearBackground = load_symbol(lib, "ClearBackground");
 }
 
-int main(void) {
+ffi_cif prep_exit_cif(void) {
+    ffi_cif cif;
+    if (sizeof(size_t) != 8) {
+        exit(33);
+    }
+    ffi_type arg_ty = ffi_type_sint;
+    ffi_type** cif_args = malloc(sizeof(ffi_type*) * 1);
+    cif_args[0] = &arg_ty;
+    if (ffi_prep_cif(&cif, FFI_DEFAULT_ABI, 1, &ffi_type_void, cif_args)
+        != FFI_OK) {
+        exit(22);
+    }
+    free(cif_args);
+    return cif;
+}
+
+int main(int argc, const char* argv[]) {
     load_libc();
+    {
+        // LIBC.exit(67);
+        ffi_cif cif = prep_exit_cif();
+        load_raylib();
+        int six_seven = 67;
+        void* args[] = {&six_seven};
+        ffi_call(&cif, (void*)LIBC.exit, NULL, args);
+    }
+
     load_raylib();
     {
+        ffi_cif cif;
+        if (sizeof(size_t) != 8) {
+            exit(33);
+        }
+        ffi_type* cif_args[] = {
+            &ffi_type_sint,
+            &ffi_type_pointer,
+            &ffi_type_uint64,
+        };
+        if (ffi_prep_cif(&cif, FFI_DEFAULT_ABI, 3, &ffi_type_sint64, cif_args)
+            != FFI_OK) {
+            exit(22);
+        }
         int fd = fileno(stdout);
         void* data = "Hello\n";
         size_t len = strlen(data);
         void* args[] = {&fd, &data, &len};
-        LIBC.write(fd, data, len);
+        ssize_t ret;
+        ffi_call(&cif, (void*)LIBC.write, &ret, args);
+        ffi_call(&cif, (void*)LIBC.write, &ret, NULL);
     }
     LIBC.printf("int = %d\n", 123);
     return 0;

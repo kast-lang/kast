@@ -3,18 +3,36 @@ module:
 const ffi = (
     module:
 
-    const Cif = @opaque_type "ffi_cif";
+    const Cif = newtype {
+        .raw :: @opaque_type "ffi_cif",
+        .return_type :: Type,
+        .args :: ArrayList.t[Type],
+        .args_as_ptrs :: ArrayList.t[type (&Type)],
+    };
     const Type = @opaque_type "ffi_type";
     const Abi = @opaque_type "ffi_abi";
 
     const prep_cif = (
         abi :: Abi,
-        return_type :: &Type,
-        args :: Slice.t[type (&Type)],
+        return_type :: Type,
+        args :: ArrayList.t[type (Type)],
     ) -> Cif => (
-        let mut cif :: Cif = @native "#uninitialized";
+        let mut cif :: Cif = {
+            .raw = @native "#uninitialized",
+            .return_type,
+            .args,
+            .args_as_ptrs = ArrayList.new(),
+        };
+        for arg in &cif.args |> ArrayList.iter do (
+            &mut cif.args_as_ptrs |> ArrayList.push_back(arg);
+        );
         let result :: @opaque_type "ffi_status" = @native ''
-            ffi_prep_cif(\(&mut cif), \(abi), \(args.length), \(return_type), \(args.array))'';
+            ffi_prep_cif(
+                \(&mut cif.raw),
+                \(abi),
+                \(&cif.args |> ArrayList.length),
+                \(&cif.return_type),
+                \(&cif.args_as_ptrs)->buf)'';
         if @native "\(result) != FFI_OK" then (
             panic("prep_cif failed");
         );
@@ -28,6 +46,6 @@ const ffi = (
         return_value :: std.target.c.void_ptr,
         args :: Slice.t[std.target.c.void_ptr],
     ) => (
-        @native "ffi_call(\(cif), \(f), \(return_value), \(args.array))";
+        @native "ffi_call(\(&cif^.raw), \(f), \(return_value), \(args.array))";
     );
 );

@@ -119,6 +119,7 @@
             clang-tools
             tcc
             libffi
+            lldb
           ];
           shellHook = ''
             echo Hello from Kast dev shell
@@ -141,11 +142,9 @@
             -I.
             -Wfatal-errors
             -Wmissing-field-initializers
-            -O1
+            -O0
             -lffi -lbacktrace -lunwind -g -rdynamic
-            -fsanitize=address,undefined,leak
             -pthread
-            -DKAST_DEBUG
           '';
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.raylib ];
         };

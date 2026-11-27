@@ -293,21 +293,16 @@ const Interpreter = (
                                 convert_type(arg, .is_return = false)
                             );
                         );
-                        let mut ffi_args_as_ptrs = ArrayList.new();
-                        for arg in &ffi_args |> ArrayList.iter do (
-                            &mut ffi_args_as_ptrs |> ArrayList.push_back(arg);
-                        );
                         let cif = ffi.prep_cif(
                             @native "FFI_DEFAULT_ABI",
-                            &ffi_result,
-                            &ffi_args_as_ptrs |> ArrayList.as_slice,
+                            ffi_result,
+                            ffi_args,
                         );
                         let result_ty = result_ty^;
                         let @"impl" = @move (
                             args :: ArrayList.t[ValueWithSpan],
                             .caller :: Span,
                         ) -> Value => (
-                            Log.info!("calling ffi fn");
                             let mut ffi_args = ArrayList.new();
                             for &{ ref arg, .span = arg_span } in &args |> ArrayList.iter do (
                                 let unable = s => unable(s) |> from_never;
@@ -315,7 +310,6 @@ const Interpreter = (
                                     | :Unit => unable("unit as arg")
                                     | :Bool ref value => @native "\(value)"
                                     | :Int ref value => (
-                                        Log.info!("arg int \(value^)");
                                         @native "\(value)"
                                     )
                                     | :String ref s => (
@@ -340,7 +334,6 @@ const Interpreter = (
                             let unable = s => unable(s) |> from_never;
                             let result_shape :: ValueShape = match result_ty_shape^ with (
                                 | :Unit => (
-                                    Log.info!("DO CALL");
                                     call(@native "NULL");
                                     :Unit
                                 )
@@ -372,7 +365,6 @@ const Interpreter = (
                                 .ty = result_ty,
                             })
                         );
-                        Log.info!("constructed ffi fn");
                         Rc.new({
                             .shape = :NativeFn {
                                 .name = :None,
