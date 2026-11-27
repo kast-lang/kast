@@ -21,6 +21,8 @@ impl syntax (@comment_out ($body)) = `();
 impl syntax (true) = `(@native "true" :: Bool);
 impl syntax (false) = `(@native "false" :: Bool);
 
+impl syntax (if $condition then $body) = `(if $condition then $body else ());
+
 impl syntax (loop ( $body )) = `(
     unwindable loop_block (
         @loop (
@@ -64,12 +66,20 @@ const op = (
     const sub :: (Int, Int) -> Int = @native "-";
     const mul :: (Int, Int) -> Int = @native "*";
     const div :: (Int, Int) -> Int = @native "/";
+    const mod :: (Int, Int) -> Int = @native "%";
 );
 
 impl syntax ($a + $b) = `(op.add($a, $b));
 impl syntax ($a - $b) = `(op.sub($a, $b));
 impl syntax ($a * $b) = `(op.mul($a, $b));
 impl syntax ($a / $b) = `(op.div($a, $b));
+impl syntax ($a % $b) = `(op.mod($a, $b));
+
+impl syntax ($a += $b) = `($a = $a + $b);
+impl syntax ($a -= $b) = `($a = $a - $b);
+impl syntax ($a *= $b) = `($a = $a * $b);
+impl syntax ($a /= $b) = `($a = $a / $b);
+impl syntax ($a %= $b) = `($a = $a % $b);
 
 impl syntax (-$x) = `(0 - $x);
 impl syntax (+$x) = `($x);

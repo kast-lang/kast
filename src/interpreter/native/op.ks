@@ -33,4 +33,5 @@ const init_op = (name :: &str, f :: (IntValue, IntValue) -> IntValue) => (
     init_op("-", (a, b) => a - b);
     init_op("*", (a, b) => a * b);
     init_op("/", (a, b) => a / b);
+    init_op("%", (a, b) => a % b);
 )

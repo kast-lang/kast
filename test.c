@@ -1,5 +1,6 @@
 #include <dlfcn.h>
 #include <ffi.h>
+#include <raylib.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -96,7 +97,7 @@ ffi_cif prep_exit_cif(void) {
 }
 
 int main(int argc, const char* argv[]) {
-    int64_t x = 0;
+    ffi_get_struct_offsets int64_t x = 0;
     int32_t* xx = (int32_t*)&x;
     *xx = -5;
     x = x << 32 >> 32;
