@@ -65,9 +65,22 @@ const type_check_impl = (
             | { &(:Bool), &(:Bool) } => ()
             | { &(:Bool), _ } => fail()
             | { _, &(:Bool) } => fail()
-            | { &(:Int), &(:Int) } => ()
-            | { &(:Int), _ } => fail()
-            | { _, &(:Int) } => fail()
+            | {
+                &(:Int { .signed = signed_a, .bits = bits_a }),
+                &(:Int { .signed = signed_b, .bits = bits_b }),
+            } => (
+                if signed_a != signed_b then fail();
+                match { bits_a, bits_b } with (
+                    | { :Some a, :Some b } => (
+                        if a != b then fail();
+                    )
+                    | { :None, :None } => ()
+                    | { :Some _, :None } => fail()
+                    | { :None, :Some _ } => fail()
+                );
+            )
+            | { &(:Int _), _ } => fail()
+            | { _, &(:Int _) } => fail()
             | { &(:String), &(:String) } => ()
             | { &(:String), _ } => fail()
             | { _, &(:String) } => fail()

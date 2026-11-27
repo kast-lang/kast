@@ -1,6 +1,6 @@
 use (import "./_common.ks").*;
 
-const init_cmp_op = (name :: &str, f :: (Int, Int) -> Bool) => (
+const init_cmp_op = (name :: &str, f :: (IntValue, IntValue) -> Bool) => (
     let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
         if &args |> ArrayList.length != 2 then (
             panic("Expected 2 args");

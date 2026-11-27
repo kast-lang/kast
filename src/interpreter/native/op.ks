@@ -1,6 +1,6 @@
 use (import "./_common.ks").*;
 
-const init_op = (name :: &str, f :: (Int, Int) -> Int) => (
+const init_op = (name :: &str, f :: (IntValue, IntValue) -> IntValue) => (
     let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
         if &args |> ArrayList.length != 2 then (
             panic("Expected 2 args");

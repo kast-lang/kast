@@ -96,6 +96,13 @@ ffi_cif prep_exit_cif(void) {
 }
 
 int main(int argc, const char* argv[]) {
+    int64_t x = 0;
+    int32_t* xx = (int32_t*)&x;
+    *xx = -5;
+    x = x << 32 >> 32;
+    printf("%lld\n", x);
+    exit(0);
+
     printf("%zu\n", sizeof(ffi_arg));
     load_libc();
     {

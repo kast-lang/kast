@@ -78,7 +78,27 @@ const Compiler = (
         .number = (&{ .raw = ref raw }, .span, .expected_ty) => (
             let { ty, ty_shape } = expected_ty |> or_default_type(Ty.INT);
             let value_shape :: ValueShape = match ty_shape^ with (
-                | :Int => :Int parse(raw |> RcStr.as_str)
+                | :Int { .signed, .bits } => (
+                    let value = parse(raw |> RcStr.as_str);
+                    let range = IntTy.literal_range({ .signed, .bits });
+                    if value < range.min or value > range.max then (
+                        let diagnostic = {
+                            .severity = :Error,
+                            .source = :Compiler,
+                            .span,
+                            .message = () => (
+                                Ty.print(&ty);
+                                locked_output.write_str(" must be between ");
+                                locked_output.write_str(&to_string(range.min) |> as_str);
+                                locked_output.write_str(" and ");
+                                locked_output.write_str(&to_string(range.max) |> as_str);
+                            ),
+                            .related = ArrayList.new(),
+                        };
+                        Diagnostic.report_and_unwind(diagnostic)
+                    );
+                    :Int value
+                )
                 | _ => (
                     let diagnostic = {
                         .severity = :Error,

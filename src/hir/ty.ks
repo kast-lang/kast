@@ -1,7 +1,7 @@
 const TyShape = newtype (
     | :Unit
     | :Bool
-    | :Int
+    | :Int IntTy
     | :String
     | :Type
     | :Fn FnTy
@@ -9,6 +9,28 @@ const TyShape = newtype (
     | :UnwindToken Ty
     | :Ast
     | :Opaque OpaqueTy
+);
+
+const IntTy = newtype {
+    .signed :: Bool,
+    .bits :: Option.t[Int32]
+};
+
+impl IntTy as module = (
+    module:
+
+    const literal_range = (self :: IntTy) -> { .min :: IntValue, .max :: IntValue } => (
+        let mut bits = self.bits |> Option.unwrap_or(32);
+        if self.signed then (
+            bits -= 1;
+        );
+        # TODO 63 bit max because IntValue is signed int64
+        if bits > 63 then (
+            bits = 63;
+        );
+        let max = @native "(1LL << \(bits)) - 1";
+        { .min = if self.signed then (-max - 1) else 0, .max }
+    );
 );
 
 const OpaqueTy = newtype {
@@ -69,7 +91,15 @@ impl TyShape as module = (
         match self^ with (
             | :Unit => locked_output.write_str("()")
             | :Bool => locked_output.write_str("Bool")
-            | :Int => locked_output.write_str("Int")
+            | :Int { .signed, .bits } => (
+                if not signed then (
+                    locked_output.write_str("U")
+                );
+                locked_output.write_str("Int");
+                if bits is :Some bits then (
+                    locked_output.write_str(&to_string(bits) |> as_str);
+                );
+            )
             | :String => locked_output.write_str("String")
             | :Type => locked_output.write_str("Type")
             | :Fn ref f => FnTy.print(f)
@@ -99,7 +129,7 @@ impl Ty as module = (
 
     const UNIT :: Ty = Inference.Var.new_inferred(:Unit);
     const BOOL :: Ty = Inference.Var.new_inferred(:Bool);
-    const INT :: Ty = Inference.Var.new_inferred(:Int);
+    const INT :: Ty = Inference.Var.new_inferred(:Int { .signed = true, .bits = :None });
     const STRING :: Ty = Inference.Var.new_inferred(:String);
     const TYPE :: Ty = Inference.Var.new_inferred(:Type);
     const AST :: Ty = Inference.Var.new_inferred(:Ast);

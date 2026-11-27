@@ -276,7 +276,38 @@ const Interpreter = (
                                     )
                                 )
                                 | :Bool => @native "ffi_type_uchar"
-                                | :Int => @native "ffi_type_sint32"
+                                | :Int { .signed, .bits } => with_return (
+                                    let bits = bits |> Option.unwrap_or(32);
+                                    if signed then (
+                                        if bits == 8 then (
+                                            return @native "ffi_type_sint8";
+                                        );
+                                        if bits == 16 then (
+                                            return @native "ffi_type_sint16";
+                                        );
+                                        if bits == 32 then (
+                                            return @native "ffi_type_sint32";
+                                        );
+                                        if bits == 64 then (
+                                            return @native "ffi_type_sint64";
+                                        );
+                                        unable("bit width")
+                                    ) else (
+                                        if bits == 8 then (
+                                            return @native "ffi_type_uint8";
+                                        );
+                                        if bits == 16 then (
+                                            return @native "ffi_type_uint16";
+                                        );
+                                        if bits == 32 then (
+                                            return @native "ffi_type_uint32";
+                                        );
+                                        if bits == 64 then (
+                                            return @native "ffi_type_uint64";
+                                        );
+                                        unable("bit width")
+                                    )
+                                )
                                 | :String => @native "ffi_type_pointer"
                                 | :Type => unable("type")
                                 | :Fn _ => unable("fn")
@@ -342,9 +373,14 @@ const Interpreter = (
                                     call(@native "\(&mut value)");
                                     :Bool value
                                 )
-                                | :Int => (
-                                    let mut value = @native "#uninitialized";
+                                | :Int { .signed, .bits } => (
+                                    let bits = bits |> Option.unwrap_or(32);
+                                    let mut value = 0;
                                     call(@native "\(&mut value)");
+                                    if signed then (
+                                        let shift = 64 - bits;
+                                        value = @native "\(value) << \(shift) >> \(shift)";
+                                    );
                                     :Int value
                                 )
                                 | :String => (

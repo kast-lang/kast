@@ -4,6 +4,8 @@ let printf :: String -> Int = @unsafe_cast ffi.dlsym(libc, "printf");
 
 printf("Hello, ffi!\n");
 
-let exit :: Int -> () = @unsafe_cast ffi.dlsym(libc, "exit");
+let lib = ffi.dlopen("tests/ffi.so");
+let add :: (Int, Int) -> Int = @unsafe_cast ffi.dlsym(lib, "add");
 
-exit(0);
+debug.print(add(6, -7));
+printf("\n");

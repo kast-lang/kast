@@ -1,9 +1,9 @@
-const Int = Int32;
+const IntValue = Int64;
 
 const ValueShape = newtype (
     | :Unit
     | :Bool Bool
-    | :Int Int
+    | :Int IntValue
     | :String RcStr
     | :Type Ty
     | :Fn Fn

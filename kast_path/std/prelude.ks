@@ -1,6 +1,16 @@
 const Type :: type = @native "type Type";
 const Bool :: Type = @native "type Bool";
 const Int :: Type = @native "type Int";
+
+const Int8 :: Type = @native "type Int8";
+const Int16 :: Type = @native "type Int16";
+const Int32 :: Type = @native "type Int32";
+const Int64 :: Type = @native "type Int64";
+const UInt8 :: Type = @native "type UInt8";
+const UInt16 :: Type = @native "type UInt16";
+const UInt32 :: Type = @native "type UInt32";
+const UInt64 :: Type = @native "type UInt64";
+
 const String :: Type = @native "type String";
 const Ast :: Type = @native "type Ast";
 
@@ -60,6 +70,9 @@ impl syntax ($a + $b) = `(op.add($a, $b));
 impl syntax ($a - $b) = `(op.sub($a, $b));
 impl syntax ($a * $b) = `(op.mul($a, $b));
 impl syntax ($a / $b) = `(op.div($a, $b));
+
+impl syntax (-$x) = `(0 - $x);
+impl syntax (+$x) = `($x);
 
 const cmp = (
     module:

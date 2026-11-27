@@ -57,7 +57,7 @@ use std.rc.Rc;
 const expect_value = (
     module:
 
-    const into_int = include_ast impl_value_into("Int", Int, `(Int));
+    const into_int = include_ast impl_value_into("Int", IntValue, `(Int));
     const into_bool = include_ast impl_value_into("Bool", Bool, `(Bool));
     const into_string = include_ast impl_value_into("String", RcStr, `(String));
     const into_type = include_ast impl_value_into("Type", Ty, `(Type));
