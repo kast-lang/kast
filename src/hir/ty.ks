@@ -5,6 +5,7 @@ const TyShape = newtype (
     | :String
     | :Type
     | :Fn FnTy
+    | :Template TemplateTy
     | :Tuple TupleTy
     | :UnwindToken Ty
     | :Ast
@@ -31,12 +32,32 @@ impl IntTy as module = (
         let max = @native "(1LL << \(bits)) - 1";
         { .min = if self.signed then (-max - 1) else 0, .max }
     );
+
+    const compare = (a :: &IntTy, b :: &IntTy) -> std.cmp.Ordering => with_return (
+        match std.cmp.compare(&a^.signed, &b^.signed) with (
+            | :Equal => ()
+            | other => return other
+        );
+        compare_option(&a^.bits, &b^.bits)
+    );
 );
 
 const OpaqueTy = newtype {
     .id :: Id,
     .name :: Option.t[RcStr],
 };
+
+impl OpaqueTy as module = (
+    module:
+
+    const compare = (a :: &OpaqueTy, b :: &OpaqueTy) -> std.cmp.Ordering => with_return (
+        match Id.compare(&a^.id, &b^.id) with (
+            | :Equal => ()
+            | other => return other
+        );
+        compare_option(&a^.name, &b^.name)
+    );
+);
 
 const TupleTy = Rc.t[newtype {
     .fields :: Tuple.t[Ty],
@@ -55,6 +76,55 @@ impl TupleTy as module = (
             .after_field_name = " :: ",
             .print_value = Ty.print,
         );
+    );
+
+    const compare = (a :: &TupleTy, b :: &TupleTy) -> std.cmp.Ordering => (
+        Tuple.compare_with(&a^^.fields, &b^^.fields, .compare = Ty.compare)
+    );
+);
+
+const ArgTypes = Rc.t[newtype {
+    .tuple :: Tuple.t[Ty],
+    .combined_ty :: Ty,
+}];
+
+impl ArgTypes as module = (
+    module:
+
+    const print = (self :: &ArgTypes) => (
+        Tuple.print(
+            &self^^.tuple,
+            .open = "",
+            .close = "",
+            .delimiter = ",",
+            .before_field_name = ".",
+            .after_field_name = " :: ",
+            .print_value = Ty.print,
+        );
+    );
+
+    const compare = (a :: &ArgTypes, b :: &ArgTypes) -> std.cmp.Ordering => (
+        # TODO
+        locked_output.write_str;
+        Ty.compare(&a^^.combined_ty, &b^^.combined_ty)
+    );
+);
+
+const TemplateTy = Rc.t[newtype {
+    .args :: ArgTypes,
+}];
+
+impl TemplateTy as module = (
+    module:
+
+    const print = (self :: &TemplateTy) => (
+        locked_output.write_str("<template[");
+        ArgTypes.print(&self^^.args);
+        locked_output.write_str("]>");
+    );
+
+    const compare = (a :: &TemplateTy, b :: &TemplateTy) -> std.cmp.Ordering => (
+        ArgTypes.compare(&a^^.args, &b^^.args)
     );
 );
 
@@ -82,6 +152,16 @@ impl FnTy as module = (
         locked_output.write_str(" -> ");
         Ty.print(&self^^.result);
     );
+
+    const compare = (a :: &FnTy, b :: &FnTy) -> std.cmp.Ordering => with_return (
+        # TODO this is hack to delay symbol resolving
+        locked_output.write_str;
+        match compare_array_list_with(&a^^.args, &b^^.args, .compare = Ty.compare) with (
+            | :Equal => ()
+            | other => return other
+        );
+        Ty.compare(&a^^.result, &b^^.result)
+    );
 );
 
 impl TyShape as module = (
@@ -103,6 +183,7 @@ impl TyShape as module = (
             | :String => locked_output.write_str("String")
             | :Type => locked_output.write_str("Type")
             | :Fn ref f => FnTy.print(f)
+            | :Template ref t => TemplateTy.print(t)
             | :Tuple ref t => TupleTy.print(t)
             | :Ast => locked_output.write_str("Ast")
             | :UnwindToken ref ty => (
@@ -141,4 +222,47 @@ impl Ty as module = (
     const new_inferred = Inference.Var.new_inferred[TyShape];
     const new_not_inferred = Inference.Var.new_not_inferred[TyShape];
     const ensure_inferred_or = Inference.Var.ensure_inferred_or[TyShape];
+
+    const compare = (a :: &Ty, b :: &Ty) -> std.cmp.Ordering => (
+        let not_inferred = () => (
+            panic("can't compare not inferred types")
+        );
+        let a = a |> ensure_inferred_or(not_inferred);
+        let b = b |> ensure_inferred_or(not_inferred);
+        match ({ a, b } :: { _, _ }) with (
+            | { &(:Unit), &(:Unit) } => :Equal
+            | { &(:Unit), _ } => :Less
+            | { _, &(:Unit) } => :Greater
+            | { &(:Bool), &(:Bool) } => :Equal
+            | { &(:Bool), _ } => :Less
+            | { _, &(:Bool) } => :Greater
+            | { &(:Int ref a), &(:Int ref b) } => IntTy.compare(a, b)
+            | { &(:Int _), _ } => :Less
+            | { _, &(:Int _) } => :Greater
+            | { &(:String), &(:String) } => :Equal
+            | { &(:String), _ } => :Less
+            | { _, &(:String) } => :Greater
+            | { &(:Type), &(:Type) } => :Equal
+            | { &(:Type), _ } => :Less
+            | { _, &(:Type) } => :Greater
+            | { &(:Fn ref a), &(:Fn ref b) } => FnTy.compare(a, b)
+            | { &(:Fn _), _ } => :Less
+            | { _, &(:Fn _) } => :Greater
+            | { &(:Template ref a), &(:Template ref b) } => TemplateTy.compare(a, b)
+            | { &(:Template _), _ } => :Less
+            | { _, &(:Template _) } => :Greater
+            | { &(:Tuple ref a), &(:Tuple ref b) } => TupleTy.compare(a, b)
+            | { &(:Tuple _), _ } => :Less
+            | { _, &(:Tuple _) } => :Greater
+            | { &(:UnwindToken ref a), &(:UnwindToken ref b) } => Ty.compare(a, b)
+            | { &(:UnwindToken _), _ } => :Less
+            | { _, &(:UnwindToken _) } => :Greater
+            | { &(:Ast), &(:Ast) } => :Equal
+            | { &(:Ast), _ } => :Less
+            | { _, &(:Ast) } => :Greater
+            | { &(:Opaque ref a), &(:Opaque ref b) } => OpaqueTy.compare(a, b)
+            | { &(:Opaque _), _ } => :Less
+            | { _, &(:Opaque _) } => :Greater
+        )
+    );
 );

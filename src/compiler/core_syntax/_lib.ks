@@ -43,6 +43,8 @@ const CoreSyntax = (
         add(&mut map, import "./opaque.ks");
         add(&mut map, import "./unsafe_cast.ks");
         add(&mut map, import "./record.ks");
+        add(&mut map, import "./template.ks");
+        add(&mut map, import "./instantiate_template.ks");
         map
     );
 );

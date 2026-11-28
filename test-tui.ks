@@ -161,11 +161,11 @@ const Tui = (
 
     impl Pos as std.cmp.Ord = {
         .compare = (a, b) => with_return (
-            match std.cmp.default_compare(&a^.row, &b^.row) with (
+            match std.cmp.compare(&a^.row, &b^.row) with (
                 | :Equal => ()
                 | other => return other
             );
-            std.cmp.default_compare(&a^.col, &b^.col)
+            std.cmp.compare(&a^.col, &b^.col)
         ),
     };
 

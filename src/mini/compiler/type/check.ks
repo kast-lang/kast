@@ -124,7 +124,7 @@ const type_check_impl = (expected :: &Ir.Type, actual :: &Ir.Type) => (
         | { &(:Int), &(:Int) } => ()
         | { &(:UInt), &(:UInt) } => ()
         | { &(:IntSpecific _), &(:IntSpecific _) } => (
-            if std.cmp.default_compare(expected, actual) is :Equal then () else (
+            if std.cmp.compare(expected, actual) is :Equal then () else (
                 fail()
             );
         )

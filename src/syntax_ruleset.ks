@@ -26,7 +26,7 @@ const SyntaxRuleset = (
 
     impl EdgeKey as std.cmp.Ord = {
         .compare = (a, b) => match ({ a^, b^ } :: { _, _ }) with (
-            | { :Keyword a, :Keyword b } => std.cmp.default_compare(&a, &b)
+            | { :Keyword a, :Keyword b } => std.cmp.compare(&a, &b)
             | { :Keyword _, :Value } => :Less
             | { :Value, :Keyword _ } => :Greater
             | { :Value, :Value } => :Equal

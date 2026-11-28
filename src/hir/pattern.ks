@@ -10,3 +10,8 @@ const Pattern = Rc.t[newtype {
     .span :: Span,
     .ty :: Ty,
 }];
+
+const ArgPatterns = newtype {
+    .tuple :: Tuple.t[Pattern],
+    .ty :: ArgTypes,
+};

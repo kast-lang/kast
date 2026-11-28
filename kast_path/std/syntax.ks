@@ -36,7 +36,7 @@
 @syntax "core:type ascribe" 6.2 @wrap never = expr " " "::" " " type;
 @syntax "prefix type ascribe" 6.2 @wrap never = _=(@wrap if_any "(" "::" " "/"\n\t" type:any ""/"\\\n" ")") " " expr;
 
-@syntax "core:generic" 6.5 @wrap never = "[" ""/"\n\t" args:any ""/"\\\n" "]" " " body ->;
+@syntax "core:template" 6.5 @wrap never = "[" ""/"\n\t" args:any ""/"\\\n" "]" " " body ->;
 @syntax "generic_non_dependent" 6.5 @wrap never = "[" ""/"\n\t" args:any ""/"\\\n" "]" " " "->" " " body ->;
 @syntax "core:fn_type" 6.5 @wrap never = raw_fn=("fn" " ")? call_convention=("@call" " " _: >= 5000 " ")? async=("async" _=("=" value)? " ")? args " " context=("with" " " _ " ")? result=("->" " " _ _=(" " "with" " " context " ")?);
 
@@ -103,7 +103,7 @@
 @syntax "core:ref" 61 @wrap never = "&" _ ->;
 @syntax "core:ref_mut" 61 @wrap never = "&" "mut" " " _ ->;
 @syntax "&str" 61 @wrap never = "&" "str";
-@syntax "core:instantiate_generic" 70 @wrap never = <- generic _=("[" ""/"\n\t" args:any ""/"\\\n" "]");
+@syntax "core:instantiate_template" 70 @wrap never = <- template args=("[" ""/"\n\t" _:any ""/"\\\n" "]");
 @syntax "core:." 70 @wrap never = <- obj ""/"\n\t" "." field ""/"\\";
 @syntax "index" 70 @wrap never = <- obj "." "[" index:any "]";
 @syntax "core:deref" 70 @wrap never = <- _ "^";

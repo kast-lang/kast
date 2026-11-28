@@ -1,5 +1,6 @@
 use (import "./output.ks").*;
 use (import "./rc_str.ks").*;
+use (import "./util.ks").*;
 use std.collections.OrdMap;
 use std.Ast;
 
@@ -267,4 +268,41 @@ const Tuple = (
             );
         ),
     };
+
+    const compare_with = [T] (
+        a :: &Tuple.t[T],
+        b :: &Tuple.t[T],
+        .compare :: std.cmp.Compare[T],
+    ) -> std.cmp.Ordering => with_return (
+        match compare_array_list_with(&a^.unnamed, &b^.unnamed, .compare) with (
+            | :Equal => ()
+            | other => return other
+        );
+        compare_ord_map_with(&a^.named, &b^.named, .compare)
+    );
+
+    const compare = [T] (
+        a :: &Tuple.t[T],
+        b :: &Tuple.t[T],
+    ) -> std.cmp.Ordering => (
+        compare_with(a, b, .compare = std.cmp.compare[T])
+    );
+
+    const map = [T, U] (self :: Tuple.t[T], f :: T -> U) -> Tuple.t[U] => (
+        let mut result = {
+            .unnamed = ArrayList.with_capacity(
+                # TODO cast
+                @native "\(&self.unnamed |> ArrayList.length)"
+            ),
+            .named = OrdMap.new(),
+            .name_order = self.name_order,
+        };
+        for value in self.unnamed |> ArrayList.into_iter do (
+            &mut result.unnamed |> ArrayList.push_back(f(value));
+        );
+        for { .key, .value } in self.named |> OrdMap.into_iter do (
+            &mut result.named |> OrdMap.add(key, f(value));
+        );
+        result
+    );
 );

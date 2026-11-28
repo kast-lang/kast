@@ -98,11 +98,11 @@ impl Type as std.cmp.Ord = {
             | { &(:UInt), _ } => :Less
             | { _, &(:UInt) } => :Greater
             | { &(:IntSpecific ref a), &(:IntSpecific ref b) } => (
-                match std.cmp.default_compare(&a^.signed, &b^.signed) with (
+                match std.cmp.compare(&a^.signed, &b^.signed) with (
                     | :Equal => ()
                     | other => return other
                 );
-                std.cmp.default_compare(&a^.bits, &b^.bits)
+                std.cmp.compare(&a^.bits, &b^.bits)
             )
             | { &(:IntSpecific _), _ } => :Less
             | { _, &(:IntSpecific _) } => :Greater
@@ -115,30 +115,30 @@ impl Type as std.cmp.Ord = {
             | { &(:Char), &(:Char) } => :Equal
             | { &(:Char), _ } => :Less
             | { _, &(:Char) } => :Greater
-            | { &(:Named ref a), &(:Named ref b) } => std.cmp.default_compare(a, b)
+            | { &(:Named ref a), &(:Named ref b) } => std.cmp.compare(a, b)
             | { &(:Named _), _ } => :Less
             | { _, &(:Named _) } => :Greater
-            | { &(:Ref ref a), &(:Ref ref b) } => std.cmp.default_compare(a, b)
+            | { &(:Ref ref a), &(:Ref ref b) } => std.cmp.compare(a, b)
             | { &(:Ref _), _ } => :Less
             | { _, &(:Ref _) } => :Greater
-            | { &(:Native ref a), &(:Native ref b) } => std.cmp.default_compare(a, b)
+            | { &(:Native ref a), &(:Native ref b) } => std.cmp.compare(a, b)
             | { &(:Native _), _ } => :Less
             | { _, &(:Native _) } => :Greater
-            | { &(:Fn ref a), &(:Fn ref b) } => std.cmp.default_compare(a, b)
+            | { &(:Fn ref a), &(:Fn ref b) } => std.cmp.compare(a, b)
             | { &(:Fn _), _ } => :Less
             | { _, &(:Fn _) } => :Greater
             | { &(:Array ref a), &(:Array ref b) } => (
-                std.cmp.default_compare(&a^.element_ty, &b^.element_ty)
+                std.cmp.compare(&a^.element_ty, &b^.element_ty)
             )
             | { &(:Array _), _ } => :Less
             | { _, &(:Array _) } => :Greater
             | { &(:UnwindToken ref a), &(:UnwindToken ref b) } => (
-                std.cmp.default_compare(&a^.result_ty, &b^.result_ty)
+                std.cmp.compare(&a^.result_ty, &b^.result_ty)
             )
             | { &(:UnwindToken _), _ } => :Less
             | { _, &(:UnwindToken _) } => :Greater
             | { &(:DelimitedContinuationToken ref a), &(:DelimitedContinuationToken ref b) } => (
-                std.cmp.default_compare(&a^.result_ty, &b^.result_ty)
+                std.cmp.compare(&a^.result_ty, &b^.result_ty)
             )
             | { &(:DelimitedContinuationToken _), _ } => :Less
             | { _, &(:DelimitedContinuationToken _) } => :Greater
@@ -151,7 +151,7 @@ impl Type as std.cmp.Ord = {
 
 impl FnType as std.cmp.Ord = {
     .compare = (a, b) => with_return (
-        match std.cmp.default_compare(&a^.is_closure, &b^.is_closure) with (
+        match std.cmp.compare(&a^.is_closure, &b^.is_closure) with (
             | :Equal => ()
             | other => return other
         );
@@ -160,7 +160,7 @@ impl FnType as std.cmp.Ord = {
             | { :None, _ } => return :Less
             | { _, :None } => return :Greater
             | { :Some ref a, :Some ref b } => (
-                match std.cmp.default_compare(a, b) with (
+                match std.cmp.compare(a, b) with (
                     | :Equal => ()
                     | other => return other
                 );
@@ -168,18 +168,18 @@ impl FnType as std.cmp.Ord = {
         );
         let a_args_len = &a^.args^ |> ArrayList.length;
         let b_args_len = &b^.args^ |> ArrayList.length;
-        match std.cmp.default_compare(&a_args_len, &b_args_len) with (
+        match std.cmp.compare(&a_args_len, &b_args_len) with (
             | :Equal => ()
             | other => return other
         );
-        match std.cmp.default_compare(&a^.result, &b^.result) with (
+        match std.cmp.compare(&a^.result, &b^.result) with (
             | :Equal => ()
             | other => return other
         );
         for i in 0..a_args_len do (
             let arg_a = &a^.args^ |> ArrayList.at(i);
             let arg_b = &b^.args^ |> ArrayList.at(i);
-            match std.cmp.default_compare(arg_a, arg_b) with (
+            match std.cmp.compare(arg_a, arg_b) with (
                 | :Equal => ()
                 | other => return other
             );

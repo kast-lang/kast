@@ -12,6 +12,7 @@ const ValueShape = newtype (
     | :Ast Ast.t
     | :UnwindToken UnwindTokenValue
     | :NativeOpaque NativeOpaqueValue
+    | :Template Template
 );
 
 const NativeOpaqueValue = @opaque_type "size_t";
@@ -41,6 +42,22 @@ impl TupleValue as module = (
     );
 );
 
+const Args = Rc.t[newtype {
+    .tuple :: Tuple.t[Value],
+}];
+
+impl Args as std.cmp.Ord = {
+    .compare = (a, b) => (
+        Tuple.compare_with(&a^^.tuple, &b^^.tuple, .compare = Value.compare)
+    ),
+};
+
+const Template = Rc.t[newtype {
+    .args :: ArgPatterns,
+    .body :: Ast.t,
+    .instantiations :: OrdMap.t[Args, Place],
+}];
+
 const Fn = newtype {
     .args :: ArrayList.t[Pattern],
     .body :: Lazy.t[Expr],
@@ -66,6 +83,9 @@ impl ValueShape as module = (
             )
             | :Fn _ => (
                 locked_output.write_str("<fn>");
+            )
+            | :Template _ => (
+                locked_output.write_str("<template>");
             )
             | :Tuple ref t => TupleValue.print(t)
             | :NativeFn ref f => (
@@ -107,6 +127,26 @@ impl Value as module = (
         ValueShape.print(&value^^.shape);
         locked_output.write_str(" :: ");
         Ty.print(&value^^.ty);
+    );
+
+    const compare = (a :: &Value, b :: &Value) -> std.cmp.Ordering => (
+        match ({ &a^^.shape, &b^^.shape } :: { _, _ }) with (
+            | { &(:Unit), &(:Unit) } => :Equal
+            | { &(:Unit), _ } => :Less
+            | { _, &(:Unit) } => :Greater
+            | { &(:Bool ref a), &(:Bool ref b) } => std.cmp.compare(a, b)
+            | { &(:Bool _), _ } => :Less
+            | { _, &(:Bool _) } => :Greater
+            | { &(:Int ref a), &(:Int ref b) } => std.cmp.compare(a, b)
+            | { &(:Int _), _ } => :Less
+            | { _, &(:Int _) } => :Greater
+            | { &(:String ref a), &(:String ref b) } => std.cmp.compare(a, b)
+            | { &(:String _), _ } => :Less
+            | { _, &(:String _) } => :Greater
+            | { &(:Type ref a), &(:Type ref b) } => Ty.compare(a, b)
+            | { &(:Type _), _ } => :Less
+            | { _, &(:Type _) } => :Greater
+        )
     );
 );
 

@@ -43,14 +43,14 @@ const SyntaxRule = (
         a :: PriorityFilter,
         b :: PriorityFilter,
     ) -> std.cmp.Ordering => with_return (
-        match std.cmp.default_compare(&priority_filter_tag_idx(a), &priority_filter_tag_idx(b)) with (
+        match std.cmp.compare(&priority_filter_tag_idx(a), &priority_filter_tag_idx(b)) with (
             | :Equal => ()
             | ordering => return ordering
         );
         match { a, b } with (
             | { :Any, :Any } => :Equal
-            | { :GreaterOrEqual a, :GreaterOrEqual b } => std.cmp.default_compare(&a, &b)
-            | { :Greater a, :Greater b } => std.cmp.default_compare(&a, &b)
+            | { :GreaterOrEqual a, :GreaterOrEqual b } => std.cmp.compare(&a, &b)
+            | { :Greater a, :Greater b } => std.cmp.compare(&a, &b)
             | _ => panic("unreachable")
         )
     );

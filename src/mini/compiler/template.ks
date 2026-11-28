@@ -8,14 +8,14 @@ impl TemplateArgs as std.cmp.Ord = {
     .compare = (a, b) => with_return (
         let len_a = &a^.args^ |> ArrayList.length;
         let len_b = &b^.args^ |> ArrayList.length;
-        let len_ord = std.cmp.default_compare(&len_a, &len_b);
+        let len_ord = std.cmp.compare(&len_a, &len_b);
         if len_ord is :Equal then () else (
             return len_ord;
         );
         for i in 0..len_a do (
             let ty_a = &a^.args^.[i];
             let ty_b = &b^.args^.[i];
-            let ty_ord = std.cmp.default_compare(ty_a, ty_b);
+            let ty_ord = std.cmp.compare(ty_a, ty_b);
             if ty_ord is :Equal then () else (
                 return ty_ord;
             );

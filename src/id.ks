@@ -22,7 +22,7 @@ const IdGenCtx = @context IdGen;
 
 impl Id as std.cmp.Ord = {
     .compare = (a, b) => (
-        std.cmp.default_compare(&a^.raw, &b^.raw)
+        std.cmp.compare(&a^.raw, &b^.raw)
     ),
 };
 
@@ -42,5 +42,9 @@ impl Id as module = (
 
     const print = (self :: &Id) => (
         locked_output.write_str(&to_string(self^.raw) |> as_str);
+    );
+
+    const compare = (a :: &Id, b :: &Id) -> std.cmp.Ordering => (
+        std.cmp.compare(a, b)
     );
 );

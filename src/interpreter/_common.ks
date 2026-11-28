@@ -78,6 +78,11 @@ const expect_value = (
         UnwindTokenValue,
         `(UnwindToken),
     );
+    const into_template = include_ast impl_value_into(
+        "template",
+        Template,
+        `(Template),
+    );
 
     const with_span = (
         module:
@@ -96,6 +101,7 @@ const expect_value = (
         const into_ast = (args :: ValueWithSpan) => expect_value.into_ast(...args);
         const into_native_opaque = (args :: ValueWithSpan) => expect_value.into_native_opaque(...args);
         const into_unwind_token = (args :: ValueWithSpan) => expect_value.into_unwind_token(...args);
+        const into_template = (args :: ValueWithSpan) => expect_value.into_template(...args);
 
         # include_ast impl_with_span(into_int);
         # include_ast impl_with_span(into_string);

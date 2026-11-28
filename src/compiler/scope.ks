@@ -103,8 +103,12 @@ const Scope = (
     );
 
     const inject_const = (binding :: &Binding, value :: Value) => (
+        inject_const_place(binding, Place.init(value));
+    );
+
+    const inject_const_place = (binding :: &Binding, place :: Place) => (
         add_local(binding^^.name, {
-            .shape = :Const Place.init(value),
+            .shape = :Const place,
             .binding = binding^,
         });
     );

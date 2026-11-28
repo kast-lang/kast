@@ -77,9 +77,9 @@ impl RcStr as std.fmt.Display = {
 };
 
 impl RcStr as std.cmp.Ord = {
-    .compare = (a, b) => std.cmp.default_compare(&a^.s, &b^.s),
+    .compare = (a, b) => std.cmp.compare(&a^.s, &b^.s),
 };
 
 impl type (&RcStr) as std.cmp.Ord = {
-    .compare = (&a, &b) => std.cmp.default_compare(&a^.s, &b^.s),
+    .compare = (&a, &b) => std.cmp.compare(&a^.s, &b^.s),
 };

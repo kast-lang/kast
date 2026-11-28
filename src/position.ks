@@ -10,11 +10,11 @@ const Position = newtype {
 
 impl Position as std.cmp.Ord = {
     .compare = (a, b) => with_return (
-        match std.cmp.default_compare(&a^.line, &b^.line) with (
+        match std.cmp.compare(&a^.line, &b^.line) with (
             | :Equal => ()
             | other => return other
         );
-        std.cmp.default_compare(&a^.column.string_encoding, &b^.column.string_encoding)
+        std.cmp.compare(&a^.column.string_encoding, &b^.column.string_encoding)
     ),
 };
 

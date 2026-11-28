@@ -114,6 +114,11 @@ const compile_ty_expr = (ast :: &Ast.t) -> TyExpr => (
     compile[TyExpr](ast, .expected_ty = :Some Ty.TYPE)
 );
 
+const eval_ast = (ast :: &Ast.t, .expected_ty :: Option.t[Ty]) -> Value => (
+    let expr = compile[Expr](ast, .expected_ty);
+    Interpreter.eval(&expr)
+);
+
 const eval_ast_as_ty = (ast :: &Ast.t) -> Ty => (
     let expr = compile_ty_expr(ast);
     Interpreter.eval_ty(&expr)

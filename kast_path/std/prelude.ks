@@ -62,18 +62,28 @@ impl syntax ($arg |> $f) = `(
 const op = (
     module:
 
-    const add :: (Int, Int) -> Int = @native "+";
-    const sub :: (Int, Int) -> Int = @native "-";
-    const mul :: (Int, Int) -> Int = @native "*";
-    const div :: (Int, Int) -> Int = @native "/";
-    const mod :: (Int, Int) -> Int = @native "%";
+    const add = [T] (a :: T, b :: T) -> T => (
+        (@native "+" :: (T, T) -> T)(a, b)
+    );
+    const sub = [T] (a :: T, b :: T) -> T => (
+        (@native "-" :: (T, T) -> T)(a, b)
+    );
+    const mul = [T] (a :: T, b :: T) -> T => (
+        (@native "*" :: (T, T) -> T)(a, b)
+    );
+    const div = [T] (a :: T, b :: T) -> T => (
+        (@native "/" :: (T, T) -> T)(a, b)
+    );
+    const mod = [T] (a :: T, b :: T) -> T => (
+        (@native "%" :: (T, T) -> T)(a, b)
+    );
 );
 
-impl syntax ($a + $b) = `(op.add($a, $b));
-impl syntax ($a - $b) = `(op.sub($a, $b));
-impl syntax ($a * $b) = `(op.mul($a, $b));
-impl syntax ($a / $b) = `(op.div($a, $b));
-impl syntax ($a % $b) = `(op.mod($a, $b));
+impl syntax ($a + $b) = `(op.add[Int]($a, $b));
+impl syntax ($a - $b) = `(op.sub[Int]($a, $b));
+impl syntax ($a * $b) = `(op.mul[Int]($a, $b));
+impl syntax ($a / $b) = `(op.div[Int]($a, $b));
+impl syntax ($a % $b) = `(op.mod[Int]($a, $b));
 
 impl syntax ($a += $b) = `($a = $a + $b);
 impl syntax ($a -= $b) = `($a = $a - $b);
@@ -87,20 +97,32 @@ impl syntax (+$x) = `($x);
 const cmp = (
     module:
 
-    const less :: (Int, Int) -> Bool = @native "<";
-    const less_or_equal :: (Int, Int) -> Bool = @native "<=";
-    const equal :: (Int, Int) -> Bool = @native "==";
-    const not_equal :: (Int, Int) -> Bool = @native "!=";
-    const greater_or_equal :: (Int, Int) -> Bool = @native ">=";
-    const greater :: (Int, Int) -> Bool = @native ">";
+    const less = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native "<" :: (T, T) -> Bool)(lhs, rhs)
+    );
+    const less_or_equal = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native "<=" :: (T, T) -> Bool)(lhs, rhs)
+    );
+    const equal = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native "==" :: (T, T) -> Bool)(lhs, rhs)
+    );
+    const not_equal = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native "!=" :: (T, T) -> Bool)(lhs, rhs)
+    );
+    const greater_or_equal = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native ">=" :: (T, T) -> Bool)(lhs, rhs)
+    );
+    const greater = [T] (lhs :: T, rhs :: T) -> Bool => (
+        (@native ">" :: (T, T) -> Bool)(lhs, rhs)
+    );
 );
 
-impl syntax ($a < $b) = `(cmp.less($a, $b));
-impl syntax ($a <= $b) = `(cmp.less_or_equal($a, $b));
-impl syntax ($a == $b) = `(cmp.equal($a, $b));
-impl syntax ($a != $b) = `(cmp.not_equal($a, $b));
-impl syntax ($a >= $b) = `(cmp.greater_or_equal($a, $b));
-impl syntax ($a > $b) = `(cmp.greater($a, $b));
+impl syntax ($a < $b) = `(cmp.less[Int]($a, $b));
+impl syntax ($a <= $b) = `(cmp.less_or_equal[Int]($a, $b));
+impl syntax ($a == $b) = `(cmp.equal[Int]($a, $b));
+impl syntax ($a != $b) = `(cmp.not_equal[Int]($a, $b));
+impl syntax ($a >= $b) = `(cmp.greater_or_equal[Int]($a, $b));
+impl syntax ($a > $b) = `(cmp.greater[Int]($a, $b));
 
 const io = (
     module:
@@ -122,7 +144,9 @@ const random = (
 const debug = (
     module:
 
-    const print :: Int -> () = @native "debug.print";
+    const print = [T] (x :: T) -> () => (
+        (@native "debug.print" :: T -> ())(x)
+    );
 );
 
 const ffi = (
