@@ -18,6 +18,10 @@ const Lazy = (
         :Deferred f
     );
 
+    const new_forced = [T] (value :: T) -> Lazy.t[T] => (
+        :Calculated value
+    );
+
     const force = [T] (lazy :: &Lazy.t[T]) -> &T => (
         let lazy :: &mut Lazy.t[T] = @native "\(lazy)";
         match lazy^ with (

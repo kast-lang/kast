@@ -8,5 +8,11 @@ const sqr_until = [T] (x :: T, max :: T) -> T => (
     )
 );
 
-debug.print[Int8](sqr_until[Int8](3, 100));
+debug.print[type _](sqr_until[type _](3, 100));
+print("\n");
+debug.print[type _](sqr_until[type _](3 :: Int64, 100));
+print("\n");
+debug.print[type _]("Hello");
+print("\n");
+debug.print[Int64](op.add[Int64](6 :: Int64, 7) :: Int64);
 print("\n");

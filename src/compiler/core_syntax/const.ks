@@ -28,7 +28,7 @@ const compile_const = (
                 .ty = pattern^.ty,
             }),
             .value = Rc.new({
-                .shape = :Const value,
+                .shape = :Const Lazy.new_forced(value),
                 .ty = pattern^.ty,
                 .span = value_ast^.span,
             }),

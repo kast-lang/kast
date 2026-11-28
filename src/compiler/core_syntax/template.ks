@@ -16,10 +16,10 @@ const compile_impl = (
     });
     let ty = Ty.new_inferred(:Template Rc.new({ .args = arg_types }));
     {
-        .shape = :Place :Const Place.init(Rc.new({
+        .shape = :Place :Const Lazy.new_forced(Place.init(Rc.new({
             .shape = :Template template,
             .ty,
-        })),
+        }))),
         .ty = check_expected(ty, .expected_ty, .span = ast^.span),
     }
 );

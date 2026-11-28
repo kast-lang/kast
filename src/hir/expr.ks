@@ -89,7 +89,7 @@ const PlaceExprShape = newtype (
         .obj :: PlaceExpr,
         .field :: RcStr,
     }
-    | :Const Place
+    | :Const Lazy.t[Place]
 );
 
 const PlaceExpr = Rc.t[newtype {
