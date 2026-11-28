@@ -104,7 +104,7 @@ const parse_tuple = [T] (
                         ))
                         | :Some &field_ty => field_ty
                     ));
-                    let ty = ty |> Option.map(ty => eval_ast_as_ty(ty));
+                    let mut ty = ty |> Option.map(ty => eval_ast_as_ty(ty));
                     if ty is :Some ty then (
                         if expected_ty is :Some expected_ty then (
                             type_check(
@@ -113,6 +113,8 @@ const parse_tuple = [T] (
                                 .span = field_ast^.span,
                             );
                         );
+                    ) else (
+                        ty = expected_ty;
                     );
                     let value = match value with (
                         | :Some value => value
@@ -318,18 +320,29 @@ const impl_any_expr_syntax = (
         ),
     };
     impl Assignee as CompileTrait = {
-        .compile = (ast, ...) => (
-            let diagnostic = {
-                .severity = :Error,
-                .source = :Compiler,
+        .compile = (ast, ...args) => (
+            let expr = (AnyExpr as CompileTrait).compile(ast, ...args);
+            let shape = match expr.shape with (
+                | :Place _ => :Place any_expr_to_place_expr(expr, .span = ast^.span)
+                | :Expr _ => (
+                    let diagnostic = {
+                        .severity = :Error,
+                        .source = :Compiler,
+                        .span = ast^.span,
+                        .message = () => (
+                            locked_output.write_str(name);
+                            locked_output.write_str(" can't be assigned to");
+                        ),
+                        .related = ArrayList.new(),
+                    };
+                    Diagnostic.report_and_unwind(diagnostic)
+                )
+            );
+            Rc.new({
+                .shape,
+                .ty = expr.ty,
                 .span = ast^.span,
-                .message = () => (
-                    locked_output.write_str(name);
-                    locked_output.write_str(" can't be an assignee");
-                ),
-                .related = ArrayList.new(),
-            };
-            Diagnostic.report_and_unwind(diagnostic)
+            })
         ),
     };
 

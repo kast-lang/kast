@@ -81,6 +81,21 @@ const type_check_impl = (
             )
             | { &(:Int _), _ } => fail()
             | { _, &(:Int _) } => fail()
+            | {
+                &(:Float { .bits = bits_a }),
+                &(:Float { .bits = bits_b }),
+            } => (
+                match { bits_a, bits_b } with (
+                    | { :Some a, :Some b } => (
+                        if a != b then fail();
+                    )
+                    | { :None, :None } => ()
+                    | { :Some _, :None } => fail()
+                    | { :None, :Some _ } => fail()
+                );
+            )
+            | { &(:Float _), _ } => fail()
+            | { _, &(:Float _) } => fail()
             | { &(:String), &(:String) } => ()
             | { &(:String), _ } => fail()
             | { _, &(:String) } => fail()

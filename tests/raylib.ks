@@ -30,43 +30,63 @@ const Color = type {
     .b :: UInt8,
     .a :: UInt8,
 };
-
 let DrawRectangle :: (Int, Int, Int, Int, Color) -> () = (
     @unsafe_cast ffi.dlsym(raylib, "DrawRectangle")
 );
-
+const Vector2 = type {
+    .x :: Float32,
+    .y :: Float32,
+};
+let DrawRectangleV :: (Vector2, Vector2, Color) -> () = (
+    @unsafe_cast ffi.dlsym(raylib, "DrawRectangleV")
+);
 let ClearBackground :: Color -> () = (
-    # let ClearBackground :: (color :: Color) -> () = (
     @unsafe_cast ffi.dlsym(raylib, "ClearBackground")
 );
+let GetFrameTime :: () -> Float32 = (
+    @unsafe_cast ffi.dlsym(raylib, "GetFrameTime")
+);
+let DrawFPS :: (Int, Int) -> () = (
+    @unsafe_cast ffi.dlsym(raylib, "DrawFPS")
+);
+let SetWindowState :: (UInt32) -> () = (
+    @unsafe_cast ffi.dlsym(raylib, "SetWindowState")
+);
 
-const KEY_W = 87;
-const KEY_A = 65;
-const KEY_S = 83;
-const KEY_D = 68;
+const FLAG_WINDOW_RESIZEABLE :: UInt32 = 0x00000004;
 
+const BLACK :: Color = { .r = 0, .b = 0, .g = 0, .a = 255 };
+const WHITE :: Color = { .r = 255, .g = 255, .b = 255, .a = 255 };
+
+const KEY_W :: Int = 87;
+const KEY_A :: Int = 65;
+const KEY_S :: Int = 83;
+const KEY_D :: Int = 68;
+
+SetWindowState(FLAG_WINDOW_RESIZEABLE);
 InitWindow(800, 600, "hi");
-SetTargetFPS(60);
 
-let mut x = 400;
-let mut y = 300;
+let mut pos :: Vector2 = { .x = 400, .y = 300 };
 
 while not WindowShouldClose() do (
+    let delta_time = GetFrameTime();
     BeginDrawing();
-    ClearBackground({ .r = 0, .b = 0, .g = 0, .a = 255 });
-    DrawRectangle(x, y, 20, 20, { .r = 255, .g = 255, .b = 255, .a = 255 });
+    ClearBackground(BLACK);
+    DrawRectangleV(pos, { .x = 20, .y = 20 }, WHITE);
+    DrawFPS(0, 0);
     EndDrawing();
-    let move_speed = 1;
+    let move_speed :: Float32 = 100;
+    # debug.print[type _](pos);
     if IsKeyDown(KEY_W) then (
-        y -= move_speed;
+        pos.y -= move_speed * delta_time;
     );
     if IsKeyDown(KEY_A) then (
-        x -= move_speed;
+        pos.x -= move_speed * delta_time;
     );
     if IsKeyDown(KEY_S) then (
-        y += move_speed;
+        pos.y += move_speed * delta_time;
     );
     if IsKeyDown(KEY_D) then (
-        x += move_speed;
+        pos.x += move_speed * delta_time;
     );
 );

@@ -11,7 +11,7 @@ const eval = (expr :: &Expr) -> Value => (
             read_place(&place, .span)^
         )
         | :Const ref place => (
-            read_place(place, .span)^
+            read_place(Lazy.force(place), .span)^
         )
         | :Assign { .assignee = ref assignee, .value = ref value } => (
             let value = eval_place(value);

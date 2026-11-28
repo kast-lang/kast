@@ -85,6 +85,20 @@ const @"impl" = (
                     unable("bit width", .span)
                 )
             )
+            | :Float { .bits } => with_return (
+                let bits = bits |> Option.unwrap_or(64);
+                if bits == 32 then (
+                    return @native "ffi_type_float";
+                );
+                if bits == 64 then (
+                    return @native "ffi_type_double";
+                );
+                if bits == 80 then (
+                    # TODO longdouble can be 128 bits
+                    return @native "ffi_type_longdouble";
+                );
+                unable("bit width", .span)
+            )
             | :String => @native "ffi_type_pointer"
             | :Type => unable("type", .span)
             | :Fn _ => unable("fn", .span)
@@ -121,6 +135,10 @@ const @"impl" = (
             | :Unit => unable("unit as arg", .span)
             | :Bool ref value => @native "\(value)"
             | :Int ref value => (
+                @native "\(value)"
+            )
+            | :Float ref value => (
+                # TODO bit width
                 @native "\(value)"
             )
             | :String ref s => (
@@ -225,6 +243,11 @@ const @"impl" = (
                                         value = @native "\(value) << \(shift) >> \(shift)";
                                     );
                                     :Int value
+                                )
+                                | :Float _ => (
+                                    let mut result = 0;
+                                    call(@native "\(&mut result)");
+                                    :Float result
                                 )
                                 | :String => (
                                     let mut c_string = @native "#uninitialized";

@@ -2,6 +2,7 @@ const TyShape = newtype (
     | :Unit
     | :Bool
     | :Int IntTy
+    | :Float FloatTy
     | :String
     | :Type
     | :Fn FnTy
@@ -38,6 +39,18 @@ impl IntTy as module = (
             | :Equal => ()
             | other => return other
         );
+        compare_option(&a^.bits, &b^.bits)
+    );
+);
+
+const FloatTy = newtype {
+    .bits :: Option.t[Int32]
+};
+
+impl FloatTy as module = (
+    module:
+
+    const compare = (a :: &FloatTy, b :: &FloatTy) -> std.cmp.Ordering => (
         compare_option(&a^.bits, &b^.bits)
     );
 );
@@ -180,6 +193,12 @@ impl TyShape as module = (
                     locked_output.write_str(&to_string(bits) |> as_str);
                 );
             )
+            | :Float { .bits } => (
+                locked_output.write_str("Float");
+                if bits is :Some bits then (
+                    locked_output.write_str(&to_string(bits) |> as_str);
+                );
+            )
             | :String => locked_output.write_str("String")
             | :Type => locked_output.write_str("Type")
             | :Fn ref f => FnTy.print(f)
@@ -208,20 +227,22 @@ const Ty = Inference.Var.t[TyShape];
 impl Ty as module = (
     module:
 
-    const UNIT :: Ty = Inference.Var.new_inferred(:Unit);
-    const BOOL :: Ty = Inference.Var.new_inferred(:Bool);
-    const INT :: Ty = Inference.Var.new_inferred(:Int { .signed = true, .bits = :None });
-    const STRING :: Ty = Inference.Var.new_inferred(:String);
-    const TYPE :: Ty = Inference.Var.new_inferred(:Type);
-    const AST :: Ty = Inference.Var.new_inferred(:Ast);
+    const new_inferred = Inference.Var.new_inferred[TyShape];
+    const new_not_inferred = Inference.Var.new_not_inferred[TyShape];
+    const ensure_inferred_or = Inference.Var.ensure_inferred_or[TyShape];
+
+    const UNIT :: Ty = new_inferred(:Unit);
+    const BOOL :: Ty = new_inferred(:Bool);
+    const INT :: Ty = new_inferred(:Int { .signed = true, .bits = :None });
+    const UINT :: Ty = new_inferred(:Int { .signed = false, .bits = :None });
+    const FLOAT :: Ty = new_inferred(:Float { .bits = :None });
+    const STRING :: Ty = new_inferred(:String);
+    const TYPE :: Ty = new_inferred(:Type);
+    const AST :: Ty = new_inferred(:Ast);
 
     const print = (self :: &Ty) => (
         Inference.Var.print(self, TyShape.print);
     );
-
-    const new_inferred = Inference.Var.new_inferred[TyShape];
-    const new_not_inferred = Inference.Var.new_not_inferred[TyShape];
-    const ensure_inferred_or = Inference.Var.ensure_inferred_or[TyShape];
 
     const compare = (a :: &Ty, b :: &Ty) -> std.cmp.Ordering => (
         let not_inferred = () => (
@@ -239,6 +260,9 @@ impl Ty as module = (
             | { &(:Int ref a), &(:Int ref b) } => IntTy.compare(a, b)
             | { &(:Int _), _ } => :Less
             | { _, &(:Int _) } => :Greater
+            | { &(:Float ref a), &(:Float ref b) } => FloatTy.compare(a, b)
+            | { &(:Float _), _ } => :Less
+            | { _, &(:Float _) } => :Greater
             | { &(:String), &(:String) } => :Equal
             | { &(:String), _ } => :Less
             | { _, &(:String) } => :Greater

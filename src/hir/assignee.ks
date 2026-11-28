@@ -1,5 +1,7 @@
 const AssigneeShape = newtype (
+    # TODO remove Binding, Place covers it already
     | :Binding Binding
+    | :Place PlaceExpr
     | :Let Pattern
     | :Tuple {
         .fields :: Tuple.t[Assignee],

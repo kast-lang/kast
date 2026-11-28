@@ -2,7 +2,7 @@ const ExprShape = newtype (
     | :Unit
     | :Read PlaceExpr
     | :Type TyExpr
-    | :Const Place
+    | :Const Lazy.t[Place]
     | :Assign {
         .assignee :: Assignee,
         .value :: PlaceExpr,

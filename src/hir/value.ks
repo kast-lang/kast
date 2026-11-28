@@ -1,9 +1,11 @@
 const IntValue = Int64;
+const FloatValue = Float32;
 
 const ValueShape = newtype (
     | :Unit
     | :Bool Bool
     | :Int IntValue
+    | :Float FloatValue
     | :String RcStr
     | :Type Ty
     | :Fn Fn
@@ -76,6 +78,7 @@ impl ValueShape as module = (
             | :Unit => locked_output.write_str("()")
             | :Bool b => locked_output.write_str(&to_string(b) |> as_str)
             | :Int x => locked_output.write_str(&to_string(x) |> as_str)
+            | :Float x => locked_output.write_str(&to_string(x) |> as_str)
             | :String ref s => locked_output.write_escaped(s)
             | :Type ref ty => (
                 locked_output.write_str("type ");
@@ -140,6 +143,9 @@ impl Value as module = (
             | { &(:Int ref a), &(:Int ref b) } => std.cmp.compare(a, b)
             | { &(:Int _), _ } => :Less
             | { _, &(:Int _) } => :Greater
+            | { &(:Float ref a), &(:Float ref b) } => std.cmp.compare(a, b)
+            | { &(:Float _), _ } => :Less
+            | { _, &(:Float _) } => :Greater
             | { &(:String ref a), &(:String ref b) } => std.cmp.compare(a, b)
             | { &(:String _), _ } => :Less
             | { _, &(:String _) } => :Greater

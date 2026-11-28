@@ -1,6 +1,7 @@
 const Type :: type = @native "type Type";
 const Bool :: Type = @native "type Bool";
 const Int :: Type = @native "type Int";
+const UInt :: Type = @native "type UInt";
 
 const Int8 :: Type = @native "type Int8";
 const Int16 :: Type = @native "type Int16";
@@ -10,6 +11,10 @@ const UInt8 :: Type = @native "type UInt8";
 const UInt16 :: Type = @native "type UInt16";
 const UInt32 :: Type = @native "type UInt32";
 const UInt64 :: Type = @native "type UInt64";
+
+const Float :: Type = @native "type Float";
+const Float32 :: Type = @native "type Float32";
+const Float64 :: Type = @native "type Float64";
 
 const String :: Type = @native "type String";
 const Ast :: Type = @native "type Ast";
@@ -79,11 +84,11 @@ const op = (
     );
 );
 
-impl syntax ($a + $b) = `(op.add[Int]($a, $b));
-impl syntax ($a - $b) = `(op.sub[Int]($a, $b));
-impl syntax ($a * $b) = `(op.mul[Int]($a, $b));
-impl syntax ($a / $b) = `(op.div[Int]($a, $b));
-impl syntax ($a % $b) = `(op.mod[Int]($a, $b));
+impl syntax ($a + $b) = `(op.add[type _]($a, $b));
+impl syntax ($a - $b) = `(op.sub[type _]($a, $b));
+impl syntax ($a * $b) = `(op.mul[type _]($a, $b));
+impl syntax ($a / $b) = `(op.div[type _]($a, $b));
+impl syntax ($a % $b) = `(op.mod[type _]($a, $b));
 
 impl syntax ($a += $b) = `($a = $a + $b);
 impl syntax ($a -= $b) = `($a = $a - $b);
@@ -117,12 +122,12 @@ const cmp = (
     );
 );
 
-impl syntax ($a < $b) = `(cmp.less[Int]($a, $b));
-impl syntax ($a <= $b) = `(cmp.less_or_equal[Int]($a, $b));
-impl syntax ($a == $b) = `(cmp.equal[Int]($a, $b));
-impl syntax ($a != $b) = `(cmp.not_equal[Int]($a, $b));
-impl syntax ($a >= $b) = `(cmp.greater_or_equal[Int]($a, $b));
-impl syntax ($a > $b) = `(cmp.greater[Int]($a, $b));
+impl syntax ($a < $b) = `(cmp.less[type _]($a, $b));
+impl syntax ($a <= $b) = `(cmp.less_or_equal[type _]($a, $b));
+impl syntax ($a == $b) = `(cmp.equal[type _]($a, $b));
+impl syntax ($a != $b) = `(cmp.not_equal[type _]($a, $b));
+impl syntax ($a >= $b) = `(cmp.greater_or_equal[type _]($a, $b));
+impl syntax ($a > $b) = `(cmp.greater[type _]($a, $b));
 
 const io = (
     module:

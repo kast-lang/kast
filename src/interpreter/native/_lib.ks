@@ -13,6 +13,7 @@ const Native = (
         let mut map = OrdMap.new();
         with InitContext = &mut map;
         init_ty("Int", Ty.INT);
+        init_ty("UInt", Ty.UINT);
         init_ty("Int8", Ty.new_inferred(:Int { .signed = true, .bits = :Some 8 }));
         init_ty("Int16", Ty.new_inferred(:Int { .signed = true, .bits = :Some 16 }));
         init_ty("Int32", Ty.new_inferred(:Int { .signed = true, .bits = :Some 32 }));
@@ -21,6 +22,9 @@ const Native = (
         init_ty("UInt16", Ty.new_inferred(:Int { .signed = false, .bits = :Some 16 }));
         init_ty("UInt32", Ty.new_inferred(:Int { .signed = false, .bits = :Some 32 }));
         init_ty("UInt64", Ty.new_inferred(:Int { .signed = false, .bits = :Some 64 }));
+        init_ty("Float", Ty.FLOAT);
+        init_ty("Float32", Ty.new_inferred(:Float { .bits = :Some 32 }));
+        init_ty("Float64", Ty.new_inferred(:Float { .bits = :Some 64 }));
         init_ty("Bool", Ty.BOOL);
         init_value("true", Value.TRUE);
         init_value("false", Value.FALSE);

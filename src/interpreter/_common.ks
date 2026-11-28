@@ -63,7 +63,8 @@ use std.rc.Rc;
 const expect_value = (
     module:
 
-    const into_int = include_ast impl_value_into("Int", IntValue, `(Int));
+    const into_int = include_ast impl_value_into("int", IntValue, `(Int));
+    const into_float = include_ast impl_value_into("float", FloatValue, `(Float));
     const into_bool = include_ast impl_value_into("Bool", Bool, `(Bool));
     const into_string = include_ast impl_value_into("String", RcStr, `(String));
     const into_type = include_ast impl_value_into("Type", Ty, `(Type));
@@ -95,6 +96,7 @@ const expect_value = (
         );
 
         const into_int = (args :: ValueWithSpan) => expect_value.into_int(...args);
+        const into_float = (args :: ValueWithSpan) => expect_value.into_float(...args);
         const into_bool = (args :: ValueWithSpan) => expect_value.into_bool(...args);
         const into_string = (args :: ValueWithSpan) => expect_value.into_string(...args);
         const into_type = (args :: ValueWithSpan) => expect_value.into_type(...args);

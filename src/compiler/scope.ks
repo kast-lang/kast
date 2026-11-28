@@ -85,6 +85,7 @@ const Scope = (
     const inject_assignee_bindings = (assignee :: &Assignee) => (
         match assignee^^.shape with (
             | :Binding _ => ()
+            | :Place _ => ()
             | :Let ref pattern => inject_pattern_bindings(pattern)
         );
     );

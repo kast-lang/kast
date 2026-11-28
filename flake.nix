@@ -143,7 +143,7 @@
             -Wfatal-errors
             -Wmissing-field-initializers
             -O0
-            -lffi -lbacktrace -lunwind -g -rdynamic
+            -lm -lffi -lbacktrace -lunwind -g -rdynamic
             -pthread
           '';
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.raylib ];
