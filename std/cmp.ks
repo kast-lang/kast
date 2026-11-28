@@ -331,12 +331,6 @@ const greater = [T] (a :: &T, b :: &T) -> Bool => (
     (T as Ord).compare(a, b) |> Ordering.is_greater
 );
 
-const default_compare = [T] (a :: &T, b :: &T) -> Ordering => (
-    if a^ < b^ then (
-        :Less
-    ) else if a^ == b^ then (
-        :Equal
-    ) else (
-        :Greater
-    )
+const compare = [T] (a :: &T, b :: &T) -> Ordering => (
+    (T as Ord).compare(a, b)
 );

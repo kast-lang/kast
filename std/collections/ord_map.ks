@@ -19,7 +19,7 @@ const length = [K, V] (self :: &OrdMap.t[K, V]) -> Int32 => (
 );
 
 const new = [K, V] () -> OrdMap.t[K, V] => (
-    new_with_compare(std.cmp.default_compare[K])
+    new_with_compare(std.cmp.compare[K])
 );
 const new_with_compare = [K, V] (compare :: std.cmp.Compare[K]) -> OrdMap.t[K, V] => {
     .inner = Treap.new(),
