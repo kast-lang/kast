@@ -125,7 +125,7 @@ const Json = (
     };
 
     const ruleset = () => (
-        let path = "kast:///json/syntax.ks";
+        let path = "kast:json/syntax.ks";
         let source = Source.read(&SourcePath.parse(path));
         let mut lexer = Lexer.new(source);
         let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));

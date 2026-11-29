@@ -64,7 +64,7 @@ const Highlight = (
     const run = (common_args :: Common.Args.t, args :: Args.t) => (
         let ruleset_path = match args.ruleset with (
             | :Some ref path => path |> as_str
-            | :None => "kast:///std/syntax.ks"
+            | :None => "kast:std/syntax.ks"
         );
         let mut lexer = Lexer.new(Source.read(&SourcePath.parse(ruleset_path)));
         let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));

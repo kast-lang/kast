@@ -126,7 +126,7 @@ const Common = (
     );
 
     const default_syntax_ruleset = () -> SyntaxRuleset.t => (
-        let ruleset_path = "kast:///std/syntax.ks";
+        let ruleset_path = "kast:std/syntax.ks";
         let mut lexer = Lexer.new(Source.read(&SourcePath.parse(ruleset_path)));
         let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));
         SyntaxParser.parse_syntax_ruleset(&mut token_stream)
@@ -139,6 +139,7 @@ const Common = (
             .state = mut compiler_state,
             .scope,
         } = Compiler.init();
+        with Compiler.SyntaxRulesetContext = &ruleset;
         with Compiler.FnsContext = compiler_fns;
         with Compiler.StateContext = compiler_state;
         with Compiler.Scope.Context = scope;
@@ -153,7 +154,7 @@ const Common = (
         with Interpreter.Scope.Context = scope;
         (
             # Prelude
-            let prelude_path = "kast:///std/prelude.ks";
+            let prelude_path = "kast:std/implicit_prelude.ks";
             let source = Source.read(&SourcePath.parse(prelude_path));
             let mut lexer = Lexer.new(source);
             let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));

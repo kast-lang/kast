@@ -56,7 +56,7 @@ const Parse = (
     const run = (common_args :: Common.Args.t, args :: Args.t) => (
         let ruleset_path = match args.ruleset_path with (
             | :Some ref path => path |> as_str
-            | :None => "kast:///std/syntax.ks"
+            | :None => "kast:std/syntax.ks"
         );
         Log.info_fn(() => (
             locked_output.write_str("Parsing syntax rules from ");

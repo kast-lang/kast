@@ -31,10 +31,16 @@ impl SourcePath as std.fmt.Display = {
 impl SourcePath as module = (
     module:
 
-    const parse = (s :: &str) -> SourcePath => (
+    const parse_and_resolve_impl = (
+        s :: &str,
+        .base :: Option.t[type (&SourcePath)],
+    ) -> SourcePath => (
         let mut uri :: Uri = String.parse(s);
+        if base is :Some &(:Uri ref base) then (
+            uri = Uri.resolve(&uri, .base = &base^^);
+        );
         if &uri.scheme |> String.as_str == "kast" then (
-            let kast_path = match std.sys.get_env("KAST_PATH") with (
+            let mut kast_path = match std.sys.get_env("KAST_PATH") with (
                 | :Some kast_path => kast_path
                 | :None => (
                     let mut exe_path = std.sys.argv_at(0);
@@ -42,14 +48,30 @@ impl SourcePath as module = (
                     format!("\(package_path)/kast_path")
                 )
             );
-            # TODO resolve to absolute
-            let mut new_uri = Uri.spec_path("file", &kast_path |> String.as_str);
-            new_uri.path = String.concat_owned(new_uri.path, uri.path);
-            uri = new_uri;
+            # ensure kast_path ends with /
+            if &kast_path |> as_str |> String.last_index_of('/') != (&kast_path |> as_str |> String.length) - 1 then (
+                kast_path = format!("\(kast_path)/");
+            );
+            uri.scheme = String.from_str("");
+            uri = Uri.resolve(
+                &uri,
+                .base = &Uri.spec_path("file", &kast_path |> String.as_str),
+            );
         ) else if &uri.scheme |> String.as_str == "" then (
             uri.scheme = String.from_str("file");
         );
         :Uri Rc.new(uri)
+    );
+
+    const parse_and_resolve = (
+        s :: &str,
+        .base :: &SourcePath,
+    ) -> SourcePath => (
+        parse_and_resolve_impl(s, .base = :Some base)
+    );
+
+    const parse = (s :: &str) -> SourcePath => (
+        parse_and_resolve_impl(s, .base = :None)
     );
 
     const file = (path :: &str) -> SourcePath => (

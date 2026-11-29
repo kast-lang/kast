@@ -45,6 +45,7 @@ const CoreSyntax = (
         add(&mut map, import "./record.ks");
         add(&mut map, import "./template.ks");
         add(&mut map, import "./instantiate_template.ks");
+        add(&mut map, import "./include.ks");
         map
     );
 );

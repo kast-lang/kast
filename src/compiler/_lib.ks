@@ -20,6 +20,7 @@ const Compiler = (
     const StateContext = @context State;
     const FnsContext = super.FnsContext;
     const InMut = super.InMut;
+    const SyntaxRulesetContext = super.SyntaxRulesetContext;
 
     const init = () -> {
         .fns :: Fns,

@@ -6,7 +6,13 @@ use (import "../token.ks").*;
 use (import "../ast.ks").*;
 use (import "../span.ks").*;
 use (import "../rc_str.ks").*;
+use (import "../source_path.ks").*;
+use (import "../source.ks").*;
+use (import "../lexer/_lib.ks").*;
+use (import "../token_stream.ks").*;
 use (import "../syntax_rule.ks").*;
+use (import "../syntax_ruleset.ks").*;
+use (import "../parser.ks").*;
 use (import "../diagnostic.ks").*;
 use (import "../output.ks").*;
 use (import "../hir/_lib.ks").*;
@@ -15,6 +21,8 @@ use (import "../mini/ast_helpers.ks").*;
 use (import "../lazy.ks").*;
 use std.collections.OrdMap;
 use std.rc.Rc;
+
+const SyntaxRulesetContext = @context type (&SyntaxRuleset.t);
 
 const AnyExprShape = newtype (
     | :Expr ExprShape

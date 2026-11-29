@@ -80,8 +80,8 @@ const Lsp = (
     );
 
     const run = (arg :: CliArgs.t) => (
-        let kast_syntax_file :: Source = Source.read(&SourcePath.parse("kast:///std/syntax.ks"));
-        let minikast_syntax_file :: Source = Source.read(&SourcePath.parse("kast:///mini/syntax.ks"));
+        let kast_syntax_file :: Source = Source.read(&SourcePath.parse("kast:std/syntax.ks"));
+        let minikast_syntax_file :: Source = Source.read(&SourcePath.parse("kast:mini/syntax.ks"));
         let get_syntax = source => (
             let mut lexer = Lexer.new(source);
             let mut token_stream = TokenStream.from_fn(() => Lexer.next(&mut lexer));

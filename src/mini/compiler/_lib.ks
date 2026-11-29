@@ -377,7 +377,7 @@ const Compiler = (
     );
 
     const ruleset_path = () -> &str => (
-        "kast:///mini/syntax.ks"
+        "kast:mini/syntax.ks"
     );
 
     const ruleset = () -> SyntaxRuleset.t => (

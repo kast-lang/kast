@@ -11,7 +11,8 @@ module:
 const Print = (
     module:
 
-    const Print = @current_scope; # TODO transpiler bug without this
+    const Print = @current_scope; 
+    # TODO transpiler bug without this
 
     const write_str = (s :: &str) => locked_output.write_str(s);
     const inc_indentation = () => locked_output.inc_indentation();
@@ -438,6 +439,6 @@ const Print = (
             Print.f(f);
         );
         write_str("\n");
-        locked_output.write(&Source.read(&SourcePath.parse("kast:///mini/backends/c/main.c")).contents);
+        locked_output.write(&Source.read(&SourcePath.parse("kast:mini/backends/c/main.c")).contents);
     );
 );

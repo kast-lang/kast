@@ -1,3 +1,5 @@
+const ffi = std.ffi;
+
 let raylib = ffi.dlopen("libraylib.so");
 let InitWindow :: (
     Int,
