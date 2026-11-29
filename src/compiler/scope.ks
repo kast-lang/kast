@@ -93,6 +93,11 @@ const Scope = (
     const inject_pattern_bindings = (pattern :: &Pattern) => (
         match pattern^^.shape with (
             | :Binding ref binding => inject_binding(binding)
+            | :Tuple { .fields = ref fields } => (
+                for { _, field_pattern } in fields |> Tuple.iter do (
+                    inject_pattern_bindings(field_pattern);
+                );
+            )
         );
     );
 

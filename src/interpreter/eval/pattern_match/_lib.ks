@@ -11,6 +11,16 @@ const pattern_match = (pattern :: &Pattern, value :: Place) => (
         | :Binding ref binding => (
             (@current PatternMatchContext).matched_binding(binding, value);
         )
+        | :Tuple { .fields = ref fields } => (
+            for { member, field_pattern } in fields |> Tuple.iter do (
+                let field_place = get_field(
+                    &value,
+                    member,
+                    .span = field_pattern^^.span,
+                );
+                pattern_match(field_pattern, field_place^);
+            );
+        )
     );
 );
 

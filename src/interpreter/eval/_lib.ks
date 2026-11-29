@@ -44,7 +44,7 @@ const assign_place = (place :: &mut Place, value :: Value) => (
 
 const get_field = (
     place :: &Place,
-    field :: &RcStr,
+    member :: Tuple.Member,
     .span :: Span,
 ) -> &Place => (
     let value = read_place(place, .span);
@@ -54,8 +54,8 @@ const get_field = (
             .source = :Internal,
             .span,
             .message = () => (
-                locked_output.write_str("No field ");
-                locked_output.write(field);
+                locked_output.write_str("No field .");
+                Tuple.Member.print(&member);
                 locked_output.write_str(" in ");
                 Value.print(value);
             ),
@@ -65,7 +65,7 @@ const get_field = (
     );
     match value^^.shape with (
         | :Tuple ref tuple => (
-            match &tuple^.fields |> Tuple.get_named_opt(field) with (
+            match &tuple^.fields |> Tuple.get_opt(member) with (
                 | :Some field_place => field_place
                 | :None => field_doesnt_exist()
             )

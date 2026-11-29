@@ -1,5 +1,10 @@
 let s = "Hello, 🦄!";
-for ic in std.String_iteri(s) do (
-    debug.print[type _](ic);
+
+for { i, c } in std.String_iteri(s) do (
+    print("index = ");
+    debug.print[type _](i);
+    print("\n");
+    print("char = ");
+    debug.print[type _](c);
     print("\n");
 );

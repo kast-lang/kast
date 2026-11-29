@@ -42,6 +42,17 @@ const Tuple = (
                 | :Name name => :Some name
             )
         );
+
+        const print = (self :: &Member) => (
+            match self^ with (
+                | :Index i => (
+                    locked_output.write_str(&to_string(i) |> as_str);
+                )
+                | :Name ref name => (
+                    locked_output.write(name);
+                )
+            );
+        );
     );
 
     const length = [T] (self :: &Tuple.t[T]) -> Int32 => (

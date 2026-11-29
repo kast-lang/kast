@@ -138,7 +138,7 @@ const Interpreter = (
             .span :: Span,
         ) -> (),
         .pattern_match_and_inject_bindings :: (&Pattern, Place) -> (),
-        .get_field :: (&Place, &RcStr, .span :: Span) -> &Place,
+        .get_field :: (&Place, Tuple.Member, .span :: Span) -> &Place,
     };
     const FnsContext = @context Fns;
 );

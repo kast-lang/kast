@@ -9,6 +9,27 @@ module:
 const AstHelpers = (
     module:
 
+    const expect_member = (ast :: &Ast.t) -> Tuple.Member => with_return (
+        if ast^.shape^ is :Token { .shape = ref shape, ... } then (
+            if shape^^ is :Ident { .name, ... } then (
+                return :Name name;
+            );
+            if shape^^ is :Number { .raw = ref raw, ... } then (
+                return :Index parse(raw |> RcStr.as_str);
+            );
+        );
+        let diagnostic = {
+            .severity = :Error,
+            .source = :Compiler,
+            .message = () => (
+                locked_output.write_str("Expected an ident");
+            ),
+            .span = ast^.span,
+            .related = ArrayList.new(),
+        };
+        Diagnostic.report_and_unwind(diagnostic)
+    );
+
     const expect_ident = (ast :: &Ast.t) -> RcStr => with_return (
         if ast^.shape^ is :Token { .shape = ref shape, ... } then (
             if shape^^ is :Ident { .name, ... } then (

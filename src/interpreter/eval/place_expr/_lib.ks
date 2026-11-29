@@ -20,10 +20,10 @@ const eval_place = (expr :: &PlaceExpr) -> Place => (
         | :Const ref place => Lazy.force(place)^
         | :Field {
             .obj = ref obj,
-            .field = ref field,
+            .member,
         } => (
             let obj = eval_place(obj);
-            get_field(&obj, field, .span)^
+            get_field(&obj, member, .span)^
         )
     );
     result

@@ -87,7 +87,7 @@ const PlaceExprShape = newtype (
     | :Scope PlaceExpr
     | :Field {
         .obj :: PlaceExpr,
-        .field :: RcStr,
+        .member :: Tuple.Member,
     }
     | :Const Lazy.t[Place]
 );
