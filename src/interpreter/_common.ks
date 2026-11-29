@@ -15,6 +15,49 @@ const forward = (name :: std.Ast) -> std.Ast => `(
     );
 );
 
+const impl_ty_into = (
+    name :: &str,
+    T :: std.Type,
+    tag :: std.Ast,
+) -> std.Ast => @cfg (
+    | target.name == "interpreter" => `(
+        (ty :: Ty, .span :: Span) -> T => (
+            let ty_shape = &ty |> Ty.ensure_inferred_or(() => (
+                let diagnostic = {
+                    .severity = :Error,
+                    .source = :Interpreter,
+                    .span,
+                    .message = () => (
+                        locked_output.write_str("Expected ");
+                        locked_output.write_str(name);
+                        locked_output.write_str(" but couldn't infer the type");
+                    ),
+                    .related = ArrayList.new(),
+                };
+                Diagnostic.report_and_unwind(diagnostic)
+            ));
+            match ty_shape^ with (
+                | :$tag result => result
+                | _ => (
+                    let diagnostic = {
+                        .severity = :Error,
+                        .source = :Interpreter,
+                        .span,
+                        .message = () => (
+                            locked_output.write_str("Expected ");
+                            locked_output.write_str(name);
+                            locked_output.write_str(", got ");
+                            Ty.print(&ty);
+                        ),
+                        .related = ArrayList.new(),
+                    };
+                    Diagnostic.report_and_unwind(diagnostic)
+                )
+            )
+        )
+    )
+    | true => panic("comptime only pls")
+);
 const impl_value_into = (
     name :: &str,
     T :: std.Type,
@@ -60,6 +103,65 @@ use (import "../ffi.ks").*;
 use std.collections.OrdMap;
 use std.rc.Rc;
 
+const super = @current_scope;
+
+const Native = (
+    module:
+
+    const t = newtype {
+        .get :: (Ty, .span :: Span) -> Value,
+    };
+
+    const Map = OrdMap.t[RcStr, t];
+);
+
+const Interpreter = (
+    module:
+
+    const State = Rc.t[newtype {
+        .natives :: Native.Map,
+    }];
+    const StateContext = @context State;
+
+    const Fns = newtype {
+        .apply_fn :: (&Fn, ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
+        .apply :: (&Value, ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
+        .eval :: &Expr -> Value,
+        .eval_place :: &PlaceExpr -> Place,
+        .eval_ty :: &TyExpr -> Ty,
+        .assign :: (&Assignee, Place) -> (),
+        .read_place :: (&Place, .span :: Span) -> &Value,
+        .claim :: (Place, .span :: Span) -> Value,
+        .claim_move :: (
+            .from :: Place,
+            .into :: &mut Place,
+            .span :: Span,
+        ) -> (),
+        .pattern_match_and_inject_bindings :: (&Pattern, Place) -> (),
+        .get_field :: (&Place, &RcStr, .span :: Span) -> &Place,
+    };
+    const FnsContext = @context Fns;
+);
+
+forward!(apply_fn);
+forward!(apply);
+forward!(eval);
+forward!(eval_place);
+forward!(eval_ty);
+forward!(assign);
+forward!(read_place);
+forward!(claim);
+forward!(claim_move);
+forward!(pattern_match_and_inject_bindings);
+forward!(get_field);
+
+const expect_ty = (
+    module:
+
+    const into_fn = include_ast impl_ty_into("fn", FnTy, `(Fn));
+    const into_tuple = include_ast impl_ty_into("tuple", TupleTy, `(Tuple));
+);
+
 const expect_value = (
     module:
 
@@ -84,6 +186,32 @@ const expect_value = (
         Template,
         `(Template),
     );
+    const into_fn = (value :: Value, .span :: Span) -> NativeFn => (
+        match value^.shape with (
+            | :Fn f => (
+                {
+                    .name = :None,
+                    .@"impl" = @move (args, .caller) => (
+                        (@current Interpreter.FnsContext).apply_fn(&f, args, .caller)
+                    ),
+                }
+            )
+            | :NativeFn f => f
+            | _ => (
+                let diagnostic = {
+                    .severity = :Error,
+                    .source = :Interpreter,
+                    .span,
+                    .message = () => (
+                        locked_output.write_str("Expected fn, got ");
+                        Ty.print(&value^.ty);
+                    ),
+                    .related = ArrayList.new(),
+                };
+                Diagnostic.report_and_unwind(diagnostic)
+            )
+        )
+    );
 
     const with_span = (
         module:
@@ -104,6 +232,7 @@ const expect_value = (
         const into_native_opaque = (args :: ValueWithSpan) => expect_value.into_native_opaque(...args);
         const into_unwind_token = (args :: ValueWithSpan) => expect_value.into_unwind_token(...args);
         const into_template = (args :: ValueWithSpan) => expect_value.into_template(...args);
+        const into_fn = (args :: ValueWithSpan) => expect_value.into_fn(...args);
 
         # include_ast impl_with_span(into_int);
         # include_ast impl_with_span(into_string);
@@ -111,49 +240,3 @@ const expect_value = (
         # include_ast impl_with_span(into_ast);
     );
 );
-
-const Native = (
-    module:
-
-    const t = newtype {
-        .get :: (Ty, .span :: Span) -> Value,
-    };
-
-    const Map = OrdMap.t[RcStr, t];
-);
-
-const Interpreter = (
-    module:
-
-    const State = Rc.t[newtype {
-        .natives :: Native.Map,
-    }];
-    const StateContext = @context State;
-
-    const Fns = newtype {
-        .eval :: &Expr -> Value,
-        .eval_place :: &PlaceExpr -> Place,
-        .eval_ty :: &TyExpr -> Ty,
-        .assign :: (&Assignee, Place) -> (),
-        .read_place :: (&Place, .span :: Span) -> &Value,
-        .claim :: (Place, .span :: Span) -> Value,
-        .claim_move :: (
-            .from :: Place,
-            .into :: &mut Place,
-            .span :: Span,
-        ) -> (),
-        .pattern_match_and_inject_bindings :: (&Pattern, Place) -> (),
-        .get_field :: (&Place, &RcStr, .span :: Span) -> &Place,
-    };
-    const FnsContext = @context Fns;
-);
-
-forward!(eval);
-forward!(eval_place);
-forward!(eval_ty);
-forward!(assign);
-forward!(read_place);
-forward!(claim);
-forward!(claim_move);
-forward!(pattern_match_and_inject_bindings);
-forward!(get_field);

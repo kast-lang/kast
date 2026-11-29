@@ -45,6 +45,10 @@ impl RcStr as module = (
         self^.s |> String.iter
     );
 
+    const iteri = (self :: &RcStr) -> std.iter.Iterable[type { Int32, Char }] => (
+        self^.s |> String.iteri
+    );
+
     const at = (self :: &RcStr, idx :: Int32) -> Char => (
         self^.s |> String.at(idx)
     );

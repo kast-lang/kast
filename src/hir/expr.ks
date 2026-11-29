@@ -15,7 +15,7 @@ const ExprShape = newtype (
         .body :: Lazy.t[Expr],
     }
     | :Apply {
-        .f :: Expr,
+        .f :: PlaceExpr,
         .args :: ArrayList.t[Expr],
     }
     | :Module {

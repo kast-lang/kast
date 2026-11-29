@@ -305,4 +305,10 @@ const Tuple = (
         );
         result
     );
+
+    const singleton = [T] (name :: Option.t[RcStr], value :: T) -> Tuple.t[T] => (
+        let mut tuple = new();
+        &mut tuple |> add(name, value);
+        tuple
+    );
 );

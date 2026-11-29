@@ -6,6 +6,7 @@ const ValueShape = newtype (
     | :Bool Bool
     | :Int IntValue
     | :Float FloatValue
+    | :Char Char
     | :String RcStr
     | :Type Ty
     | :Fn Fn
@@ -60,14 +61,18 @@ const Template = Rc.t[newtype {
     .instantiations :: OrdMap.t[Args, Place],
 }];
 
-const Fn = newtype {
+const Fn = Rc.t[newtype {
     .args :: ArrayList.t[Pattern],
     .body :: Lazy.t[Expr],
-};
+}];
+
+const NativeFnImpl = type (
+    (ArrayList.t[ValueWithSpan], .caller :: Span) -> Value
+);
 
 const NativeFn = newtype {
     .name :: Option.t[RcStr],
-    .@"impl" :: (ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
+    .@"impl" :: NativeFnImpl,
 };
 
 impl ValueShape as module = (
@@ -79,6 +84,17 @@ impl ValueShape as module = (
             | :Bool b => locked_output.write_str(&to_string(b) |> as_str)
             | :Int x => locked_output.write_str(&to_string(x) |> as_str)
             | :Float x => locked_output.write_str(&to_string(x) |> as_str)
+            | :Char c => (
+                const delimiter = "'";
+                locked_output.write_str(delimiter);
+                locked_output.write_str(
+                    &String.escape_contents(
+                        &format!("\(c)") |> as_str,
+                        .delimiter,
+                    ) |> as_str
+                );
+                locked_output.write_str(delimiter);
+            )
             | :String ref s => locked_output.write_escaped(s)
             | :Type ref ty => (
                 locked_output.write_str("type ");
@@ -143,6 +159,9 @@ impl Value as module = (
             | { &(:Int ref a), &(:Int ref b) } => std.cmp.compare(a, b)
             | { &(:Int _), _ } => :Less
             | { _, &(:Int _) } => :Greater
+            | { &(:Char ref a), &(:Char ref b) } => std.cmp.compare(a, b)
+            | { &(:Char _), _ } => :Less
+            | { _, &(:Char _) } => :Greater
             | { &(:Float ref a), &(:Float ref b) } => std.cmp.compare(a, b)
             | { &(:Float _), _ } => :Less
             | { _, &(:Float _) } => :Greater

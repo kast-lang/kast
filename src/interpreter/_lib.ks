@@ -21,6 +21,8 @@ const Interpreter = (
         .scope :: Scope.t,
     } => {
         .fns = {
+            .apply_fn,
+            .apply,
             .eval,
             .eval_place,
             .eval_ty,

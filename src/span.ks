@@ -32,6 +32,10 @@ impl Span as module = (
         .path,
     };
 
+    const beginning_of = (path :: SourcePath) -> Span => (
+        empty(.position = Position.beginning(), .path)
+    );
+
     const single_char = (
         .position :: Position,
         .char :: Option.t[Char],

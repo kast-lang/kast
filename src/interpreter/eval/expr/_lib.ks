@@ -2,6 +2,8 @@ use (import "../_common.ks").*;
 
 module:
 
+use (import "./apply.ks").*;
+
 const eval = (expr :: &Expr) -> Value => (
     let span = expr^^.span;
     let result = match expr^^.shape with (
@@ -42,15 +44,15 @@ const eval = (expr :: &Expr) -> Value => (
             result
         )
         | :Fn { .args = ref args, .body = ref body } => Rc.new({
-            .shape = :Fn {
+            .shape = :Fn Rc.new({
                 # .captured = ...,
                 .args = args^,
                 .body = body^,
-            },
+            }),
             .ty = expr^^.ty,
         })
         | :Apply ref apply_expr => (
-            (import "./apply.ks")(apply_expr, .expr)
+            eval_apply_expr(apply_expr, .expr)
         )
         | :Scope ref body => (
             (import "./scope.ks")(body, .expr)

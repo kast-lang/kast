@@ -131,22 +131,69 @@ const Compiler = (
                 .ty = expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred),
             }
         ),
-        .string = (&{ .contents, ... }, .span, .expected_ty) => (
-            let { ty, ty_shape } = expected_ty |> or_default_type(Ty.STRING);
-            let value_shape :: ValueShape = match ty_shape^ with (
-                | :String => :String contents
-                | _ => (
-                    let diagnostic = {
-                        .severity = :Error,
-                        .source = :Compiler,
-                        .span,
-                        .message = () => (
-                            locked_output.write_str("String literal can not be ");
-                            Ty.print(&ty);
-                        ),
-                        .related = ArrayList.new(),
-                    };
-                    Diagnostic.report_and_unwind(diagnostic)
+        .string = (string_token, .span, .expected_ty) => (
+            let { ty, value_shape :: ValueShape } = (
+                if &string_token^.open |> Token.raw == "'" then (
+                    let { ty, ty_shape } = expected_ty |> or_default_type(Ty.CHAR);
+                    let expected_single_char = () => (
+                        let diagnostic = {
+                            .severity = :Error,
+                            .source = :Compiler,
+                            .span,
+                            .message = () => (
+                                locked_output.write_str(''
+                                    Char literal must contain single char'');
+                            ),
+                            .related = ArrayList.new(),
+                        };
+                        Diagnostic.report_and_unwind(diagnostic)
+                    );
+                    let shape = match ty_shape^ with (
+                        | :Char => (
+                            let s = &string_token^.contents;
+                            if s |> RcStr.length == 0 then (
+                                expected_single_char()
+                            );
+                            let c = s |> RcStr.at(0);
+                            if s |> RcStr.length != c |> Char.string_encoding_len then (
+                                expected_single_char();
+                            );
+                            :Char c
+                        )
+                        | _ => (
+                            let diagnostic = {
+                                .severity = :Error,
+                                .source = :Compiler,
+                                .span,
+                                .message = () => (
+                                    locked_output.write_str("Char literal can not be ");
+                                    Ty.print(&ty);
+                                ),
+                                .related = ArrayList.new(),
+                            };
+                            Diagnostic.report_and_unwind(diagnostic)
+                        )
+                    );
+                    { ty, shape }
+                ) else (
+                    let { ty, ty_shape } = expected_ty |> or_default_type(Ty.STRING);
+                    let shape = match ty_shape^ with (
+                        | :String => :String string_token^.contents
+                        | _ => (
+                            let diagnostic = {
+                                .severity = :Error,
+                                .source = :Compiler,
+                                .span,
+                                .message = () => (
+                                    locked_output.write_str("String literal can not be ");
+                                    Ty.print(&ty);
+                                ),
+                                .related = ArrayList.new(),
+                            };
+                            Diagnostic.report_and_unwind(diagnostic)
+                        )
+                    );
+                    { ty, shape }
                 )
             );
             let place = Place.init(Rc.new({ .shape = value_shape, .ty }));

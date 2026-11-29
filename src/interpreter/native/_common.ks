@@ -4,10 +4,6 @@ use (import "../_common.ks").*;
 
 const InitContext = @context type (&mut Native.Map);
 
-const NativeFnImpl = type (
-    (ArrayList.t[ValueWithSpan], .caller :: Span) -> Value
-);
-
 const init_value = (
     name :: &str,
     value :: Value,
@@ -68,4 +64,42 @@ const init_ty = (name :: &str, ty :: Ty) => (
         &format!("type \(name)") |> as_str,
         Rc.new({ .shape = :Type ty, .ty = Ty.TYPE }),
     );
+);
+
+const construct_native_fn_value = (
+    .span :: Span,
+    .name :: Option.t[RcStr],
+    ty :: Ty,
+    @"impl" :: &FnTy -> NativeFnImpl,
+) -> Value => (
+    let fn_ty = ty |> expect_ty.into_fn(.span);
+    Rc.new({
+        .shape = :NativeFn {
+            .name,
+            .@"impl" = @"impl"(&fn_ty),
+        },
+        .ty,
+    })
+);
+
+const construct_tuple_value = (
+    .span :: Span,
+    ty :: Ty,
+    construct_fields :: Tuple.t[type (Ty -> Value)],
+) -> Value => (
+    let tuple_ty = ty |> expect_ty.into_tuple(.span);
+    let mut fields = Tuple.new();
+    for { member, construct_field } in construct_fields |> Tuple.into_iter do (
+        let field_value :: Value = construct_field(
+            (&tuple_ty^.fields |> Tuple.get(member))^
+        );
+        let field_place = Place.init(field_value);
+        &mut fields |> Tuple.add(Tuple.Member.name(member), field_place);
+    );
+    Rc.new({
+        .shape = :Tuple {
+            .fields,
+        },
+        .ty,
+    })
 );

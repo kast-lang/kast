@@ -17,6 +17,10 @@ impl syntax (loop ( $body )) = `(
     )
 );
 
+impl syntax (for $pattern in $iterable do $body) = `(
+    $iterable.iter($pattern => $body);
+);
+
 impl syntax (not $x) = `(
     if $x then false else true
 );
@@ -64,3 +68,5 @@ impl syntax ($a == $b) = `(std.cmp.equal[type _]($a, $b));
 impl syntax ($a != $b) = `(std.cmp.not_equal[type _]($a, $b));
 impl syntax ($a >= $b) = `(std.cmp.greater_or_equal[type _]($a, $b));
 impl syntax ($a > $b) = `(std.cmp.greater[type _]($a, $b));
+
+impl syntax (&str) = `(std.StringView);

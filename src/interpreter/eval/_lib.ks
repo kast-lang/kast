@@ -2,7 +2,6 @@ use (import "./_common.ks").*;
 
 module:
 
-# TODO imports instead of includes
 use (import "./expr/_lib.ks").*;
 use (import "./place_expr/_lib.ks").*;
 use (import "./ty_expr/_lib.ks").*;

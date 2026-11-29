@@ -1,9 +1,11 @@
-include "./syntax_impl.ks";
-
 module:
+
+# const std = @current_scope;
+include "./syntax_impl.ks";
 
 const Type :: type = @native "type Type";
 const Bool :: Type = @native "type Bool";
+
 const Int :: Type = @native "type Int";
 const UInt :: Type = @native "type UInt";
 
@@ -20,7 +22,9 @@ const Float :: Type = @native "type Float";
 const Float32 :: Type = @native "type Float32";
 const Float64 :: Type = @native "type Float64";
 
-const String :: Type = @native "type String";
+const iter = include "./iter.ks";
+
+include "./string.ks";
 const Ast :: Type = @native "type Ast";
 
 const op = include "./op.ks";
@@ -29,5 +33,3 @@ const io = include "./io.ks";
 const random = include "./random.ks";
 const debug = include "./debug.ks";
 const ffi = include "./ffi.ks";
-
-const parse :: String -> Int = @native "parse";
