@@ -1,57 +1,5 @@
 use (import "./_common.ks").*;
-use (import "./fn.ks").parse_fn_signature;
-
-const instantiate_template = (
-    mut template :: Template,
-    args :: Args,
-) -> { .place :: Lazy.t[Place], .ty :: Ty } => (
-    let place = Lazy.new(@move () => with_return (
-        # TODO complete inference of args
-        if &template^.instantiations |> OrdMap.get(&args) is :Some instantiated then (
-            return instantiated^;
-        );
-        let mut place = Place.uninitialized(.ty = Ty.new_not_inferred());
-        &mut template^.instantiations |> OrdMap.add(args, place);
-        let value = (
-            with Scope.Context = Scope.new(
-                .parent = :Some (@current Scope.Context),
-                .recursive = false,
-            );
-            (
-                with Interpreter.PatternMatchContext = {
-                    .matched_binding = Scope.inject_const_place,
-                };
-                Interpreter.pattern_match_args(&template^.args, args);
-            );
-            eval_ast(&template^.body, .expected_ty = :Some place^.ty)
-        );
-        Interpreter.assign_place(&mut place, value);
-        place
-    ));
-    with_return (
-        if template^.body.shape^ is :Rule { .rule = ref rule, .root = ref root } then (
-            if &rule^^.name |> RcStr.as_str == "core:fn" then (
-                with Scope.Context = Scope.new(
-                    .parent = :Some (@current Scope.Context),
-                    .recursive = false,
-                );
-                (
-                    with Interpreter.PatternMatchContext = {
-                        .matched_binding = Scope.inject_const_place,
-                    };
-                    Interpreter.pattern_match_args(&template^.args, args);
-                );
-                let { .fn_ty, .arg_patterns = _ } = parse_fn_signature(
-                    &template^.body,
-                    .root,
-                    .expected_fn_ty = :None,
-                );
-                return { .ty = Ty.new_inferred(:Fn fn_ty), .place };
-            );
-        );
-        { .ty = Lazy.force(&place)^^.ty, .place }
-    )
-);
+use (import "./instantiate_template_impl.ks").*;
 
 const compile_impl = (
     ast :: &Ast.t,

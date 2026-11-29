@@ -317,6 +317,23 @@ const Tuple = (
         result
     );
 
+    const map_ref = [T, U] (self :: &Tuple.t[T], f :: &T -> U) -> Tuple.t[U] => (
+        let mut result = {
+            .unnamed = ArrayList.with_capacity(
+                @native "\(&self^.unnamed |> ArrayList.length)"
+            ),
+            .named = OrdMap.new(),
+            .name_order = self^.name_order,
+        };
+        for value in &self^.unnamed |> ArrayList.iter do (
+            &mut result.unnamed |> ArrayList.push_back(f(value));
+        );
+        for &{ .key, .value = ref value } in &self^.named |> OrdMap.iter do (
+            &mut result.named |> OrdMap.add(key, f(value));
+        );
+        result
+    );
+
     const singleton = [T] (name :: Option.t[RcStr], value :: T) -> Tuple.t[T] => (
         let mut tuple = new();
         &mut tuple |> add(name, value);
