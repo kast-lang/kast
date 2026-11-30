@@ -323,7 +323,7 @@ const Tuple = (
                 @native "\(&self^.unnamed |> ArrayList.length)"
             ),
             .named = OrdMap.new(),
-            .name_order = self^.name_order,
+            .name_order = ArrayList.clone(&self^.name_order),
         };
         for value in &self^.unnamed |> ArrayList.iter do (
             &mut result.unnamed |> ArrayList.push_back(f(value));

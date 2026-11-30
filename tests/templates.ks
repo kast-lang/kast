@@ -1,18 +1,21 @@
 module:
 
-const sqr_until = [T] (x :: T, max :: T) -> T => (
-    if cmp.greater_or_equal[T](x, max) then (
+const sqr_until = [T :: Type] (x :: T, max :: T) -> T => (
+    if x >= max then (
         x
     ) else (
-        sqr_until[T](op.mul[T](x, x), max)
+        sqr_until(x * x, max)
     )
 );
 
-debug.print[type _](sqr_until[type _](3, 100));
+debug.print(typeof sqr_until);
 print("\n");
-debug.print[type _](sqr_until[type _](3 :: Int64, 100));
+print("sqr_until(3, 100) = ");
+debug.print(sqr_until(3.5 :: Float, 100));
 print("\n");
-debug.print[type _]("Hello");
+debug.print[Int64](sqr_until(3, 100));
 print("\n");
-debug.print[Int64](op.add[Int64](6 :: Int64, 7) :: Int64);
+debug.print("Hello");
+print("\n");
+debug.print(6 + 7 :: Int64);
 print("\n");

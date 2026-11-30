@@ -210,7 +210,7 @@ const Compiler = (
                     .ty = binding^.ty,
                 }
                 | :Const place => {
-                    .shape = :Expr :Const Lazy.new_forced(place),
+                    .shape = :Place :Const Lazy.new_forced(place),
                     .ty = place^.ty,
                 }
             );

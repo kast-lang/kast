@@ -620,15 +620,28 @@ const impl_type_expr_syntax = (
         ),
     };
 
+    const compile_impl = (K :: Type) -> std.Ast => `(
+        (ast, .root, .expected_ty) => (
+            if expected_ty is :Some expected_ty then (
+                type_check(
+                    .expected = expected_ty,
+                    .actual = Ty.TYPE,
+                    .span = ast^.span,
+                );
+            );
+            (K as CompileTrait).compile(ast, .root)
+        )
+    );
+
     (:: CoreSyntax) {
         .name,
         .compile = {
-            .any_expr = (ast, .root, .expected_ty) => (AnyExpr as CompileTrait).compile(ast, .root),
-            .expr = (ast, .root, .expected_ty) => (Expr as CompileTrait).compile(ast, .root),
-            .place_expr = (ast, .root, .expected_ty) => (PlaceExpr as CompileTrait).compile(ast, .root),
-            .ty_expr = (ast, .root, .expected_ty) => (TyExpr as CompileTrait).compile(ast, .root),
-            .assignee = (ast, .root, .expected_ty) => (Assignee as CompileTrait).compile(ast, .root),
-            .pattern = (ast, .root, .expected_ty) => (Pattern as CompileTrait).compile(ast, .root),
+            .any_expr = include_ast compile_impl(AnyExpr),
+            .expr = include_ast compile_impl(Expr),
+            .place_expr = include_ast compile_impl(PlaceExpr),
+            .ty_expr = include_ast compile_impl(TyExpr),
+            .assignee = include_ast compile_impl(Assignee),
+            .pattern = include_ast compile_impl(Pattern),
         },
     }
 );

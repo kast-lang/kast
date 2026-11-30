@@ -234,6 +234,7 @@ impl Ty as module = (
     const new_inferred = Inference.Var.new_inferred[TyShape];
     const new_not_inferred = Inference.Var.new_not_inferred[TyShape];
     const ensure_inferred_or = Inference.Var.ensure_inferred_or[TyShape];
+    const inferred_opt = Inference.Var.inferred_opt[TyShape];
 
     const UNIT :: Ty = new_inferred(:Unit);
     const BOOL :: Ty = new_inferred(:Bool);

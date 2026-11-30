@@ -62,5 +62,12 @@ const Inference = (
                 f() |> from_never
             )
         );
+
+        const inferred_opt = [T] (
+            self :: &Var.t[T],
+        ) -> Option.t[type (&T)] => (
+            let data = Dsu.get_value(self);
+            &data^.inferred |> Option.as_ref
+        )
     );
 );

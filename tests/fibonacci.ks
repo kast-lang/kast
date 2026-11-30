@@ -8,5 +8,5 @@ const fib = (n :: Int) -> Int => (
     )
 );
 
-debug.print[Int](fib(10));
+debug.print(fib(10));
 print("\n");

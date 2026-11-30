@@ -1,4 +1,5 @@
 use (import "./_common.ks").*;
+use (import "./instantiate_template_impl.ks").*;
 
 const compile_apply = (
     ast :: &Ast.t,
@@ -12,7 +13,8 @@ const compile_apply = (
         |> Tuple.get_unnamed(0)
         |> Ast.unwrap_child_group
         |> AstHelpers.expect_single_child(:Some "args");
-    let f = compile[PlaceExpr](f_ast, .expected_ty = :None);
+    let f = compile[PlaceExpr](f_ast, .expected_ty = :None)
+        |> auto_instantiate_place_expr;
     let f_ty = &f^.ty |> Ty.ensure_inferred_or(() => (
         let diagnostic = {
             .severity = :Error,

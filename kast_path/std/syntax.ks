@@ -66,7 +66,7 @@
 @syntax "core:include_ast" 9 @wrap never = "include_ast" " " _;
 @syntax "create_context_type" 9 @wrap never = "@context" " " type;
 @syntax "core:context" 9 @wrap never = "@context";
-@syntax "core:comptime" 9 @wrap never = "@eval" " " _;
+@syntax "core:comptime_eval" 9 @wrap never = "@eval" " " _;
 @syntax "core:comptime_fork" 9 @wrap never = "@exec_fork" " " _;
 @syntax "core:no_hygiene" 9 @wrap never = "@no_hygiene" " " _;
 @syntax "core:binding" 9 @wrap never = "@binding" " " _;

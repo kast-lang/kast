@@ -3,6 +3,21 @@ use (import "./fn.ks").parse_fn_signature;
 
 module:
 
+const auto_instantiate_place_expr = (
+    expr :: PlaceExpr,
+) -> PlaceExpr => with_return (
+    if &expr^.ty |> Ty.inferred_opt is :Some &(:Template _) then (
+        let place = Interpreter.eval_place(&expr);
+        let { .place, .ty } = auto_instantiate(place);
+        return Rc.new({
+            .shape = :Const place,
+            .span = expr^.span,
+            .ty,
+        });
+    );
+    expr
+);
+
 const auto_instantiate = (
     place :: Place,
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => with_return (
