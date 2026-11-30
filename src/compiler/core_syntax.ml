@@ -1548,7 +1548,7 @@ let comptime_fork : core_syntax =
         let span = ast.data.span in
         match kind with
         | Expr ->
-          let value_var = Value.inferred ~span V_Unit in
+          let value_var = Value.new_not_inferred ~scope:(State.var_scope C.state) ~span in
           let comptime_expr = const_expr value_var span C.state in
           State.Scope.fork (fun () ->
             let expr = C.compile Expr expr in
