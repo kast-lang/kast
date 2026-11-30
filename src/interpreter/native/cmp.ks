@@ -24,7 +24,7 @@ const init_cmp_op = (name :: &str, f :: (std.Ast, std.Ast) -> std.Ast) -> std.As
                         $(f(a, b))
                     )
                 );
-                Rc.new({ .shape = :Bool result, .ty = Ty.BOOL })
+                Value.new_inferred(:Bool result, Ty.BOOL)
             )
         ))
     )

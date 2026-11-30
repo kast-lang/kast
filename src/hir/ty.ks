@@ -255,9 +255,9 @@ impl Ty as module = (
         let not_inferred = () => (
             panic("can't compare not inferred types")
         );
-        let a = a |> ensure_inferred_or(not_inferred);
-        let b = b |> ensure_inferred_or(not_inferred);
-        match ({ a, b } :: { _, _ }) with (
+        let a_shape = a |> ensure_inferred_or(not_inferred);
+        let b_shape = b |> ensure_inferred_or(not_inferred);
+        match ({ a_shape, b_shape } :: { _, _ }) with (
             | { &(:Unit), &(:Unit) } => :Equal
             | { &(:Unit), _ } => :Less
             | { _, &(:Unit) } => :Greater

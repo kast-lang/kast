@@ -49,20 +49,20 @@ const init_fn = (
                 Ty.print(&ty);
             )) |> from_never
         );
-        Rc.new({
-            .shape = :NativeFn {
+        Value.new_inferred(
+            :NativeFn {
                 .name = :Some RcStr.allocate(name),
                 .@"impl" = f(fn_ty, .span),
             },
-            .ty,
-        })
+            ty,
+        )
     ));
 );
 
 const init_ty = (name :: &str, ty :: Ty) => (
     init_value(
         &format!("type \(name)") |> as_str,
-        Rc.new({ .shape = :Type ty, .ty = Ty.TYPE }),
+        Value.new_inferred(:Type ty, Ty.TYPE),
     );
 );
 
@@ -73,13 +73,13 @@ const construct_native_fn_value = (
     @"impl" :: &FnTy -> NativeFnImpl,
 ) -> Value => (
     let fn_ty = ty |> expect_ty.into_fn(.span);
-    Rc.new({
-        .shape = :NativeFn {
+    Value.new_inferred(
+        :NativeFn {
             .name,
             .@"impl" = @"impl"(&fn_ty),
         },
-        .ty,
-    })
+        ty,
+    )
 );
 
 const construct_tuple_value = (
@@ -96,10 +96,10 @@ const construct_tuple_value = (
         let field_place = Place.init(field_value);
         &mut fields |> Tuple.add(Tuple.Member.name(member), field_place);
     );
-    Rc.new({
-        .shape = :Tuple {
+    Value.new_inferred(
+        :Tuple {
             .fields,
         },
-        .ty,
-    })
+        ty,
+    )
 );

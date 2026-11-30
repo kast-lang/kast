@@ -24,10 +24,10 @@ impl CustomSyntax as module = (
                     |> Option.unwrap;
                 Interpreter.Scope.inject_binding(
                     binding,
-                    Place.init(Rc.new({
-                        .shape = :Ast ast^,
-                        .ty = Ty.AST,
-                    })),
+                    Place.init(Value.new_inferred(
+                        :Ast ast^,
+                        Ty.AST,
+                    )),
                 );
                 return;
             );

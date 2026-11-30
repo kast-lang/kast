@@ -124,7 +124,7 @@ const Compiler = (
                         Diagnostic.report_and_unwind(diagnostic)
                     )
                 );
-                Place.init(Rc.new({ .shape = value_shape, .ty }))
+                Place.init(Value.new_inferred(value_shape, ty))
             ));
             {
                 .shape = :Expr :Const const_place,
@@ -196,7 +196,7 @@ const Compiler = (
                     { ty, shape }
                 )
             );
-            let place = Place.init(Rc.new({ .shape = value_shape, .ty }));
+            let place = Place.init(Value.new_inferred(value_shape, ty));
             {
                 .shape = :Expr :Const Lazy.new_forced(place),
                 .ty,

@@ -131,25 +131,54 @@ impl ValueShape as module = (
 );
 
 const Value = Rc.t[newtype {
-    .shape :: ValueShape,
+    .shape :: Inference.Var.t[ValueShape],
     .ty :: Ty,
 }];
 
 impl Value as module = (
     module:
 
-    const UNIT :: Value = Rc.new({ .shape = :Unit, .ty = Ty.UNIT });
-    const TRUE :: Value = Rc.new({ .shape = :Bool true, .ty = Ty.BOOL });
-    const FALSE :: Value = Rc.new({ .shape = :Bool false, .ty = Ty.BOOL });
+    const new_inferred = (shape :: ValueShape, ty :: Ty) -> Value => (
+        Rc.new({
+            .shape = Inference.Var.new_inferred(shape),
+            .ty,
+        })
+    );
+    const new_not_inferred = (ty :: Ty) -> Value => (
+        Rc.new({
+            .shape = Inference.Var.new_not_inferred(),
+            .ty,
+        })
+    );
+    const ensure_inferred_or = (
+        value :: &Value,
+        or_else :: () -> Never,
+    ) -> &ValueShape => (
+        Inference.Var.ensure_inferred_or(&value^^.shape, or_else)
+    );
+    const inferred_opt = (
+        value :: &Value,
+    ) -> Option.t[type (&ValueShape)] => (
+        Inference.Var.inferred_opt(&value^^.shape)
+    );
+
+    const UNIT :: Value = @exec_fork new_inferred(:Unit, Ty.UNIT);
+    const TRUE :: Value = @exec_fork new_inferred(:Bool true, Ty.BOOL);
+    const FALSE :: Value = @exec_fork new_inferred(:Bool false, Ty.BOOL);
 
     const print = (value :: &Value) => (
-        ValueShape.print(&value^^.shape);
+        Inference.Var.print(&value^^.shape, ValueShape.print);
         locked_output.write_str(" :: ");
         Ty.print(&value^^.ty);
     );
 
     const compare = (a :: &Value, b :: &Value) -> std.cmp.Ordering => (
-        match ({ &a^^.shape, &b^^.shape } :: { _, _ }) with (
+        let not_inferred = () => (
+            panic("can't compare not inferred values")
+        );
+        let a_shape = a |> ensure_inferred_or(not_inferred);
+        let b_shape = b |> ensure_inferred_or(not_inferred);
+        match ({ a_shape, b_shape } :: { _, _ }) with (
             | { &(:Unit), &(:Unit) } => :Equal
             | { &(:Unit), _ } => :Less
             | { _, &(:Unit) } => :Greater

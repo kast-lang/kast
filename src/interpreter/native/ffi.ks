@@ -58,18 +58,18 @@ const init_dlopen = () => (
                 };
                 Diagnostic.report_and_unwind(diagnostic)
             );
-            Rc.new({
-                .shape = :NativeOpaque (@native "(size_t)\(lib)"),
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                :NativeOpaque (@native "(size_t)\(lib)"),
+                fn_ty^.result,
+            )
         );
-        Rc.new({
-            .shape = :NativeFn {
+        Value.new_inferred(
+            :NativeFn {
                 .name = :Some RcStr.allocate(name),
                 .@"impl",
             },
-            .ty = expected_ty,
-        })
+            expected_ty,
+        )
     );
     let ty = Ty.new_inferred(:Fn Rc.new({
         .args = (
@@ -146,18 +146,18 @@ const init_dlsym = () => (
                 };
                 Diagnostic.report_and_unwind(diagnostic)
             );
-            Rc.new({
-                .shape = :NativeOpaque (@native "(size_t)\(result)"),
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                :NativeOpaque (@native "(size_t)\(result)"),
+                fn_ty^.result,
+            )
         );
-        Rc.new({
-            .shape = :NativeFn {
+        Value.new_inferred(
+            :NativeFn {
                 .name = :Some RcStr.allocate(name),
                 .@"impl",
             },
-            .ty = expected_ty,
-        })
+            expected_ty,
+        )
     );
     let ty = Ty.new_inferred(:Fn Rc.new({
         .args = (

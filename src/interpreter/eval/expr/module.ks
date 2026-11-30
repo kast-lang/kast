@@ -12,10 +12,10 @@ use (import "../_common.ks").*;
             Scope.get(binding, .span = binding^^.span),
         );
     );
-    Rc.new({
-        .shape = :Tuple {
+    Value.new_inferred(
+        :Tuple {
             .fields,
         },
-        .ty = expr^^.ty,
-    })
+        expr^^.ty,
+    )
 )

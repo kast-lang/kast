@@ -21,10 +21,10 @@ use (import "./_common.ks").*;
                     :Float std.random.gen_range(.min, .max)
                 )
             );
-            Rc.new({
-                .shape,
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                shape,
+                fn_ty^.result,
+            )
         )
     ));
 )

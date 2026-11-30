@@ -63,7 +63,19 @@ const get_field = (
         };
         Diagnostic.report_and_unwind(diagnostic)
     );
-    match value^^.shape with (
+    let value_shape = value |> Value.ensure_inferred_or(() => (
+        let diagnostic = {
+            .severity = :Error,
+            .source = :Internal,
+            .span,
+            .message = () => (
+                locked_output.write_str("Can't get field of uninferred value");
+            ),
+            .related = ArrayList.new(),
+        };
+        Diagnostic.report_and_unwind(diagnostic)
+    ));
+    match value_shape^ with (
         | :Tuple ref tuple => (
             match &tuple^.fields |> Tuple.get_opt(member) with (
                 | :Some field_place => field_place

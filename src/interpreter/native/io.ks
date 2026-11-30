@@ -20,13 +20,13 @@ const init_print = () => (
         ),
         .result = Ty.UNIT,
     }));
-    init_value(name, Rc.new({
-        .shape = :NativeFn {
+    init_value(name, Value.new_inferred(
+        :NativeFn {
             .name = :Some RcStr.allocate(name),
             .@"impl",
         },
-        .ty,
-    }))
+        ty,
+    ))
 );
 
 const init_prompt = () => (
@@ -37,10 +37,10 @@ const init_prompt = () => (
         );
         let s = args.[0] |> expect_value.with_span.into_string;
         let result = std.io.input(&s |> RcStr.as_str);
-        Rc.new({
-            .shape = :String RcStr.from_String(result),
-            .ty = Ty.STRING,
-        })
+        Value.new_inferred(
+            :String RcStr.from_String(result),
+            Ty.STRING,
+        )
     );
     let ty = Ty.new_inferred(:Fn Rc.new({
         .args = (
@@ -50,13 +50,13 @@ const init_prompt = () => (
         ),
         .result = Ty.STRING,
     }));
-    init_value(name, Rc.new({
-        .shape = :NativeFn {
+    init_value(name, Value.new_inferred(
+        :NativeFn {
             .name = :Some RcStr.allocate(name),
             .@"impl",
         },
-        .ty,
-    }))
+        ty,
+    ))
 );
 
 () => (

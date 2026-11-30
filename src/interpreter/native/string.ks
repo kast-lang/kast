@@ -9,10 +9,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                 panic("Expected 1 arg");
             );
             let s = args.[0] |> expect_value.with_span.into_string;
-            Rc.new({
-                .shape = :Int (@native "\(&s |> RcStr.length)"),
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                :Int (@native "\(&s |> RcStr.length)"),
+                fn_ty^.result,
+            )
         )
     ));
     init_fn("String.at", @move (fn_ty, .span = _) => (
@@ -23,10 +23,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
             let s = args.[0] |> expect_value.with_span.into_string;
             let i = args.[1] |> expect_value.with_span.into_int;
             let c = &s |> RcStr.at(@native "\(i)");
-            Rc.new({
-                .shape = :Char c,
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                :Char c,
+                fn_ty^.result,
+            )
         )
     ));
     init_fn("String.iteri", @move (fn_ty, .span = _) => (
@@ -54,10 +54,16 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                             (
                                 let mut tuple = Tuple.new();
                                 &mut tuple |> Tuple.add_unnamed(
-                                    ty => Rc.new({ .shape = :Int (@native "\(i)"), .ty })
+                                    ty => Value.new_inferred(
+                                        :Int (@native "\(i)"),
+                                        ty,
+                                    )
                                 );
                                 &mut tuple |> Tuple.add_unnamed(
-                                    ty => Rc.new({ .shape = :Char c, .ty })
+                                    ty => Value.new_inferred(
+                                        :Char c,
+                                        ty,
+                                    )
                                 );
                                 tuple
                             ),
@@ -69,10 +75,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                         });
                         consumer.@"impl"(consumer_args, .caller);
                     );
-                    Rc.new({
-                        .shape = :Unit,
-                        .ty = Ty.UNIT,
-                    })
+                    Value.new_inferred(
+                        :Unit,
+                        Ty.UNIT,
+                    )
                 )),
             );
             construct_tuple_value(
@@ -108,10 +114,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                 | :Int _ => :Int parse(s)
                 | :Float _ => :Float parse(s)
             );
-            Rc.new({
-                .shape,
-                .ty = fn_ty^.result,
-            })
+            Value.new_inferred(
+                shape,
+                fn_ty^.result,
+            )
         )
     ));
 )

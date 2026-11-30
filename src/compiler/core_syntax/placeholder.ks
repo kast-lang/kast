@@ -13,7 +13,12 @@ impl AnyExpr as CompileTrait = {
         ast :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        panic("TODO placeholder expr")
+        let ty = Ty.new_not_inferred();
+        let value = Value.new_not_inferred(ty);
+        {
+            .shape = :Place :Const Lazy.new_forced(Place.init(value)),
+            .ty,
+        }
     ),
 };
 

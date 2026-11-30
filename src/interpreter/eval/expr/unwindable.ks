@@ -10,13 +10,13 @@ use (import "../_common.ks").*;
         );
         pattern_match_and_inject_bindings(
             token,
-            Place.init(Rc.new({
-                .shape = :UnwindToken {
+            Place.init(Value.new_inferred(
+                :UnwindToken {
                     .id = Id.gen(),
                     .raw = raw_token,
                 },
-                .ty = token^^.ty,
-            })),
+                token^^.ty,
+            )),
         );
         eval(body)
     )

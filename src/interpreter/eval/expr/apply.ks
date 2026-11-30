@@ -38,7 +38,19 @@ const apply = (
     args :: ArrayList.t[ValueWithSpan],
     .caller :: Span,
 ) -> Value => (
-    match f^^.shape with (
+    let f_shape = f |> Value.ensure_inferred_or(() => (
+        let diagnostic = {
+            .severity = :Error,
+            .source = :Interpreter,
+            .span = caller,
+            .message = () => (
+                locked_output.write_str("Expected a function, got uninferred value");
+            ),
+            .related = ArrayList.new(),
+        };
+        Diagnostic.report_and_unwind(diagnostic)
+    ));
+    match f_shape^ with (
         | :Fn ref f => apply_fn(f, args, .caller)
         | :NativeFn native => (
             native.@"impl"(args, .caller)

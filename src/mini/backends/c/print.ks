@@ -11,7 +11,7 @@ module:
 const Print = (
     module:
 
-    const Print = @current_scope; 
+    const Print = @current_scope;
     # TODO transpiler bug without this
 
     const write_str = (s :: &str) => locked_output.write_str(s);

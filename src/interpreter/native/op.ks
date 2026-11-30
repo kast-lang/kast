@@ -24,7 +24,7 @@ const init_op = (name :: &str, f :: (Type, std.Ast, std.Ast) -> std.Ast) => (
                         :Float $(f(Float64, a, b))
                     )
                 );
-                Rc.new({ .shape, .ty = fn_ty^.result })
+                Value.new_inferred(shape, fn_ty^.result)
             )
         ));
     )

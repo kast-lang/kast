@@ -137,8 +137,8 @@ const quote_impl = (
 );
 
 (.expr, quote_expr) => (
-    Rc.new({
-        .shape = :Ast quote_impl.go(quote_expr),
-        .ty = Ty.AST,
-    })
+    Value.new_inferred(
+        :Ast quote_impl.go(quote_expr),
+        Ty.AST,
+    )
 )

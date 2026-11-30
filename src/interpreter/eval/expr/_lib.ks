@@ -20,10 +20,10 @@ const eval = (expr :: &Expr) -> Value => (
             assign(assignee, value);
             Value.UNIT
         )
-        | :Type ref ty_expr => Rc.new({
-            .shape = :Type eval_ty(ty_expr),
-            .ty = Ty.TYPE,
-        })
+        | :Type ref ty_expr => Value.new_inferred(
+            :Type eval_ty(ty_expr),
+            Ty.TYPE,
+        )
         | :Native ref s => (
             Native.get(
                 &(@current Interpreter.StateContext)^.natives,
@@ -43,14 +43,14 @@ const eval = (expr :: &Expr) -> Value => (
             );
             result
         )
-        | :Fn { .args = ref args, .body = ref body } => Rc.new({
-            .shape = :Fn Rc.new({
+        | :Fn { .args = ref args, .body = ref body } => Value.new_inferred(
+            :Fn Rc.new({
                 # .captured = ...,
                 .args = args^,
                 .body = body^,
             }),
-            .ty = expr^^.ty,
-        })
+            expr^^.ty,
+        )
         | :Apply ref apply_expr => (
             eval_apply_expr(apply_expr, .expr)
         )
@@ -90,10 +90,10 @@ const eval = (expr :: &Expr) -> Value => (
                     Place.init(eval(field)),
                 );
             );
-            Rc.new({
-                .shape = :Tuple tuple_value,
-                .ty = expr^^.ty,
-            })
+            Value.new_inferred(
+                :Tuple tuple_value,
+                expr^^.ty,
+            )
         )
     );
     result

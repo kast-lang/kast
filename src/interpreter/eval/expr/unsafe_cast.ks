@@ -129,9 +129,12 @@ const @"impl" = (
         value :: &Value,
         ty :: &ffi.Type,
         .span :: Span,
-    ) -> std.target.c.void_ptr => (
+    ) -> std.target.c.void_ptr => with_return (
         let unable = (...args) => unable(...args) |> from_never;
-        match value^^.shape with (
+        let value_shape = value |> Value.ensure_inferred_or(() => (
+            return unable("not inferred value", .span)
+        ));
+        match value_shape^ with (
             | :Unit => unable("unit as arg", .span)
             | :Bool ref value => @native "\(value)"
             | :Int ref value => (
@@ -170,7 +173,7 @@ const @"impl" = (
     );
 
     const unsafe_cast = (value :: Value, ty :: Ty, .span :: Span) -> Value => (
-        let fail = () => (
+        let fail = () -> Never => (
             let diagnostic = {
                 .severity = :Error,
                 .source = :Interpreter,
@@ -184,7 +187,8 @@ const @"impl" = (
             };
             Diagnostic.report_and_unwind(diagnostic)
         );
-        match value^.shape with (
+        let value_shape = &value |> Value.ensure_inferred_or(() => fail() |> from_never);
+        match value_shape^ with (
             | :NativeOpaque opaque => (
                 let ty_shape = &ty |> Ty.ensure_inferred_or(() => not_inferred(.span));
                 match ty_shape^ with (
@@ -261,23 +265,23 @@ const @"impl" = (
                                 | :Ast => unable("ast")
                                 | :Opaque _ => unable("opaque")
                             );
-                            Rc.new({
-                                .shape = result_shape,
-                                .ty = result_ty,
-                            })
+                            Value.new_inferred(
+                                result_shape,
+                                result_ty,
+                            )
                         );
-                        Rc.new({
-                            .shape = :NativeFn {
+                        Value.new_inferred(
+                            :NativeFn {
                                 .name = :None,
                                 .@"impl",
                             },
-                            .ty,
-                        })
+                            ty,
+                        )
                     )
-                    | _ => fail()
+                    | _ => fail() |> from_never
                 )
             )
-            | _ => fail()
+            | _ => fail() |> from_never
         )
     );
 );

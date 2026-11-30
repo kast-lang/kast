@@ -14,7 +14,7 @@ const Dsu = (
         | :Root Root[T]
         | :NonRoot { .closer_to_root :: Node[T] }
     )];
-    
+
     let Node_new = [T] (value :: T) -> Node[T] => Rc.new(
         :Root Rc.new({
             .value,

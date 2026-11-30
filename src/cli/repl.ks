@@ -32,7 +32,7 @@ const Repl = (
             };
             let expr = Compiler.compile[Expr](&line.parsed.ast, .expected_ty = :None);
             let value = Interpreter.eval(&expr);
-            if value^.shape is :Unit then () else (
+            if &value |> Value.inferred_opt is :Some &(:Unit) then () else (
                 lock_output(() => (
                     Value.print(&value);
                     locked_output.write_str("\n");

@@ -64,9 +64,8 @@ const impl_value_into = (
     tag :: std.Ast,
 ) -> std.Ast => @cfg (
     | target.name == "interpreter" => `(
-        (value :: Value, .span :: Span) -> T => match value^.shape with (
-            | :$tag result => result
-            | _ => (
+        (value :: Value, .span :: Span) -> T => (
+            let value_shape = &value |> Value.ensure_inferred_or(() => (
                 let diagnostic = {
                     .severity = :Error,
                     .source = :Interpreter,
@@ -74,12 +73,29 @@ const impl_value_into = (
                     .message = () => (
                         locked_output.write_str("Expected ");
                         locked_output.write_str(name);
-                        locked_output.write_str(", got ");
-                        Ty.print(&value^.ty);
+                        locked_output.write_str(", but could not infer the value");
                     ),
                     .related = ArrayList.new(),
                 };
                 Diagnostic.report_and_unwind(diagnostic)
+            ));
+            match value_shape^ with (
+                | :$tag result => result
+                | _ => (
+                    let diagnostic = {
+                        .severity = :Error,
+                        .source = :Interpreter,
+                        .span,
+                        .message = () => (
+                            locked_output.write_str("Expected ");
+                            locked_output.write_str(name);
+                            locked_output.write_str(", got ");
+                            Ty.print(&value^.ty);
+                        ),
+                        .related = ArrayList.new(),
+                    };
+                    Diagnostic.report_and_unwind(diagnostic)
+                )
             )
         )
     )
@@ -187,7 +203,19 @@ const expect_value = (
         `(Template),
     );
     const into_fn = (value :: Value, .span :: Span) -> NativeFn => (
-        match value^.shape with (
+        let value_shape = &value |> Value.ensure_inferred_or(() => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Interpreter,
+                .span,
+                .message = () => (
+                    locked_output.write_str("Expected fn, but could not infer value");
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        ));
+        match value_shape^ with (
             | :Fn f => (
                 {
                     .name = :None,

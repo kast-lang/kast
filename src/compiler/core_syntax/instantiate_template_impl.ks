@@ -23,7 +23,10 @@ const auto_instantiate = (
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => with_return (
     unwindable stop_autoinstantiate (
         if place^.state is :Occupied ref value then (
-            if value^^.shape is :Template template then (
+            let value_shape = value |> Value.ensure_inferred_or(() => (
+                unwind stop_autoinstantiate ()
+            ));
+            if value_shape^ is :Template template then (
                 let args = Rc.new({
                     .tuple = &template^.args.tuple |> Tuple.map_ref(
                         (arg_pattern :: &Pattern) -> Value => (
@@ -32,10 +35,10 @@ const auto_instantiate = (
                                     unwind stop_autoinstantiate ()
                                 ));
                             if arg_ty_shape^ is :Type then (
-                                Rc.new({
-                                    .shape = :Type Ty.new_not_inferred(),
-                                    .ty = arg_pattern^^.ty,
-                                })
+                                Value.new_inferred(
+                                    :Type Ty.new_not_inferred(),
+                                    arg_pattern^^.ty,
+                                )
                             ) else (
                                 unwind stop_autoinstantiate ()
                             )
