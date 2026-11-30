@@ -19,6 +19,14 @@ const with_capacity = [T] (capacity :: UInt32) -> ArrayList.t[T] => @cfg (
     | target.name == "javascript" => @native "[]"
 );
 
+const clone = [T] (self :: &ArrayList.t[T]) -> ArrayList.t[T] => (
+    let mut result = new();
+    for element in self |> iter do (
+        &mut result |> push_back(element^);
+    );
+    result
+);
+
 const reserve = [T] (self :: &mut ArrayList.t[T], capacity :: UInt32) => @cfg (
     | target.name == "c" => (
         @native "ArrayList_\(type T)_reserve(\(self), \(capacity))";
