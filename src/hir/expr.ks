@@ -11,12 +11,12 @@ const ExprShape = newtype (
     | :Stmt Expr
     | :Then ArrayList.t[Expr]
     | :Fn {
-        .args :: ArrayList.t[Pattern],
+        .args :: ArgPatterns,
         .body :: Lazy.t[Expr],
     }
     | :Apply {
         .f :: PlaceExpr,
-        .args :: ArrayList.t[Expr],
+        .args :: Tuple.t[Expr],
     }
     | :Module {
         .body :: Expr,
@@ -102,7 +102,7 @@ const TyExprShape = newtype (
     | :Const Ty
     | :Expr Expr
     | :Fn {
-        .args :: ArrayList.t[TyExpr],
+        .args :: Tuple.t[TyExpr],
         .result :: TyExpr,
     }
     | :Tuple {

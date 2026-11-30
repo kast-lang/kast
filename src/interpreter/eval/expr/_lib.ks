@@ -45,7 +45,7 @@ const eval = (expr :: &Expr) -> Value => (
         )
         | :Fn { .args = ref args, .body = ref body } => Value.new_inferred(
             :Fn Rc.new({
-                # .captured = ...,
+                .captured = @current Scope.Context,
                 .args = args^,
                 .body = body^,
             }),

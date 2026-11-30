@@ -49,6 +49,16 @@ const Args = Rc.t[newtype {
     .tuple :: Tuple.t[Value],
 }];
 
+impl Args as module = (
+    module:
+
+    const new = (tuple :: Tuple.t[Value]) -> Args => (
+        Rc.new({
+            .tuple,
+        })
+    );
+);
+
 impl Args as std.cmp.Ord = {
     .compare = (a, b) => (
         Tuple.compare_with(&a^^.tuple, &b^^.tuple, .compare = Value.compare)
@@ -56,18 +66,20 @@ impl Args as std.cmp.Ord = {
 };
 
 const Template = Rc.t[newtype {
+    .captured :: Compiler.Scope.t,
     .args :: ArgPatterns,
     .body :: Ast.t,
     .instantiations :: OrdMap.t[Args, Place],
 }];
 
 const Fn = Rc.t[newtype {
-    .args :: ArrayList.t[Pattern],
+    .captured :: Interpreter.Scope.t,
+    .args :: ArgPatterns,
     .body :: Lazy.t[Expr],
 }];
 
 const NativeFnImpl = type (
-    (ArrayList.t[ValueWithSpan], .caller :: Span) -> Value
+    (Args, .caller :: Span) -> Value
 );
 
 const NativeFn = newtype {
@@ -77,6 +89,28 @@ const NativeFn = newtype {
 
 impl ValueShape as module = (
     module:
+
+    const infer_based_on_ty = (ty :: &TyShape) -> Option.t[ValueShape] => (
+        match ty^ with (
+            | :Unit => :Some :Unit
+            | :Bool => :None
+            | :Int _ => :None
+            | :Float _ => :None
+            | :Char => :None
+            | :String => :None
+            | :StringView => :None
+            | :Type => :Some :Type Ty.new_not_inferred()
+            | :Fn _ => :None
+            | :Template _ => :None
+            | :Tuple _ => (
+                # TODO
+                :None
+            )
+            | :UnwindToken _ => :None
+            | :Ast => :None
+            | :Opaque _ => :None
+        )
+    );
 
     const print = (self :: &ValueShape) => (
         match self^ with (
@@ -153,8 +187,17 @@ impl Value as module = (
     const ensure_inferred_or = (
         value :: &Value,
         or_else :: () -> Never,
-    ) -> &ValueShape => (
-        Inference.Var.ensure_inferred_or(&value^^.shape, or_else)
+    ) -> &ValueShape => with_return (
+        Inference.Var.ensure_inferred_or(&value^^.shape, () -> Never => (
+            let ty_shape = &value^^.ty
+                |> Ty.ensure_inferred_or(or_else);
+            if ValueShape.infer_based_on_ty(ty_shape) is :Some shape then (
+                Inference.Var.infer_as(&value^^.shape, shape);
+                return Inference.Var.ensure_inferred_or(&value^^.shape, () => panic("unreachable"))
+            ) else (
+                or_else()
+            )
+        ))
     );
     const inferred_opt = (
         value :: &Value,

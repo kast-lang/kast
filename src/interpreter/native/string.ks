@@ -4,11 +4,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
 
 () => (
     init_fn("String.length", @move (fn_ty, .span = _) => (
-        @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 1 then (
-                panic("Expected 1 arg");
-            );
-            let s = args.[0] |> expect_value.with_span.into_string;
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let s = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
             Value.new_inferred(
                 :Int (@native "\(&s |> RcStr.length)"),
                 fn_ty^.result,
@@ -16,12 +15,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
         )
     ));
     init_fn("String.at", @move (fn_ty, .span = _) => (
-        @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 2 then (
-                panic("Expected 2 args");
-            );
-            let s = args.[0] |> expect_value.with_span.into_string;
-            let i = args.[1] |> expect_value.with_span.into_int;
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let { s, i } = args^.tuple |> Tuple.unwrap_unnamed_2;
+            let s = s |> expect_value.into_string(.span = caller);
+            let i = i |> expect_value.into_int(.span = caller);
             let c = &s |> RcStr.at(@native "\(i)");
             Value.new_inferred(
                 :Char c,
@@ -30,27 +27,24 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
         )
     ));
     init_fn("String.iteri", @move (fn_ty, .span = _) => (
-        @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 1 then (
-                panic("Expected 1 arg");
-            );
-            let s = args.[0] |> expect_value.with_span.into_string;
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let s = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
             let iter_fn = iter_fn_ty => construct_native_fn_value(
                 .span = caller,
                 .name = :None,
                 iter_fn_ty,
                 iter_fn_ty => (@move (args, .caller) => (
-                    if &args |> ArrayList.length != 1 then (
-                        panic("Expected 1 arg");
-                    );
-                    let consumer = args.[0];
-                    let consumer_fn_ty = consumer.0^.ty
+                    let consumer = args^.tuple |> Tuple.unwrap_unnamed_1;
+                    let consumer_fn_ty = consumer^.ty
                         |> expect_ty.into_fn(.span = caller);
-                    let consumer = consumer |> expect_value.with_span.into_fn;
+                    let consumer = consumer |> expect_value.into_fn(.span = caller);
                     for { i, c } in &s |> RcStr.iteri do (
                         let consumer_arg = construct_tuple_value(
                             .span,
-                            consumer_fn_ty^.args.[0],
+                            (&consumer_fn_ty^.args^.tuple^.fields
+                                |> Tuple.get_unnamed(0))^,
                             (
                                 let mut tuple = Tuple.new();
                                 &mut tuple |> Tuple.add_unnamed(
@@ -68,12 +62,7 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                                 tuple
                             ),
                         );
-                        let mut consumer_args = ArrayList.with_capacity(1);
-                        &mut consumer_args |> ArrayList.push_back({
-                            consumer_arg,
-                            .span,
-                        });
-                        consumer.@"impl"(consumer_args, .caller);
+                        consumer.@"impl"(Args.new(Tuple.singleton(:None, consumer_arg)), .caller);
                     );
                     Value.new_inferred(
                         :Unit,
@@ -92,11 +81,10 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
         )
     ));
     init_fn("parse", @move (fn_ty, .span = _) => (
-        @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 1 then (
-                panic("Expected 1 arg");
-            );
-            let s = args.[0] |> expect_value.with_span.into_string;
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let s = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
             let s = &s |> RcStr.as_str;
             let shape :: ValueShape = match (&fn_ty^.result
                 |> Ty.ensure_inferred_or(() => (

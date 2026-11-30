@@ -28,20 +28,9 @@ const auto_instantiate = (
             ));
             if value_shape^ is :Template template then (
                 let args = Rc.new({
-                    .tuple = &template^.args.tuple |> Tuple.map_ref(
+                    .tuple = &template^.args^.tuple |> Tuple.map_ref(
                         (arg_pattern :: &Pattern) -> Value => (
-                            let arg_ty_shape = &arg_pattern^^.ty
-                                |> Ty.ensure_inferred_or(() => (
-                                    unwind stop_autoinstantiate ()
-                                ));
-                            if arg_ty_shape^ is :Type then (
-                                Value.new_inferred(
-                                    :Type Ty.new_not_inferred(),
-                                    arg_pattern^^.ty,
-                                )
-                            ) else (
-                                unwind stop_autoinstantiate ()
-                            )
+                            Value.new_not_inferred(arg_pattern^^.ty)
                         ),
                     ),
                 });
@@ -65,7 +54,7 @@ const instantiate_template = (
         &mut template^.instantiations |> OrdMap.add(args, place);
         let value = (
             with Scope.Context = Scope.new(
-                .parent = :Some (@current Scope.Context),
+                .parent = :Some template^.captured,
                 .recursive = false,
             );
             (

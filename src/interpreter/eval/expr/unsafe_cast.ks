@@ -197,6 +197,12 @@ const @"impl" = (
                             .args = ref arg_types,
                             .result = ref result_ty,
                         } = fn_ty^;
+                        let arg_types = (
+                            if &arg_types^^.tuple^.fields |> Tuple.named_length != 0 then (
+                                fail();
+                            );
+                            &arg_types^^.tuple^.fields.unnamed
+                        );
                         let fn_ptr = @native "(void*)\(opaque)";
                         let ffi_result = convert_type_for_ffi(result_ty, .is_return = true, .span);
                         let mut ffi_args = ArrayList.new();
@@ -212,14 +218,17 @@ const @"impl" = (
                         );
                         let result_ty = result_ty^;
                         let @"impl" = @move (
-                            args :: ArrayList.t[ValueWithSpan],
+                            args :: Args,
                             .caller :: Span,
                         ) -> Value => (
+                            if &args^.tuple |> Tuple.named_length != 0 then (
+                                panic("no named args in ffi pls thx");
+                            );
                             let mut ffi_args = ArrayList.new();
-                            for { i, &{ ref arg, .span = arg_span } } in (
-                                &args |> ArrayList.iter |> std.iter.enumerate
+                            for { i, arg } in (
+                                &args^.tuple.unnamed |> ArrayList.iter |> std.iter.enumerate
                             ) do (
-                                let arg_ptr = convert_value_for_ffi(arg, &cif.args.[i], .span = arg_span);
+                                let arg_ptr = convert_value_for_ffi(arg, &cif.args.[i], .span = caller);
                                 &mut ffi_args |> ArrayList.push_back(arg_ptr);
                             );
                             let call = result_ptr => (

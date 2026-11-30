@@ -5,10 +5,7 @@ module:
 const Scope = (
     module:
 
-    const t = Rc.t[newtype {
-        .parent :: Option.t[Scope.t],
-        .locals :: OrdMap.t[Id, Place],
-    }];
+    const t = hir.Interpreter.Scope.t;
 
     const new = (
         .parent :: Option.t[Scope.t],

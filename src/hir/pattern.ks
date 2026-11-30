@@ -1,4 +1,5 @@
 const PatternShape = newtype (
+    | :Placeholder
     | :Binding Binding
     | :Tuple {
         .fields :: Tuple.t[Pattern],
@@ -11,7 +12,7 @@ const Pattern = Rc.t[newtype {
     .ty :: Ty,
 }];
 
-const ArgPatterns = newtype {
+const ArgPatterns = Rc.t[newtype {
     .tuple :: Tuple.t[Pattern],
     .ty :: ArgTypes,
-};
+}];

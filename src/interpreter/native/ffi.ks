@@ -33,11 +33,10 @@ const init_dlopen = () => (
                 Diagnostic.report_and_unwind(diagnostic)
             )
         );
-        let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 1 then (
-                panic("Expected 1 args");
-            );
-            let path = args.[0] |> expect_value.with_span.into_string;
+        let @"impl" = @move (args :: Args, .caller :: Span) -> Value => (
+            let path = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
             let path_c = std.target.c.C_String.from_str(&path |> RcStr.as_str);
             @defer std.target.c.C_String.drop(path_c);
             let lib :: std.target.c.void_ptr = @native "dlopen(\(@unsafe_copy path_c), RTLD_NOW)";
@@ -76,7 +75,7 @@ const init_dlopen = () => (
             let mut args = ArrayList.new();
             &mut args |> ArrayList.push_back(Ty.INT);
             &mut args |> ArrayList.push_back(Ty.INT);
-            args
+            ArgTypes.new(Tuple.from_array_list(args))
         ),
         .result = Ty.INT,
     }));
@@ -116,15 +115,13 @@ const init_dlsym = () => (
                 Diagnostic.report_and_unwind(diagnostic)
             )
         );
-        let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-            if &args |> ArrayList.length != 2 then (
-                panic("Expected 2 args");
-            );
+        let @"impl" = @move (args :: Args, .caller :: Span) -> Value => (
+            let { lib, name } = args^.tuple |> Tuple.unwrap_unnamed_2;
             let lib :: std.target.c.void_ptr = (
-                let lib = args.[0] |> expect_value.with_span.into_native_opaque;
+                let lib = lib |> expect_value.into_native_opaque(.span = caller);
                 @native "(void*)\(lib)"
             );
-            let name = args.[1] |> expect_value.with_span.into_string;
+            let name = name |> expect_value.into_string(.span = caller);
             let name_c = std.target.c.C_String.from_str(&name |> RcStr.as_str);
             @defer std.target.c.C_String.drop(name_c);
             let result :: std.target.c.void_ptr = @native "dlsym(\(lib), \(@unsafe_copy name_c))";
@@ -164,7 +161,7 @@ const init_dlsym = () => (
             let mut args = ArrayList.new();
             &mut args |> ArrayList.push_back(Ty.INT);
             &mut args |> ArrayList.push_back(Ty.INT);
-            args
+            ArgTypes.new(Tuple.from_array_list(args))
         ),
         .result = Ty.INT,
     }));

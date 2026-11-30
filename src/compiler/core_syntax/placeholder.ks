@@ -13,7 +13,7 @@ impl AnyExpr as CompileTrait = {
         ast :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        let ty = Ty.new_not_inferred();
+        let ty = expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred);
         let value = Value.new_not_inferred(ty);
         {
             .shape = :Place :Const Lazy.new_forced(Place.init(value)),
@@ -51,7 +51,11 @@ impl Assignee as CompileTrait = {
         ast :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        panic("TODO placeholder assignee")
+        Rc.new({
+            .shape = :Placeholder,
+            .span = ast^.span,
+            .ty = expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred),
+        })
     ),
 };
 
@@ -60,7 +64,11 @@ impl Pattern as CompileTrait = {
         ast :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        panic("TODO placeholder pattern")
+        Rc.new({
+            .shape = :Placeholder,
+            .span = ast^.span,
+            .ty = expected_ty |> Option.unwrap_or_else(Ty.new_not_inferred),
+        })
     ),
 };
 

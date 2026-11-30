@@ -31,6 +31,16 @@ const Inference = (
             Dsu.Node_new({ .inferred = :None })
         );
 
+        const infer_as = [T] (self :: &Var.t[T], value :: T) => (
+            let data = Dsu.get_value(self);
+            if data^.inferred is :Some inferred then (
+                panic_fmt!("TODO infer_as when var is already inferred");
+            );
+            # TODO this is a dirty hack
+            let data :: &mut Data[T] = @native "\(data)";
+            data^.inferred = :Some value;
+        );
+
         const unite = [T] (
             a :: Var.t[T],
             b :: Var.t[T],

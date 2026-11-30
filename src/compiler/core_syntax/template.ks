@@ -8,8 +8,9 @@ const compile_impl = (
     let { args, body } = root
         |> AstHelpers.expect_two_children(:Some { "args", "body" });
     let args = compile_arg_patterns(args, .expected_ty = :None);
-    let arg_types = args.ty;
+    let arg_types = args^.ty;
     let template :: Template = Rc.new({
+        .captured = @current Scope.Context,
         .args,
         .body = body^,
         .instantiations = OrdMap.new(),

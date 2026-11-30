@@ -4,38 +4,17 @@ module:
 
 const apply_fn = (
     f :: &Fn,
-    args :: ArrayList.t[ValueWithSpan],
+    args :: Args,
     .caller :: Span,
 ) -> Value => (
-    with Scope.Context = Scope.new(.parent = :Some (@current Scope.Context));
-    let args_len = &args |> ArrayList.length;
-    let expected_args_len = &f^^.args |> ArrayList.length;
-    if args_len != expected_args_len then (
-        let diagnostic = {
-            .severity = :Error,
-            .source = :Interpreter,
-            .span = caller,
-            .message = () => (
-                locked_output.write_str("Expected ");
-                locked_output.write_str(&to_string(expected_args_len) |> as_str);
-                locked_output.write_str(" args, got ");
-                locked_output.write_str(&to_string(args_len) |> as_str);
-            ),
-            .related = ArrayList.new(),
-        };
-        Diagnostic.report_and_unwind(diagnostic)
-    );
-    for i in 0..args_len do (
-        let { arg, .span = arg_span } = (&args |> ArrayList.at(i))^;
-        let arg_pattern = &f^^.args |> ArrayList.at(i);
-        pattern_match_and_inject_bindings(arg_pattern, Place.init(arg));
-    );
+    with Scope.Context = Scope.new(.parent = :Some f^^.captured);
+    pattern_match_and_inject_args(&f^^.args, args);
     eval(Lazy.force(&f^^.body))
 );
 
 const apply = (
     f :: &Value,
-    args :: ArrayList.t[ValueWithSpan],
+    args :: Args,
     .caller :: Span,
 ) -> Value => (
     let f_shape = f |> Value.ensure_inferred_or(() => (
@@ -73,10 +52,9 @@ const apply = (
 
 const eval_apply_expr = (.expr, &{ .f = ref f_expr, .args = ref args_exprs }) => (
     let f = eval_place(f_expr);
-    let mut args = ArrayList.new();
-    for arg in args_exprs |> ArrayList.iter do (
-        &mut args |> ArrayList.push_back({ eval(arg), .span = arg^^.span });
-    );
+    let args :: Args = Rc.new({
+        .tuple = args_exprs |> Tuple.map_ref(eval),
+    });
     apply(
         read_place(&f, .span = f_expr^^.span),
         args,

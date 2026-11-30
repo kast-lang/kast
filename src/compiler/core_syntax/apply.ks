@@ -43,43 +43,11 @@ const compile_apply = (
             Diagnostic.report_and_unwind(diagnostic)
         )
     );
-    let mut args = ArrayList.new();
-    for { i, arg_ast } in (
-        args_ast
-            |> iter_comma_separated_list
-            |> std.iter.enumerate
-    ) do (
-        if i >= &f_ty^^.args |> ArrayList.length then (
-            let diagnostic = {
-                .severity = :Error,
-                .source = :Compiler,
-                .span = arg_ast^.span,
-                .message = () => (
-                    locked_output.write_str("Too many arguments provided");
-                ),
-                .related = ArrayList.new(),
-            };
-            Diagnostic.report_and_unwind(diagnostic)
-        );
-        let arg_ty = (&f_ty^^.args |> ArrayList.at(i))^;
-        let arg = compile[Expr](arg_ast, .expected_ty = :Some arg_ty);
-        &mut args |> ArrayList.push_back(arg);
-    );
-    if &args |> ArrayList.length != &f_ty^^.args |> ArrayList.length then (
-        let diagnostic = {
-            .severity = :Error,
-            .source = :Compiler,
-            .span = args_ast^.span,
-            .message = () => (
-                locked_output.write_str("Not enough arguments provided");
-                locked_output.write_str(": expected ");
-                locked_output.write_str(&to_string(&f_ty^^.args |> ArrayList.length) |> as_str);
-                locked_output.write_str(", got ");
-                locked_output.write_str(&to_string(&args |> ArrayList.length) |> as_str);
-            ),
-            .related = ArrayList.new(),
-        };
-        Diagnostic.report_and_unwind(diagnostic)
+    let { _, args } = parse_tuple[Expr](
+        args_ast,
+        .expected_ty = :Some f_ty^^.args^.combined_ty,
+        .auto_type = false,
+        .get_ty = expr => expr^^.ty,
     );
     {
         .shape = :Expr :Apply { .f, .args },

@@ -5,6 +5,7 @@ module:
 const assign = (assignee :: &Assignee, value :: Place) => (
     let span = assignee^^.span;
     match assignee^^.shape with (
+        | :Placeholder => ()
         | :Binding ref binding => (
             let mut existing_place = Scope.get(binding, .span);
             claim_move(.from = value, .into = &mut existing_place, .span);

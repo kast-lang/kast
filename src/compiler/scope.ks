@@ -5,28 +5,7 @@ module:
 const Scope = (
     module:
 
-    const LocalShape = newtype (
-        # TODO maybe remove this since its duplicate of Local.binding
-        | :Binding Binding
-        | :Const Place
-    );
-
-    const Local = newtype {
-        .binding :: Binding,
-        .shape :: LocalShape,
-    };
-
-    const ForbiddenLocal = newtype {
-        .cause_span :: Span,
-    };
-
-    const t = Rc.t[newtype {
-        .parent :: Option.t[Scope.t],
-        .locals :: OrdMap.t[RcStr, Local],
-        .forbidden_locals :: OrdMap.t[RcStr, ForbiddenLocal],
-        .recursive :: Bool,
-        .closed :: Bool,
-    }];
+    use hir.Compiler.Scope.*;
 
     const new = (
         .parent :: Option.t[Scope.t],
@@ -84,6 +63,7 @@ const Scope = (
 
     const inject_assignee_bindings = (assignee :: &Assignee) => (
         match assignee^^.shape with (
+            | :Placeholder => ()
             | :Binding _ => ()
             | :Place _ => ()
             | :Let ref pattern => inject_pattern_bindings(pattern)
@@ -92,12 +72,19 @@ const Scope = (
 
     const inject_pattern_bindings = (pattern :: &Pattern) => (
         match pattern^^.shape with (
+            | :Placeholder => ()
             | :Binding ref binding => inject_binding(binding)
             | :Tuple { .fields = ref fields } => (
                 for { _, field_pattern } in fields |> Tuple.iter do (
                     inject_pattern_bindings(field_pattern);
                 );
             )
+        );
+    );
+
+    const inject_arg_patterns_bindings = (arg_patterns :: &ArgPatterns) => (
+        for { _member, pattern } in &arg_patterns^^.tuple |> Tuple.iter do (
+            inject_pattern_bindings(pattern);
         );
     );
 

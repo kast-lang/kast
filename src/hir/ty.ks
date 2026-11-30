@@ -99,16 +99,27 @@ impl TupleTy as module = (
 );
 
 const ArgTypes = Rc.t[newtype {
-    .tuple :: Tuple.t[Ty],
+    .tuple :: TupleTy,
     .combined_ty :: Ty,
 }];
 
 impl ArgTypes as module = (
     module:
 
+    const new = (tuple :: Tuple.t[Ty]) -> ArgTypes => (
+        let tuple :: TupleTy = Rc.new({
+            .fields = tuple,
+        });
+        let combined_ty = Ty.new_inferred(:Tuple tuple);
+        Rc.new({
+            .tuple,
+            .combined_ty,
+        })
+    );
+
     const print = (self :: &ArgTypes) => (
         Tuple.print(
-            &self^^.tuple,
+            &self^^.tuple^.fields,
             .open = "",
             .close = "",
             .delimiter = ",",
@@ -144,7 +155,7 @@ impl TemplateTy as module = (
 );
 
 const FnTy = Rc.t[newtype {
-    .args :: ArrayList.t[Ty],
+    .args :: ArgTypes,
     .result :: Ty,
 }];
 
@@ -152,18 +163,9 @@ impl FnTy as module = (
     module:
 
     const print = (self :: &FnTy) => (
-        if &self^^.args |> ArrayList.length != 1 then (
-            locked_output.write_str("(");
-        );
-        for { i, arg } in &self^^.args |> ArrayList.iter |> std.iter.enumerate do (
-            if i != 0 then (
-                locked_output.write_str(", ");
-            );
-            Ty.print(arg);
-        );
-        if &self^^.args |> ArrayList.length != 1 then (
-            locked_output.write_str(")");
-        );
+        locked_output.write_str("(");
+        ArgTypes.print(&self^^.args);
+        locked_output.write_str(")");
         locked_output.write_str(" -> ");
         Ty.print(&self^^.result);
     );
@@ -171,7 +173,7 @@ impl FnTy as module = (
     const compare = (a :: &FnTy, b :: &FnTy) -> std.cmp.Ordering => with_return (
         # TODO this is hack to delay symbol resolving
         locked_output.write_str;
-        match compare_array_list_with(&a^^.args, &b^^.args, .compare = Ty.compare) with (
+        match ArgTypes.compare(&a^^.args, &b^^.args) with (
             | :Equal => ()
             | other => return other
         );

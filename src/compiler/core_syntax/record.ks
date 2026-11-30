@@ -15,7 +15,7 @@ impl AnyExpr as CompileTrait = {
         .body :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        let { ty, fields } = parse_tuple[Expr](
+        let { :Some { ty, _tuple_ty }, fields } = parse_tuple[Expr](
             body,
             .expected_ty,
             .auto_type = true,
@@ -48,7 +48,7 @@ impl TyExpr as CompileTrait = {
         .body :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        let { _, fields } = parse_tuple[TyExpr](
+        let { :None, fields } = parse_tuple[TyExpr](
             body,
             .expected_ty = :Some Ty.TYPE,
             .auto_type = true,
@@ -69,7 +69,7 @@ impl Assignee as CompileTrait = {
         .body :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        let { ty, fields } = parse_tuple[Assignee](
+        let { :Some { ty, _tuple_ty }, fields } = parse_tuple[Assignee](
             body,
             .expected_ty,
             .auto_type = true,
@@ -91,7 +91,7 @@ impl Pattern as CompileTrait = {
         .body :: &Ast.t,
         .expected_ty :: Option.t[Ty],
     ) => (
-        let { ty, fields } = parse_tuple[Pattern](
+        let { :Some { ty, _tuple_ty }, fields } = parse_tuple[Pattern](
             body,
             .expected_ty,
             .auto_type = false,

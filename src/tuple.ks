@@ -55,6 +55,13 @@ const Tuple = (
         );
     );
 
+    const unnamed_length = [T] (self :: &Tuple.t[T]) -> Int32 => (
+        &self^.unnamed |> ArrayList.length
+    );
+    const named_length = [T] (self :: &Tuple.t[T]) -> Int32 => (
+        &self^.name_order |> ArrayList.length
+    );
+
     const length = [T] (self :: &Tuple.t[T]) -> Int32 => (
         (&self^.unnamed |> ArrayList.length)
         + (&self^.name_order |> ArrayList.length)
@@ -338,5 +345,13 @@ const Tuple = (
         let mut tuple = new();
         &mut tuple |> add(name, value);
         tuple
+    );
+
+    const from_array_list = [T] (list :: ArrayList.t[T]) -> Tuple.t[T] => (
+        {
+            .unnamed = list,
+            .named = OrdMap.new(),
+            .name_order = ArrayList.new(),
+        }
     );
 );

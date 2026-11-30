@@ -1,4 +1,5 @@
 const AssigneeShape = newtype (
+    | :Placeholder
     # TODO remove Binding, Place covers it already
     | :Binding Binding
     | :Place PlaceExpr

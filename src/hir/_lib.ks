@@ -20,3 +20,5 @@ include "./assignee.ks";
 include "./pattern.ks";
 include "./place.ks";
 include "./binding.ks";
+include "./interpreter.ks";
+include "./compiler.ks";

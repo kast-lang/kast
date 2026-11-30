@@ -5,7 +5,8 @@ use (import "../span.ks").*;
 use (import "../output.ks").*;
 use (import "../rc_str.ks").*;
 use (import "../diagnostic.ks").*;
-use (import "../hir/_lib.ks").*;
+const hir = import "../hir/_lib.ks";
+use hir.*;
 use (import "../lazy.ks").*;
 use std.rc.Rc;
 
@@ -118,6 +119,7 @@ use (import "../lazy.ks").*;
 use (import "../ffi.ks").*;
 use std.collections.OrdMap;
 use std.rc.Rc;
+use hir;
 
 const super = @current_scope;
 
@@ -140,8 +142,8 @@ const Interpreter = (
     const StateContext = @context State;
 
     const Fns = newtype {
-        .apply_fn :: (&Fn, ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
-        .apply :: (&Value, ArrayList.t[ValueWithSpan], .caller :: Span) -> Value,
+        .apply_fn :: (&Fn, Args, .caller :: Span) -> Value,
+        .apply :: (&Value, Args, .caller :: Span) -> Value,
         .eval :: &Expr -> Value,
         .eval_place :: &PlaceExpr -> Place,
         .eval_ty :: &TyExpr -> Ty,
@@ -154,6 +156,7 @@ const Interpreter = (
             .span :: Span,
         ) -> (),
         .pattern_match_and_inject_bindings :: (&Pattern, Place) -> (),
+        .pattern_match_and_inject_args :: (&ArgPatterns, Args) -> (),
         .get_field :: (&Place, Tuple.Member, .span :: Span) -> &Place,
     };
     const FnsContext = @context Fns;
@@ -169,6 +172,7 @@ forward!(read_place);
 forward!(claim);
 forward!(claim_move);
 forward!(pattern_match_and_inject_bindings);
+forward!(pattern_match_and_inject_args);
 forward!(get_field);
 
 const expect_ty = (

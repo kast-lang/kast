@@ -17,7 +17,7 @@ const compile_impl = (
         |> Interpreter.expect_value.into_template(.span = template^.span);
     let { _, args } = parse_tuple[Expr](
         args,
-        .expected_ty = :Some template^.args.ty^.combined_ty,
+        .expected_ty = :Some template^.args^.ty^.combined_ty,
         .auto_type = false,
         .get_ty = expr => expr^^.ty,
     );

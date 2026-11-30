@@ -2,10 +2,16 @@ use (import "./_common.ks").*;
 
 const init_debug_print = () => (
     init_fn("debug.print", @move (fn_ty, .span) => (
-        @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
+        @move (args :: Args, .caller :: Span) -> Value => (
             lock_output(() => (
-                for arg in args |> ArrayList.into_iter do (
-                    Value.print(&arg.0);
+                Tuple.print(
+                    &args^.tuple,
+                    .open = "",
+                    .close = "",
+                    .delimiter = ", ",
+                    .before_field_name = ".",
+                    .after_field_name = " = ",
+                    .print_value = Value.print,
                 );
             ));
             Value.UNIT

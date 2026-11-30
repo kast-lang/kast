@@ -9,7 +9,7 @@ const parse_tuple = [T] (
     .expected_ty :: Option.t[Ty],
     .auto_type :: Bool,
     .get_ty :: &T -> Ty,
-) -> { Ty, Tuple.t[T] } => (
+) -> { Option.t[type { Ty, TupleTy }], Tuple.t[T] } => (
     const error = [T] (.span :: Span, message :: () -> ()) -> T => (
         let diagnostic = {
             .severity = :Error,
@@ -187,47 +187,50 @@ const parse_tuple = [T] (
             );
         );
     );
-    let ty = expected_ty |> Option.unwrap_or_else(() => (
-        if doing_ty_expr then (
-            Ty.TYPE
-        ) else (
-            let mut field_tys = Tuple.new();
-            for { member, field } in &fields |> Tuple.iter do (
-                &mut field_tys |> Tuple.add(
-                    Tuple.Member.name(member),
-                    get_ty(field),
-                );
+    let tuple_ty :: Option.t[TupleTy] = if doing_ty_expr then (
+        :None
+    ) else :Some (
+        let mut field_tys = Tuple.new();
+        for { member, field } in &fields |> Tuple.iter do (
+            &mut field_tys |> Tuple.add(
+                Tuple.Member.name(member),
+                get_ty(field),
             );
-            Ty.new_inferred(:Tuple Rc.new({ .fields = field_tys }))
+        );
+        Rc.new({ .fields = field_tys })
+    );
+    let expected_ty = if doing_ty_expr then :None else expected_ty;
+    let ty :: Option.t[Ty] = expected_ty |> Option.or_else(() => (
+        if doing_ty_expr then (
+            :None
+        ) else (
+            :Some Ty.new_inferred(:Tuple Option.unwrap(tuple_ty))
         )
     ));
-    { ty, fields }
+    {
+        ty |> Option.map(ty => { ty, Option.unwrap(tuple_ty) }),
+        fields,
+    }
 );
 
 const compile_arg_patterns = (
     ast :: &Ast.t,
-    .expected_ty :: Option.t[Ty],
+    .expected_ty :: Option.t[type (&ArgTypes)],
 ) -> ArgPatterns => (
-    let { ty, patterns } = parse_tuple[Pattern](
+    let { :Some { ty, tuple_ty }, patterns } = parse_tuple[Pattern](
         ast,
-        .expected_ty,
+        .expected_ty = expected_ty |> Option.map(args => args^^.combined_ty),
         .auto_type = true,
         .get_ty = pattern => pattern^^.ty,
     );
     let ty :: ArgTypes = Rc.new({
-        .tuple = (
-            let mut tuple = Tuple.new();
-            for { member, pattern } in &patterns |> Tuple.iter do (
-                &mut tuple |> Tuple.add(Tuple.Member.name(member), pattern^^.ty);
-            );
-            tuple
-        ),
+        .tuple = tuple_ty,
         .combined_ty = ty,
     });
-    {
+    Rc.new({
         .tuple = patterns,
         .ty,
-    }
+    })
 );
 
 const iter_comma_separated_list = (

@@ -8,6 +8,7 @@ const PatternMatchContext = @context newtype {
 
 const pattern_match = (pattern :: &Pattern, value :: Place) => (
     match pattern^^.shape with (
+        | :Placeholder => ()
         | :Binding ref binding => (
             (@current PatternMatchContext).matched_binding(binding, value);
         )
@@ -38,7 +39,7 @@ const pattern_match_and_inject_bindings = (pattern :: &Pattern, value :: Place) 
 );
 
 const pattern_match_args = (arg_patterns :: &ArgPatterns, args :: Args) => (
-    for { member, pattern } in &arg_patterns^.tuple |> Tuple.iter do (
+    for { member, pattern } in &arg_patterns^^.tuple |> Tuple.iter do (
         let value = &args^.tuple
             |> Tuple.get_opt(member)
             |> Option.unwrap_or_else(() => (

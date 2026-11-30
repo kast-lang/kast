@@ -8,9 +8,9 @@ use (import "../lexer/_lib.ks").*;
 use (import "../syntax_parser.ks").*;
 use (import "../syntax_ruleset.ks").*;
 use (import "../parser.ks").*;
+use (import "../hir/_lib.ks").*;
 use (import "../compiler/_lib.ks").*;
 use (import "../interpreter/_lib.ks").*;
-use (import "../hir/_lib.ks").*;
 use std.rc.Rc;
 
 const Common = (

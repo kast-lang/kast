@@ -6,40 +6,17 @@ const parse_fn_signature = (
     .expected_fn_ty :: Option.t[type (&FnTy)],
 ) -> {
     .fn_ty :: FnTy,
-    .arg_patterns :: ArrayList.t[Pattern],
+    .arg_patterns :: ArgPatterns,
 } => (
     let args_ast = &root^.children
         |> Tuple.get_named(&RcStr.allocate("args"))
         |> Ast.unwrap_child_value;
     let args_ast = args_ast
         |> AstHelpers.unwrap_optional("core:scope");
-    let mut arg_patterns = ArrayList.new();
-    let mut args_asts = args_ast
-        |> iter_comma_separated_list
-        |> ArrayList.from_iter;
-    if expected_fn_ty is :Some expected_fn_ty then (
-        let expected_args_len = &expected_fn_ty^^.args |> ArrayList.length;
-        let actual_args_len = &args_asts |> ArrayList.length;
-        if expected_args_len != actual_args_len then (
-            let diagnostic = {
-                .severity = :Error,
-                .source = :Compiler,
-                .span = args_ast^.span,
-                .message = () => (
-                    locked_output.write_str("Expected a function taking ");
-                    locked_output.write_str(&to_string(expected_args_len) |> as_str);
-                    locked_output.write_str(" arguments, got ");
-                    locked_output.write_str(&to_string(actual_args_len) |> as_str);
-                ),
-                .related = ArrayList.new(),
-            };
-            Diagnostic.report_and_unwind(diagnostic)
-        );
-    );
-    for { i, arg } in args_asts |> ArrayList.into_iter |> std.iter.enumerate do (
-        let expected_arg_ty = expected_fn_ty
-            |> Option.map(expected_fn_ty => expected_fn_ty^^.args.[i]);
-        &mut arg_patterns |> ArrayList.push_back(compile[Pattern](arg, .expected_ty = expected_arg_ty));
+    let arg_patterns = compile_arg_patterns(
+        args_ast,
+        .expected_ty = expected_fn_ty
+            |> Option.map(expected_fn_ty => &expected_fn_ty^^.args),
     );
     let expected_result_ty = expected_fn_ty
         |> Option.map(expected_fn_ty => expected_fn_ty^^.result);
@@ -66,10 +43,7 @@ const parse_fn_signature = (
             Ty.new_not_inferred()
         ));
     let fn_ty = Rc.new({
-        .args = &arg_patterns
-            |> ArrayList.iter
-            |> std.iter.map(pattern => pattern^^.ty)
-            |> ArrayList.from_iter,
+        .args = arg_patterns^.ty,
         .result = result_type,
     });
     { .fn_ty, .arg_patterns }
@@ -114,9 +88,7 @@ const compile_fn = (
             .parent = :Some (@current Scope.Context),
             .recursive = false,
         );
-        for arg_pattern in &arg_patterns |> ArrayList.iter do (
-            Scope.inject_pattern_bindings(arg_pattern);
-        );
+        Scope.inject_arg_patterns_bindings(&arg_patterns);
         let body_ast = body_ast^;
         Lazy.new(@move () => (
             compile[Expr](&body_ast, .expected_ty = :Some fn_ty^.result)

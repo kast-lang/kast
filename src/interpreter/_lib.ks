@@ -31,6 +31,7 @@ const Interpreter = (
             .claim_move,
             .assign,
             .pattern_match_and_inject_bindings,
+            .pattern_match_and_inject_args,
             .get_field,
         },
         .state = Rc.new({

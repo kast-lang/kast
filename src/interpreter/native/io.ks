@@ -1,65 +1,27 @@
 use (import "./_common.ks").*;
 
-const init_print = () => (
-    let name = "print";
-    let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-        if &args |> ArrayList.length != 1 then (
-            panic("Expected 1 arg");
-        );
-        let s = args.[0] |> expect_value.with_span.into_string;
-        lock_output(() => (
-            locked_output.write(&s);
-        ));
-        Value.UNIT
-    );
-    let ty = Ty.new_inferred(:Fn Rc.new({
-        .args = (
-            let mut args = ArrayList.new();
-            &mut args |> ArrayList.push_back(Ty.STRING);
-            args
-        ),
-        .result = Ty.UNIT,
-    }));
-    init_value(name, Value.new_inferred(
-        :NativeFn {
-            .name = :Some RcStr.allocate(name),
-            .@"impl",
-        },
-        ty,
-    ))
-);
-
-const init_prompt = () => (
-    let name = "prompt";
-    let @"impl" = @move (args :: ArrayList.t[ValueWithSpan], .caller :: Span) -> Value => (
-        if &args |> ArrayList.length != 1 then (
-            panic("Expected 1 arg");
-        );
-        let s = args.[0] |> expect_value.with_span.into_string;
-        let result = std.io.input(&s |> RcStr.as_str);
-        Value.new_inferred(
-            :String RcStr.from_String(result),
-            Ty.STRING,
-        )
-    );
-    let ty = Ty.new_inferred(:Fn Rc.new({
-        .args = (
-            let mut args = ArrayList.new();
-            &mut args |> ArrayList.push_back(Ty.STRING);
-            args
-        ),
-        .result = Ty.STRING,
-    }));
-    init_value(name, Value.new_inferred(
-        :NativeFn {
-            .name = :Some RcStr.allocate(name),
-            .@"impl",
-        },
-        ty,
-    ))
-);
-
 () => (
-    init_print();
-    init_prompt();
+    init_fn("print", @move (...) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let s = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
+            lock_output(() => (
+                locked_output.write(&s);
+            ));
+            Value.UNIT
+        )
+    ));
+    init_fn("prompt", @move (...) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let s = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
+            let result = std.io.input(&s |> RcStr.as_str);
+            Value.new_inferred(
+                :String RcStr.from_String(result),
+                Ty.STRING,
+            )
+        )
+    ));
 )
