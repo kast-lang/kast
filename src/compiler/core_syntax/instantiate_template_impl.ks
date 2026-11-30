@@ -72,7 +72,7 @@ const instantiate_template = (
         if template^.body.shape^ is :Rule { .rule = ref rule, .root = ref root } then (
             if &rule^^.name |> RcStr.as_str == "core:fn" then (
                 with Scope.Context = Scope.new(
-                    .parent = :Some (@current Scope.Context),
+                    .parent = :Some template^.captured,
                     .recursive = false,
                 );
                 (
