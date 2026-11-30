@@ -241,24 +241,51 @@ const Tuple = (
         .after_field_name :: &str,
         .print_value :: &T -> (),
         .close :: &str,
+        .trailing_delimiter :: Bool,
+        .multiline :: Bool,
     ) => (
         locked_output.write_str(open);
-        locked_output.write_str("\n");
-        locked_output.inc_indentation();
+        let whitespace = if multiline then "\n" else " ";
+        if multiline then (
+            locked_output.inc_indentation();
+        );
+        let mut first = true;
+        let mut last = false;
+        let start_item = () => (
+            if first then (
+                if open != "" then (
+                    locked_output.write_str(whitespace);
+                );
+                first = false;
+            ) else (
+                locked_output.write_str(delimiter);
+                if not last or close != "" then (
+                    locked_output.write_str(whitespace);
+                );
+            );
+        );
         for value in &self^.unnamed |> ArrayList.iter do (
+            start_item();
             print_value(value);
-            locked_output.write_str(delimiter);
-            locked_output.write_str("\n");
         );
         for name in &self^.name_order |> ArrayList.iter do (
+            start_item();
             locked_output.write_str(before_field_name);
             locked_output.write(name);
             locked_output.write_str(after_field_name);
             print_value(&self^.named |> OrdMap.get(name) |> Option.unwrap);
-            locked_output.write_str(delimiter);
-            locked_output.write_str("\n");
         );
-        locked_output.dec_indentation();
+        last = true;
+        if not first then (
+            if trailing_delimiter then (
+                start_item();
+            ) else if close != "" then (
+                locked_output.write_str(whitespace);
+            );
+        );
+        if multiline then (
+            locked_output.dec_indentation();
+        );
         locked_output.write_str(close);
     );
 

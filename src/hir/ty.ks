@@ -90,6 +90,8 @@ impl TupleTy as module = (
             .before_field_name = ".",
             .after_field_name = " :: ",
             .print_value = Ty.print,
+            .trailing_delimiter = true,
+            .multiline = true,
         );
     );
 
@@ -126,6 +128,8 @@ impl ArgTypes as module = (
             .before_field_name = ".",
             .after_field_name = " :: ",
             .print_value = Ty.print,
+            .trailing_delimiter = false,
+            .multiline = false,
         );
     );
 

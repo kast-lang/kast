@@ -8,10 +8,12 @@ const init_debug_print = () => (
                     &args^.tuple,
                     .open = "",
                     .close = "",
-                    .delimiter = ", ",
+                    .delimiter = ",",
                     .before_field_name = ".",
                     .after_field_name = " = ",
                     .print_value = Value.print,
+                    .trailing_delimiter = false,
+                    .multiline = false,
                 );
             ));
             Value.UNIT

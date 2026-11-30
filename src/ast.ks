@@ -146,6 +146,8 @@ const MakeAstModule = (
                 .after_field_name = " = ",
                 .print_value = print_child,
                 .close = "}",
+                .trailing_delimiter = true,
+                .multiline = true,
             );
         );
 

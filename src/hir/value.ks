@@ -41,6 +41,8 @@ impl TupleValue as module = (
             .before_field_name = ".",
             .after_field_name = " = ",
             .print_value = Place.print,
+            .trailing_delimiter = true,
+            .multiline = true,
         );
     );
 );
