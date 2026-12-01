@@ -1,6 +1,7 @@
 # TODO this is imported twice because
 # macro needs to be compiled outside the module
 # but it uses the dependencies
+use (import "../util.ks").*;
 use (import "../span.ks").*;
 use (import "../output.ks").*;
 use (import "../rc_str.ks").*;
@@ -105,6 +106,7 @@ const impl_value_into = (
 
 module:
 
+use (import "../util.ks").*;
 use (import "../id.ks").*;
 use (import "../span.ks").*;
 use (import "../output.ks").*;

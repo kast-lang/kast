@@ -1,3 +1,5 @@
+use (import "./util.ks").*;
+
 module:
 
 const Lazy = (
@@ -23,7 +25,7 @@ const Lazy = (
     );
 
     const force = [T] (lazy :: &Lazy.t[T]) -> &T => (
-        let lazy :: &mut Lazy.t[T] = @native "\(lazy)";
+        let lazy :: &mut Lazy.t[T] = unsafe_cast(lazy);
         match lazy^ with (
             | :Deferred f => (
                 lazy^ = :Calculating;

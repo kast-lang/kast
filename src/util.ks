@@ -2,6 +2,10 @@ use std.collections.OrdMap;
 
 module:
 
+const unsafe_cast = [T, U] (x :: T) -> U => (
+    @native "\(x)"
+);
+
 const single_element_list = [T] (x :: T) -> ArrayList.t[T] => (
     let mut result = ArrayList.new();
     &mut result |> ArrayList.push_back(x);

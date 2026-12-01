@@ -215,6 +215,14 @@ const Tuple = (
         | true => panic("comptime only")
     );
 
+    const unwrap_unnamed_3 = [T] (self :: Tuple.t[T]) -> { T, T, T } => (
+        include_ast unwrap_unnamed_impl(`(self), 3)
+    );
+
+    const unwrap_unnamed_3_ref = [T] (self :: &Tuple.t[T]) -> { &T, &T, &T } => (
+        include_ast unwrap_unnamed_ref_impl(`(self), 3)
+    );
+
     const unwrap_unnamed_2 = [T] (self :: Tuple.t[T]) -> { T, T } => (
         include_ast unwrap_unnamed_impl(`(self), 2)
     );
@@ -336,8 +344,7 @@ const Tuple = (
     const map = [T, U] (self :: Tuple.t[T], f :: T -> U) -> Tuple.t[U] => (
         let mut result = {
             .unnamed = ArrayList.with_capacity(
-                # TODO cast
-                @native "\(&self.unnamed |> ArrayList.length)"
+                unsafe_cast(&self.unnamed |> ArrayList.length)
             ),
             .named = OrdMap.new(),
             .name_order = self.name_order,
@@ -354,7 +361,7 @@ const Tuple = (
     const map_ref = [T, U] (self :: &Tuple.t[T], f :: &T -> U) -> Tuple.t[U] => (
         let mut result = {
             .unnamed = ArrayList.with_capacity(
-                @native "\(&self^.unnamed |> ArrayList.length)"
+                unsafe_cast(&self^.unnamed |> ArrayList.length)
             ),
             .named = OrdMap.new(),
             .name_order = ArrayList.clone(&self^.name_order),

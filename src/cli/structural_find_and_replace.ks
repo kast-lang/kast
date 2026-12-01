@@ -152,13 +152,16 @@ const StructuralFindAndReplace = (
                     let mut output = Highlight.new_output(:Terminal);
                     let replace_ast = (ast :: &Ast.t, f :: &Ast.t -> ()) => (
                         for found in &founds |> ArrayList.iter do (
-                            # we are checking for identity equality
+                            # TODO we are checking for identity equality
                             if @native "\(found^.ast) == \(ast)" then (
                                 with Highlight.Context = {
                                     ...(@current Highlight.Context),
                                     .replace_ast = :Some (
                                         (ast :: &Ast.t, f :: &Ast.t -> ()) => (
-                                            for &{ .key = binding_name, .value = binding_ast } in &replace_pattern.bindings |> OrdMap.iter do (
+                                            for &{ .key = binding_name, .value = binding_ast } in (
+                                                &replace_pattern.bindings |> OrdMap.iter
+                                            ) do (
+                                                # TODO same
                                                 if @native "\(ast) == \(binding_ast)" then (
                                                     f((&found^.bindings |> OrdMap.get(&binding_name) |> Option.unwrap)^);
                                                     break;

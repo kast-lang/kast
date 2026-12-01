@@ -9,7 +9,7 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                 |> Tuple.unwrap_unnamed_1
                 |> expect_value.into_string(.span = caller);
             Value.new_inferred(
-                :Int (@native "\(&s |> RcStr.length)"),
+                :Int unsafe_cast(&s |> RcStr.length),
                 fn_ty^.result,
             )
         )
@@ -19,9 +19,21 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
             let { s, i } = args^.tuple |> Tuple.unwrap_unnamed_2;
             let s = s |> expect_value.into_string(.span = caller);
             let i = i |> expect_value.into_int(.span = caller);
-            let c = &s |> RcStr.at(@native "\(i)");
+            let c = &s |> RcStr.at(unsafe_cast(i));
             Value.new_inferred(
                 :Char c,
+                fn_ty^.result,
+            )
+        )
+    ));
+    init_fn("String.substring", @move (fn_ty, .span = _) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let { s, offset, length } = args^.tuple |> Tuple.unwrap_unnamed_3;
+            let s = s |> expect_value.into_string(.span = caller);
+            let offset = offset |> expect_value.into_int(.span = caller);
+            let length = length |> expect_value.into_int(.span = caller);
+            Value.new_inferred(
+                :String RcStr.substring(&s, unsafe_cast(offset), unsafe_cast(length)),
                 fn_ty^.result,
             )
         )
@@ -49,7 +61,7 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                                 let mut tuple = Tuple.new();
                                 &mut tuple |> Tuple.add_unnamed(
                                     ty => Value.new_inferred(
-                                        :Int (@native "\(i)"),
+                                        :Int unsafe_cast(i),
                                         ty,
                                     )
                                 );

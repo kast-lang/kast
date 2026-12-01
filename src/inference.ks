@@ -1,5 +1,6 @@
 use (import "./dsu.ks").*;
 use (import "./output.ks").*;
+use (import "./util.ks").*;
 
 module:
 
@@ -37,7 +38,7 @@ const Inference = (
                 panic_fmt!("TODO infer_as when var is already inferred");
             );
             # TODO this is a dirty hack
-            let data :: &mut Data[T] = @native "\(data)";
+            let data :: &mut Data[T] = unsafe_cast(data);
             data^.inferred = :Some value;
         );
 
