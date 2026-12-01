@@ -5,7 +5,7 @@ const TyShape = newtype (
     | :Float FloatTy
     | :Char
     | :String
-    | :StringView
+    | :StringSlice
     | :Type
     | :Fn FnTy
     | :Template TemplateTy
@@ -209,7 +209,7 @@ impl TyShape as module = (
             )
             | :Char => locked_output.write_str("Char")
             | :String => locked_output.write_str("String")
-            | :StringView => locked_output.write_str("&str")
+            | :StringSlice => locked_output.write_str("&str")
             | :Type => locked_output.write_str("Type")
             | :Fn ref f => FnTy.print(f)
             | :Template ref t => TemplateTy.print(t)
@@ -249,7 +249,7 @@ impl Ty as module = (
     const FLOAT :: Ty = new_inferred(:Float { .bits = :None });
     const CHAR :: Ty = new_inferred(:Char);
     const STRING :: Ty = new_inferred(:String);
-    const STRING_VIEW :: Ty = new_inferred(:StringView);
+    const STRING_SLICE :: Ty = new_inferred(:StringSlice);
     const TYPE :: Ty = new_inferred(:Type);
     const AST :: Ty = new_inferred(:Ast);
 
@@ -282,9 +282,9 @@ impl Ty as module = (
             | { &(:String), &(:String) } => :Equal
             | { &(:String), _ } => :Less
             | { _, &(:String) } => :Greater
-            | { &(:StringView), &(:StringView) } => :Equal
-            | { &(:StringView), _ } => :Less
-            | { _, &(:StringView) } => :Greater
+            | { &(:StringSlice), &(:StringSlice) } => :Equal
+            | { &(:StringSlice), _ } => :Less
+            | { _, &(:StringSlice) } => :Greater
             | { &(:Type), &(:Type) } => :Equal
             | { &(:Type), _ } => :Less
             | { _, &(:Type) } => :Greater

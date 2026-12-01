@@ -20,7 +20,8 @@ const Float = std.Float;
 const Float32 = std.Float32;
 const Float64 = std.Float64;
 const String = std.String;
+const StringMod = std.StringMod;
 
 const print = std.io.print;
 const debug = std.debug;
-const parse = std.parse;
+const parse = std.StringMod.parse;

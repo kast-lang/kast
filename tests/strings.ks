@@ -1,6 +1,6 @@
 let s = "Hello, 🦄!";
 
-for { i, c } in std.String_iteri(s) do (
+for { i, c } in std.StringMod.iteri(s) do (
     print("index = ");
     debug.print[type _](i);
     print("\n");

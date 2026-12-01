@@ -30,7 +30,7 @@ const Native = (
         init_value("false", Value.FALSE);
         init_ty("Char", Ty.CHAR);
         init_ty("String", Ty.STRING);
-        init_ty("&str", Ty.STRING_VIEW);
+        init_ty("&str", Ty.STRING_SLICE);
         init_ty("Type", Ty.TYPE);
         init_ty("Ast", Ty.AST);
         (import "./cmp.ks")();

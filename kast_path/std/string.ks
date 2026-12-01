@@ -1,15 +1,23 @@
 const Char :: Type = @native "type Char";
 const String :: Type = @native "type String";
-const StringView :: Type = @native "type String";
+const StringSlice :: Type = @native "type &str";
 
-const String_at = (s :: String, i :: Int) -> Char => (
-    (@native "String.at" :: (String, Int) -> Char)(s, i)
-);
+const StringMod = (
+    module:
 
-const String_iteri = (s :: String) -> iter.Iterable[type { Int, Char }] => (
-    (@native "String.iteri" :: _ -> _)(s)
-);
+    const length = (s :: String) -> Int => (
+        (@native "String.length" :: String -> Int)(s)
+    );
 
-const parse = [T] (s :: String) -> T => (
-    (@native "parse" :: String -> T)(s)
+    const at = (s :: String, i :: Int) -> Char => (
+        (@native "String.at" :: (String, Int) -> Char)(s, i)
+    );
+
+    const iteri = (s :: String) -> iter.Iterable[type { Int, Char }] => (
+        (@native "String.iteri" :: _ -> _)(s)
+    );
+
+    const parse = [T] (s :: String) -> T => (
+        (@native "parse" :: String -> T)(s)
+    );
 );

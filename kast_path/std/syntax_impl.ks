@@ -69,4 +69,4 @@ impl syntax ($a != $b) = `(std.cmp.not_equal[type _]($a, $b));
 impl syntax ($a >= $b) = `(std.cmp.greater_or_equal[type _]($a, $b));
 impl syntax ($a > $b) = `(std.cmp.greater[type _]($a, $b));
 
-impl syntax (&str) = `(std.StringView);
+impl syntax (&str) = `(std.StringSlice);
