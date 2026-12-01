@@ -29,6 +29,7 @@
               just
               libbacktrace
               libunwind
+              libffi
             ];
             buildPhase = ''
               export KAST_PATH=${kast-bootstrap}
