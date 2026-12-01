@@ -33,7 +33,7 @@
             ];
             buildPhase = ''
               export KAST_PATH=${kast-bootstrap}
-              CFLAGS='-g -O3 -lbacktrace -lunwind' KAST_BIN=kast just build
+              CFLAGS='-g -O3 -lbacktrace -lunwind -lffi' KAST_BIN=kast just build
             '';
             installPhase = ''
               mkdir $out
