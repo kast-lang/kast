@@ -189,10 +189,11 @@ const expect_value = (
 
     const into_int = include_ast impl_value_into("int", IntValue, `(Int));
     const into_float = include_ast impl_value_into("float", FloatValue, `(Float));
-    const into_bool = include_ast impl_value_into("Bool", Bool, `(Bool));
-    const into_string = include_ast impl_value_into("String", RcStr, `(String));
-    const into_type = include_ast impl_value_into("Type", Ty, `(Type));
-    const into_ast = include_ast impl_value_into("Ast", Ast.t, `(Ast));
+    const into_bool = include_ast impl_value_into("bool", Bool, `(Bool));
+    const into_string = include_ast impl_value_into("string", RcStr, `(String));
+    const into_char = include_ast impl_value_into("char", Char, `(Char));
+    const into_type = include_ast impl_value_into("type", Ty, `(Type));
+    const into_ast = include_ast impl_value_into("ast", Ast.t, `(Ast));
     const into_native_opaque = include_ast impl_value_into(
         "native opaque",
         NativeOpaqueValue,
@@ -245,32 +246,5 @@ const expect_value = (
                 Diagnostic.report_and_unwind(diagnostic)
             )
         )
-    );
-
-    const with_span = (
-        module:
-
-        const impl_with_span = (name :: std.Ast) -> std.Ast => @cfg (
-            | target.name == "interpreter" => `(
-                const $name = (args :: ValueWithSpan) => expect_value.$name(...args);
-            )
-            | true => panic("comptime only pls")
-        );
-
-        const into_int = (args :: ValueWithSpan) => expect_value.into_int(...args);
-        const into_float = (args :: ValueWithSpan) => expect_value.into_float(...args);
-        const into_bool = (args :: ValueWithSpan) => expect_value.into_bool(...args);
-        const into_string = (args :: ValueWithSpan) => expect_value.into_string(...args);
-        const into_type = (args :: ValueWithSpan) => expect_value.into_type(...args);
-        const into_ast = (args :: ValueWithSpan) => expect_value.into_ast(...args);
-        const into_native_opaque = (args :: ValueWithSpan) => expect_value.into_native_opaque(...args);
-        const into_unwind_token = (args :: ValueWithSpan) => expect_value.into_unwind_token(...args);
-        const into_template = (args :: ValueWithSpan) => expect_value.into_template(...args);
-        const into_fn = (args :: ValueWithSpan) => expect_value.into_fn(...args);
-
-        # include_ast impl_with_span(into_int);
-        # include_ast impl_with_span(into_string);
-        # include_ast impl_with_span(into_type);
-        # include_ast impl_with_span(into_ast);
     );
 );

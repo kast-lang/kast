@@ -17,6 +17,21 @@ const init_cmp_op = (name :: &str, f :: (std.Ast, std.Ast) -> std.Ast) -> std.As
                         let $b = $b |> expect_value.into_int(.span = caller);
                         $(f(a, b))
                     )
+                    | :String => (
+                        let $a = $a |> expect_value.into_string(.span = caller);
+                        let $b = $b |> expect_value.into_string(.span = caller);
+                        $(f(a, b))
+                    )
+                    | :StringSlice => (
+                        let $a = $a |> expect_value.into_string(.span = caller);
+                        let $b = $b |> expect_value.into_string(.span = caller);
+                        $(f(a, b))
+                    )
+                    | :Char => (
+                        let $a = $a |> expect_value.into_char(.span = caller);
+                        let $b = $b |> expect_value.into_char(.span = caller);
+                        $(f(a, b))
+                    )
                     | :Float _ => (
                         let $a = $a |> expect_value.into_float(.span = caller);
                         let $b = $b |> expect_value.into_float(.span = caller);
