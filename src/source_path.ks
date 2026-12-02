@@ -43,8 +43,11 @@ impl SourcePath as module = (
             let mut kast_path = match std.sys.get_env("KAST_PATH") with (
                 | :Some kast_path => kast_path
                 | :None => (
-                    let mut exe_path = std.sys.argv_at(0);
-                    let package_path = exe_path |> std.path.dirname |> std.path.dirname;
+                    let exe_path = std.sys.get_executable_path();
+                    let package_path = &exe_path
+                        |> as_str
+                        |> std.path.dirname
+                        |> std.path.dirname;
                     format!("\(package_path)/kast_path")
                 )
             );

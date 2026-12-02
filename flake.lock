@@ -116,11 +116,11 @@
         "tcc-overlay": "tcc-overlay"
       },
       "locked": {
-        "lastModified": 1796020042,
-        "narHash": "sha256-WO6iSH4pC30DCwgssw/uKbOThYrvJx2XyvUA1Z40xxo=",
+        "lastModified": 1796236143,
+        "narHash": "sha256-FS4LW3LoBOG713Fgte8t27/Loe9Q1NtgF9QGiUJOvOE=",
         "owner": "kast-lang",
         "repo": "kast",
-        "rev": "5663b7161e869b96e410dededd727119d7d20339",
+        "rev": "9acdcececebd2dd855ee8712e5cd8123f7fd0674",
         "type": "github"
       },
       "original": {
