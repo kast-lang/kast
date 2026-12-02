@@ -47,6 +47,11 @@ const CoreSyntax = (
         add(&mut map, import "./instantiate_template.ks");
         add(&mut map, import "./include.ks");
         add(&mut map, import "./comptime_eval.ks");
+        add(&mut map, import "./__FILE__.ks");
+        add(&mut map, import "./deref.ks");
+        let refs = import "./refs.ks";
+        add(&mut map, refs.immutable);
+        add(&mut map, refs.mutable);
         map
     );
 );

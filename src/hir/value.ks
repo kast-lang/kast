@@ -8,15 +8,19 @@ const ValueShape = newtype (
     | :Float FloatValue
     | :Char Char
     | :String RcStr
+    | :Ref Place
     | :Type Ty
     | :Fn Fn
     | :Tuple TupleValue
     | :NativeFn NativeFn
     | :Ast Ast.t
+    | :ArrayList ArrayListValue
     | :UnwindToken UnwindTokenValue
     | :NativeOpaque NativeOpaqueValue
     | :Template Template
 );
+
+const ArrayListValue = type (ArrayList.t[Place]);
 
 const NativeOpaqueValue = @opaque_type "size_t";
 
@@ -101,6 +105,7 @@ impl ValueShape as module = (
             | :Char => :None
             | :String => :None
             | :StringSlice => :None
+            | :Ref _ => :None
             | :Type => :Some :Type Ty.new_not_inferred()
             | :Fn _ => :None
             | :Template _ => :None
@@ -108,6 +113,7 @@ impl ValueShape as module = (
                 # TODO
                 :None
             )
+            | :ArrayList _ => :None
             | :UnwindToken _ => :None
             | :Ast => :None
             | :Opaque _ => :None
@@ -132,6 +138,10 @@ impl ValueShape as module = (
                 locked_output.write_str(delimiter);
             )
             | :String ref s => locked_output.write_escaped(s)
+            | :Ref ref place => (
+                locked_output.write_str("&");
+                Place.print(place);
+            )
             | :Type ref ty => (
                 locked_output.write_str("type ");
                 Ty.print(ty)
@@ -153,6 +163,21 @@ impl ValueShape as module = (
             )
             | :Ast ref ast => (
                 Ast.print(ast);
+            )
+            | :ArrayList ref list => (
+                locked_output.write_str("{");
+                locked_output.inc_indentation();
+                let mut first = true;
+                for place in list |> ArrayList.iter do (
+                    if first then (
+                        locked_output.write_str("\n");
+                        first = false;
+                    );
+                    Place.print(place);
+                    locked_output.write_str(",\n");
+                );
+                locked_output.dec_indentation();
+                locked_output.write_str("}");
             )
             | :UnwindToken { .id = ref id, .raw = _ } => (
                 locked_output.write_str("<unwind token ");

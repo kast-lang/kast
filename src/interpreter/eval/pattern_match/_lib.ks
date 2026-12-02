@@ -12,6 +12,15 @@ const pattern_match = (pattern :: &Pattern, value :: Place) => (
         | :Binding ref binding => (
             (@current PatternMatchContext).matched_binding(binding, value);
         )
+        | :Ref {
+            .mutable,
+            .referenced = ref referenced,
+        } => (
+            let referenced_place = value
+                |> claim(.span = pattern^^.span)
+                |> expect_value.into_ref(.span = pattern^^.span);
+            pattern_match(referenced, referenced_place);
+        )
         | :Tuple { .fields = ref fields } => (
             for { member, field_pattern } in fields |> Tuple.iter do (
                 let field_place = get_field(

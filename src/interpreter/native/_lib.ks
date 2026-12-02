@@ -33,6 +33,7 @@ const Native = (
         init_ty("&str", Ty.STRING_SLICE);
         init_ty("Type", Ty.TYPE);
         init_ty("Ast", Ty.AST);
+        init_generic_ty("ArrayList", T => Ty.new_inferred(:ArrayList T));
         (import "./cmp.ks")();
         (import "./op.ks")();
         (import "./debug.ks")();
@@ -40,6 +41,8 @@ const Native = (
         (import "./io.ks")();
         (import "./random.ks")();
         (import "./string.ks")();
+        (import "./array_list.ks")();
+        (import "./fs.ks")();
         map
     );
 

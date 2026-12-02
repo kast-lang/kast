@@ -1,6 +1,10 @@
 const PatternShape = newtype (
     | :Placeholder
     | :Binding Binding
+    | :Ref {
+        .mutable :: Bool,
+        .referenced :: Pattern,
+    }
     | :Tuple {
         .fields :: Tuple.t[Pattern],
     }

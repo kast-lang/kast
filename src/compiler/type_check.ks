@@ -23,7 +23,7 @@ const type_check = (
             Diagnostic.report_and_unwind(diagnostic)
         )
     };
-    type_check_impl(.actual, .expected)
+    type_check_impl(.actual = &actual, .expected = &expected)
 );
 
 const type_check_fn = (
@@ -47,14 +47,14 @@ const type_check_tuple = (
 );
 
 const type_check_impl = (
-    .actual :: Ty,
-    .expected :: Ty,
+    .actual :: &Ty,
+    .expected :: &Ty,
 ) => (
     let fail = () => (@current TypeCheckContext).fail(() => (
         locked_output.write_str("Expected ");
-        Ty.print(&expected);
+        Ty.print(expected);
         locked_output.write_str(", got ");
-        Ty.print(&actual);
+        Ty.print(actual);
     ));
     # TODO not unite, but substyping
     let unite_shape = (actual, expected) => (
@@ -120,13 +120,36 @@ const type_check_impl = (
             )
             | { &(:Tuple _), _ } => fail()
             | { _, &(:Tuple _) } => fail()
+            | { &(:Ref ref a), &(:Ref ref b) } => (
+                if a^.mutable != b^.mutable then (
+                    fail();
+                );
+                type_check_impl(
+                    .actual = &a^.referenced,
+                    .expected = &b^.referenced,
+                );
+            )
+            | { &(:Ref _), _ } => fail()
+            | { _, &(:Ref _) } => fail()
+            | { &(:ArrayList ref a), &(:ArrayList ref b) } => type_check_impl(
+                .actual = a,
+                .expected = b,
+            )
+            | { &(:ArrayList _), _ } => fail()
+            | { _, &(:ArrayList _) } => fail()
+            | { &(:UnwindToken ref a), &(:UnwindToken ref b) } => type_check_impl(
+                .actual = a,
+                .expected = b,
+            )
+            | { &(:UnwindToken _), _ } => fail()
+            | { _, &(:UnwindToken _) } => fail()
             | { &(:Type), &(:Type) } => ()
             | { &(:Type), _ } => fail()
             | { _, &(:Type) } => fail()
         );
         actual
     );
-    Inference.Var.unite(actual, expected, unite_shape);
+    Inference.Var.unite(actual^, expected^, unite_shape);
 );
 
 const check_expected = (

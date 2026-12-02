@@ -3,6 +3,10 @@ const ExprShape = newtype (
     | :Read PlaceExpr
     | :Type TyExpr
     | :Const Lazy.t[Place]
+    | :Ref {
+        .mutable :: Bool,
+        .place :: PlaceExpr,
+    }
     | :Assign {
         .assignee :: Assignee,
         .value :: PlaceExpr,
@@ -85,6 +89,7 @@ const PlaceExprShape = newtype (
     | :Temp Expr
     | :Binding Binding
     | :Scope PlaceExpr
+    | :Deref Expr
     | :Field {
         .obj :: PlaceExpr,
         .member :: Tuple.Member,
@@ -98,6 +103,7 @@ const PlaceExpr = Rc.t[newtype {
     .span :: Span,
 }];
 
+# TODO why we even need it again? instead of just evaluating type immediately
 const TyExprShape = newtype (
     | :Const Ty
     | :Expr Expr
@@ -107,6 +113,10 @@ const TyExprShape = newtype (
     }
     | :Tuple {
         .fields :: Tuple.t[TyExpr],
+    }
+    | :Ref {
+        .mutable :: Bool,
+        .referenced :: TyExpr,
     }
 );
 

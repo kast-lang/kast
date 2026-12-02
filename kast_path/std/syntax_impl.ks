@@ -2,10 +2,41 @@ impl syntax (@opaque$name) = `(@opaque @name $name);
 impl syntax (type $expr) = `(type @expr $expr);
 impl syntax (@comment_out ($body)) = `();
 
+impl syntax ($arg |> $f) = `(
+    (
+        let _arg = $arg;
+        $f(_arg)
+    )
+);
+impl syntax ($arg |> $f($extra_args)) = `(
+    (
+        let _arg = $arg;
+        $f(_arg, $extra_args)
+    )
+);
+
+impl syntax ($a..$b) = `(
+    std.range.range($a, $b)
+);
+
 impl syntax (true) = `(@native "true" :: Bool);
 impl syntax (false) = `(@native "false" :: Bool);
 
 impl syntax (if $condition then $body) = `(if $condition then $body else ());
+
+impl syntax (with_return $body) = `(
+    unwindable _returnable (
+        $body
+    )
+);
+
+impl syntax (return $value) = `(
+    unwind _returnable $value
+);
+
+impl syntax (return) = `(
+    return ()
+);
 
 impl syntax (loop ( $body )) = `(
     unwindable loop_block (
@@ -18,7 +49,11 @@ impl syntax (loop ( $body )) = `(
 );
 
 impl syntax (for $pattern in $iterable do $body) = `(
-    $iterable.iter($pattern => $body);
+    unwindable loop_block (
+        $iterable.iter($pattern => unwindable loop_body (
+            $body;
+        ));
+    );
 );
 
 impl syntax (not $x) = `(
@@ -40,11 +75,6 @@ impl syntax (break) = `(
 );
 impl syntax (continue) = `(
     unwind loop_body ();
-);
-
-impl syntax ($arg |> $f) = `(
-    # TODO eval order
-    $f($arg)
 );
 
 impl syntax ($a + $b) = `(std.op.add[type _]($a, $b));

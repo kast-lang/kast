@@ -11,8 +11,30 @@ const TyShape = newtype (
     | :Template TemplateTy
     | :Tuple TupleTy
     | :UnwindToken Ty
+    | :Ref RefTy
+    | :ArrayList Ty
     | :Ast
     | :Opaque OpaqueTy
+);
+
+const RefTy = newtype {
+    .mutable :: Bool,
+    .referenced :: Ty,
+};
+
+impl RefTy as module = (
+    module:
+
+    const compare = (
+        a :: &RefTy,
+        b :: &RefTy,
+    ) -> std.cmp.Ordering => with_return (
+        match std.cmp.compare(&a^.mutable, &b^.mutable) with (
+            | :Equal => ()
+            | other => return other
+        );
+        Ty.compare(&a^.referenced, &b^.referenced)
+    );
 );
 
 const IntTy = newtype {
@@ -211,10 +233,25 @@ impl TyShape as module = (
             | :String => locked_output.write_str("String")
             | :StringSlice => locked_output.write_str("&str")
             | :Type => locked_output.write_str("Type")
+            | :Ref {
+                .mutable,
+                .referenced = ref referenced,
+            } => (
+                locked_output.write_str("&");
+                if mutable then (
+                    locked_output.write_str("mut ");
+                );
+                Ty.print(referenced);
+            )
             | :Fn ref f => FnTy.print(f)
             | :Template ref t => TemplateTy.print(t)
             | :Tuple ref t => TupleTy.print(t)
             | :Ast => locked_output.write_str("Ast")
+            | :ArrayList ref ty => (
+                locked_output.write_str("ArrayList[");
+                Ty.print(ty);
+                locked_output.write_str("]");
+            )
             | :UnwindToken ref ty => (
                 locked_output.write_str("UnwindToken[");
                 Ty.print(ty);
@@ -297,6 +334,12 @@ impl Ty as module = (
             | { &(:Tuple ref a), &(:Tuple ref b) } => TupleTy.compare(a, b)
             | { &(:Tuple _), _ } => :Less
             | { _, &(:Tuple _) } => :Greater
+            | { &(:ArrayList ref a), &(:ArrayList ref b) } => Ty.compare(a, b)
+            | { &(:ArrayList _), _ } => :Less
+            | { _, &(:ArrayList _) } => :Greater
+            | { &(:Ref ref a), &(:Ref ref b) } => RefTy.compare(a, b)
+            | { &(:Ref _), _ } => :Less
+            | { _, &(:Ref _) } => :Greater
             | { &(:UnwindToken ref a), &(:UnwindToken ref b) } => Ty.compare(a, b)
             | { &(:UnwindToken _), _ } => :Less
             | { _, &(:UnwindToken _) } => :Greater

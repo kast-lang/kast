@@ -21,8 +21,23 @@ const StringMod = (
         (@native "String.at" :: (String, Int) -> Char)(s, i)
     );
 
+    const concat = (a :: String, b :: String) -> String => (
+        (@native "String.concat" :: (_, _) -> _)(a, b)
+    );
+
     const iteri = (s :: String) -> iter.Iterable[type { Int, Char }] => (
         (@native "String.iteri" :: _ -> _)(s)
+    );
+
+    const last_index_of = (s :: String, c :: Char) -> Int => with_return (
+        let mut result = -1;
+        # TODO iteri_rev
+        for { i, s_c } in iteri(s) do (
+            if s_c == c then (
+                result = i;
+            );
+        );
+        result
     );
 
     const parse = [T] (s :: String) -> T => (
@@ -47,4 +62,8 @@ const StringMod = (
             perform_split(length(s));
         ),
     };
+
+    const lines = (s :: String) -> iter.Iterable[String] => (
+        split(s, '\n')
+    );
 );

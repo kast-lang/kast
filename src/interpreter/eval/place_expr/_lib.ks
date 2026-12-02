@@ -8,6 +8,10 @@ const eval_place = (expr :: &PlaceExpr) -> Place => (
         | :Temp ref expr => (
             Place.init(eval(expr))
         )
+        | :Deref ref ref_expr => (
+            eval(ref_expr)
+                |> expect_value.into_ref(.span)
+        )
         | :Binding ref binding => (
             Scope.get(binding, .span)
         )

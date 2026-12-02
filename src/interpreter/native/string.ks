@@ -1,7 +1,5 @@
 use (import "./_common.ks").*;
 
-const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
-
 () => (
     init_fn("String.length", @move (fn_ty, .span = _) => (
         @move (args :: Args, .caller :: Span) -> Value => (
@@ -10,6 +8,17 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                 |> expect_value.into_string(.span = caller);
             Value.new_inferred(
                 :Int unsafe_cast(&s |> RcStr.length),
+                fn_ty^.result,
+            )
+        )
+    ));
+    init_fn("String.concat", @move (fn_ty, .span = _) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let { a, b } = args^.tuple |> Tuple.unwrap_unnamed_2;
+            let a = a |> expect_value.into_string(.span = caller);
+            let b = b |> expect_value.into_string(.span = caller);
+            Value.new_inferred(
+                :String RcStr.from_String(format!("\(a)\(b)")),
                 fn_ty^.result,
             )
         )
@@ -54,7 +63,7 @@ const span :: Span = Span.beginning_of(:Special RcStr.allocate(__FILE__));
                     let consumer = consumer |> expect_value.into_fn(.span = caller);
                     for { i, c } in &s |> RcStr.iteri do (
                         let consumer_arg = construct_tuple_value(
-                            .span,
+                            .span = caller,
                             (&consumer_fn_ty^.args^.tuple^.fields
                                 |> Tuple.get_unnamed(0))^,
                             (

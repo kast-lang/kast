@@ -53,9 +53,10 @@ const Compiler = (
         let ty = ty |> Option.unwrap_or(default);
         let ty_shape = with_return (
             &ty |> Ty.ensure_inferred_or(() => (
+                # TODO hmmm impl is supposed to be private
                 type_check_impl(
-                    .actual = default,
-                    .expected = ty,
+                    .actual = &default,
+                    .expected = &ty,
                 );
                 return &default
                     |> Ty.ensure_inferred_or(() => panic("impossible"))
@@ -466,8 +467,30 @@ const Compiler = (
     };
 
     const compile = [K] (ast :: &Ast.t, .expected_ty :: Option.t[Ty]) -> K => (
-        let state = @current StateContext;
         let span = ast^.span;
+        # TODO better wrap these contexts
+        let parent_diagnostic_handler = @current Diagnostic.HandlerContext;
+        with Diagnostic.HandlerContext = {
+            .stop_on_error = parent_diagnostic_handler.stop_on_error,
+            .handle = @move diagnostic => (
+                Log.error_fn(() => (
+                    locked_output.write_str("while compiling ");
+                    Span.print(&span);
+                ));
+                parent_diagnostic_handler.handle(diagnostic);
+            ),
+        };
+        let parent_panic_handler = @current std.PanicHandler;
+        with std.PanicHandler = {
+            .handle = @move (msg :: &str) => (
+                Log.error_fn(() => (
+                    locked_output.write_str("while compiling ");
+                    Span.print(&span);
+                ));
+                parent_panic_handler.handle(msg)
+            ),
+        };
+        let state = @current StateContext;
         match ast^.shape^ with (
             | :Empty => (K as Compilable).unit(.span)
             | :Token ref token => match token^.shape^ with (

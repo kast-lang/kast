@@ -27,6 +27,10 @@ const eval_ty = (expr :: &TyExpr) -> Ty => (
             );
             Ty.new_inferred(:Tuple Rc.new(tuple_ty))
         )
+        | :Ref { .mutable, .referenced = ref referenced } => (
+            let referenced = eval_ty(referenced);
+            Ty.new_inferred(:Ref { .mutable, .referenced })
+        )
     );
     result
 );

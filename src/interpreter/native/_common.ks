@@ -66,6 +66,20 @@ const init_ty = (name :: &str, ty :: Ty) => (
     );
 );
 
+const init_generic_ty = (name :: &str, ty :: Ty -> Ty) => (
+    init_fn(
+        &format!("type \(name)") |> as_str,
+        @move (fn_ty, .span) => (
+            @move (args :: Args, .caller :: Span) -> Value => (
+                let arg = args^.tuple
+                    |> Tuple.unwrap_unnamed_1
+                    |> expect_value.into_type(.span = caller);
+                Value.new_inferred(:Type ty(arg), Ty.TYPE)
+            )
+        ),
+    );
+);
+
 const construct_native_fn_value = (
     .span :: Span,
     .name :: Option.t[RcStr],

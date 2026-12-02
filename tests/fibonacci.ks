@@ -1,6 +1,6 @@
 module:
 
-const fib = (n :: Int) -> Int => (
+let fib = (n :: Int) -> Int => (
     if n < 2 then (
         1
     ) else (

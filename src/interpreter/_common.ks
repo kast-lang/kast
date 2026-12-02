@@ -60,14 +60,14 @@ const impl_ty_into = (
     )
     | true => panic("comptime only pls")
 );
-const impl_value_into = (
+const impl_value_as = (
     name :: &str,
     T :: std.Type,
     tag :: std.Ast,
 ) -> std.Ast => @cfg (
     | target.name == "interpreter" => `(
-        (value :: Value, .span :: Span) -> T => (
-            let value_shape = &value |> Value.ensure_inferred_or(() => (
+        (value :: &Value, .span :: Span) -> &T => (
+            let value_shape = value |> Value.ensure_inferred_or(() => (
                 let diagnostic = {
                     .severity = :Error,
                     .source = :Interpreter,
@@ -82,7 +82,7 @@ const impl_value_into = (
                 Diagnostic.report_and_unwind(diagnostic)
             ));
             match value_shape^ with (
-                | :$tag result => result
+                | :$tag ref result => result
                 | _ => (
                     let diagnostic = {
                         .severity = :Error,
@@ -92,7 +92,7 @@ const impl_value_into = (
                             locked_output.write_str("Expected ");
                             locked_output.write_str(name);
                             locked_output.write_str(", got ");
-                            Ty.print(&value^.ty);
+                            Ty.print(&value^^.ty);
                         ),
                         .related = ArrayList.new(),
                     };
@@ -102,6 +102,16 @@ const impl_value_into = (
         )
     )
     | true => panic("comptime only pls")
+);
+
+const impl_value_into = (
+    name :: &str,
+    T :: std.Type,
+    tag :: std.Ast,
+) -> std.Ast => `(
+    (value :: Value, .span :: Span) -> T => (
+        (include_ast impl_value_as(name, T, tag))(&value, .span)^
+    )
 );
 
 module:
@@ -194,6 +204,17 @@ const expect_value = (
     const into_char = include_ast impl_value_into("char", Char, `(Char));
     const into_type = include_ast impl_value_into("type", Ty, `(Type));
     const into_ast = include_ast impl_value_into("ast", Ast.t, `(Ast));
+    const into_ref = include_ast impl_value_into("reference", Place, `(Ref));
+    const as_array_list = include_ast impl_value_as(
+        "array list",
+        ArrayListValue,
+        `(ArrayList),
+    );
+    const into_array_list = include_ast impl_value_into(
+        "array list",
+        ArrayListValue,
+        `(ArrayList),
+    );
     const into_native_opaque = include_ast impl_value_into(
         "native opaque",
         NativeOpaqueValue,

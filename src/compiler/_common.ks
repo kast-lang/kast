@@ -5,6 +5,7 @@ use (import "../tuple.ks").*;
 use (import "../token.ks").*;
 use (import "../ast.ks").*;
 use (import "../span.ks").*;
+use (import "../log.ks").*;
 use (import "../rc_str.ks").*;
 use (import "../source_path.ks").*;
 use (import "../source.ks").*;

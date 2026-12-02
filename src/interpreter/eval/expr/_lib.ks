@@ -15,6 +15,16 @@ const eval = (expr :: &Expr) -> Value => (
         | :Const ref place => (
             read_place(Lazy.force(place), .span)^
         )
+        | :Ref {
+            .mutable,
+            .place = ref place,
+        } => (
+            let place = eval_place(place);
+            Value.new_inferred(
+                :Ref place,
+                expr^^.ty,
+            )
+        )
         | :Assign { .assignee = ref assignee, .value = ref value } => (
             let value = eval_place(value);
             assign(assignee, value);
