@@ -43,6 +43,7 @@ const Native = (
         (import "./string.ks")();
         (import "./array_list.ks")();
         (import "./fs.ks")();
+        (import "./sys.ks")();
         map
     );
 

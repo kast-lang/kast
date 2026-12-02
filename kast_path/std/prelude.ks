@@ -19,10 +19,12 @@ const UInt64 = std.UInt64;
 const Float = std.Float;
 const Float32 = std.Float32;
 const Float64 = std.Float64;
+const Char = std.Char;
 const String = std.String;
 const StringMod = std.StringMod;
 
 const print = std.io.print;
+const println = std.io.println;
 const debug = std.debug;
 const parse = std.StringMod.parse;
 

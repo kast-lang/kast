@@ -29,6 +29,23 @@ const StringMod = (
         (@native "String.iteri" :: _ -> _)(s)
     );
 
+    const iter_todo_rename = (s :: String) -> iter.Iterable[Char] => {
+        .iter = @move consumer => (
+            for { i, c } in iteri(s) do (
+                consumer(c);
+            );
+        ),
+    };
+
+    const index_of = (s :: String, c :: Char) -> Int => with_return (
+        for { i, s_c } in iteri(s) do (
+            if s_c == c then (
+                return i;
+            );
+        );
+        -1
+    );
+
     const last_index_of = (s :: String, c :: Char) -> Int => with_return (
         let mut result = -1;
         # TODO iteri_rev

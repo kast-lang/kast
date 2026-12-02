@@ -11,9 +11,18 @@ const Interpreter = (
 
     const Scope = super.Scope;
     const expect_value = super.expect_value;
+    const expect_ty = super.expect_ty;
 
     use super.Interpreter.*;
     use (import "./eval/_lib.ks").*;
+
+    const set_argv = (argv :: ArrayList.t[&str]) => (
+        let mut rc_argv = ArrayList.new();
+        for arg in argv |> ArrayList.into_iter do (
+            &mut rc_argv |> ArrayList.push_back(RcStr.allocate(arg));
+        );
+        (@current StateContext)^.argv = rc_argv;
+    );
 
     const init = () -> {
         .fns :: Fns,
@@ -35,6 +44,7 @@ const Interpreter = (
             .get_field,
         },
         .state = Rc.new({
+            .argv = ArrayList.new(),
             .natives = Native.init(),
         }),
         .scope = Scope.new(.parent = :None),

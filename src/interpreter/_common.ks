@@ -149,6 +149,7 @@ const Interpreter = (
     module:
 
     const State = Rc.t[newtype {
+        .argv :: ArrayList.t[RcStr],
         .natives :: Native.Map,
     }];
     const StateContext = @context State;
@@ -192,6 +193,11 @@ const expect_ty = (
 
     const into_fn = include_ast impl_ty_into("fn", FnTy, `(Fn));
     const into_tuple = include_ast impl_ty_into("tuple", TupleTy, `(Tuple));
+    const into_array_list_element = include_ast impl_ty_into(
+        "array list",
+        Ty,
+        `(ArrayList),
+    );
 );
 
 const expect_value = (

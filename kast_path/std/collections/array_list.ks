@@ -32,6 +32,23 @@ const iter_todo_rename = [T] (self :: &ArrayList.t[T]) -> iter.Iterable[type (&T
     ),
 };
 
+const into_iter = [T] (self :: ArrayList.t[T]) -> iter.Iterable[T] => {
+    .iter = @move consumer => (
+        let self = &self;
+        for i in 0..length[T](self) do (
+            consumer(at[T](self, i)^);
+        );
+    ),
+};
+
+const from_iter = [T] (iter :: iter.Iterable[T]) -> ArrayList.t[T] => (
+    let mut list = new[T]();
+    for value in iter do (
+        push_back[T](&mut list, value);
+    );
+    list
+);
+
 # TODO std.cmp.Ordering
 const sort_with = [T] (
     self :: &mut ArrayList.t[T],

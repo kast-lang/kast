@@ -27,23 +27,27 @@ const Run = (
 
         const t = newtype {
             .path :: Option.t[String],
+            .args :: ArrayList.t[String],
         };
 
         const parse = (
             start_index :: Int32,
         ) -> t => (
             let mut path = :None;
+            let mut args = ArrayList.new();
             let mut i = start_index;
             while i < std.sys.argc() do (
                 let arg = std.sys.argv_at(i);
                 if path is :Some _ then (
-                    Diagnostic.abort("Expected a single path argument");
+                    &mut args |> ArrayList.push_back(String.from_str(arg));
+                ) else (
+                    path = :Some Common.path_arg_for_syntax(arg, .@"syntax" = :None);
                 );
-                path = :Some Common.path_arg_for_syntax(arg, .@"syntax" = :None);
                 i += 1;
             );
             {
                 .path,
+                .args,
             }
         );
     );
@@ -65,6 +69,18 @@ const Run = (
         );
         Common.with_compiler_interpreter(
             () => (
+                Interpreter.set_argv(
+                    let mut argv = ArrayList.new();
+                    if args.path is :Some ref path then (
+                        &mut argv |> ArrayList.push_back(path |> as_str);
+                    ) else (
+                        &mut argv |> ArrayList.push_back("-");
+                    );
+                    for arg in &args.args |> ArrayList.iter do (
+                        &mut argv |> ArrayList.push_back(arg |> as_str);
+                    );
+                    argv
+                );
                 let expr = Compiler.compile[Expr](&parsed.ast, .expected_ty = :None);
                 Interpreter.eval(&expr);
             ),
