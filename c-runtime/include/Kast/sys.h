@@ -3,6 +3,7 @@
 #include "./__common__.h"
 #include "./string.h"
 
+String Kast_get_executable_path(void);
 void Kast_chdir(StringView path);
 Int32 Kast_exec(StringView cmd);
 

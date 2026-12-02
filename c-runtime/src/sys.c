@@ -2,6 +2,24 @@
 #include <Kast/sys.h>
 #include <stdio.h>
 
+String Kast_get_executable_path(void) {
+#ifdef __POSIX__
+    size_t buf_len = 1024;
+    char* buf = Kast_allocate_raw(buf_len);
+    int res = readlink("/proc/self/exe", buf, buf_len);
+    if (res == -1) {
+        exit_errno("failed to get executable path");
+    }
+    char* smaller_buf = Kast_allocate_raw(res);
+    memcpy(smaller_buf, buf, res);
+    String result = String_from_raw_parts(smaller_buf, res);
+    Kast_free(buf);
+    return result;
+#else
+    exit_with_error("get_executable_path is unsupported on current platform");
+#endif
+}
+
 void Kast_chdir(StringView path) {
     char* path_c = StringView_to_C_String(path);
     int res = chdir(path_c);

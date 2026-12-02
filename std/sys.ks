@@ -1,4 +1,8 @@
 module:
+const get_executable_path = () -> String => @cfg (
+    | target.name == "c" => @native "Kast_get_executable_path()"
+    | true => panic("can't get executable path unless transpiling to c")
+);
 const chdir = (path :: &str) -> () => @cfg (
     | target.name == "interpreter" => (@native "sys.chdir")(path)
     | target.name == "c" => @native "Kast_chdir(\(path))"
