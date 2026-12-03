@@ -48,9 +48,14 @@ const instantiate_template = (
     .span :: Span,
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => (
     let place = Lazy.new(@move () => with_return (
-        (
+        let mut place = unwindable check_already_instantiated (
+            let prepare_place = () => (
+                Place.uninitialized(.ty = Ty.new_not_inferred())
+            );
             with InferenceCompletion.Context = {
                 .handle_not_inferred = () => (
+                    # TODO actually we do want to cache even uninferred instantiations
+                    unwind check_already_instantiated prepare_place();
                     let diagnostic = {
                         .severity = :Error,
                         .source = :Compiler,
@@ -66,12 +71,14 @@ const instantiate_template = (
                 ),
             };
             InferenceCompletion.complete_args(&args);
+            if &template^.instantiations
+                |> OrdMap.get(&args) is :Some instantiated then (
+                return instantiated^;
+            );
+            let place = prepare_place();
+            &mut template^.instantiations |> OrdMap.add(args, place);
+            place
         );
-        if &template^.instantiations |> OrdMap.get(&args) is :Some instantiated then (
-            return instantiated^;
-        );
-        let mut place = Place.uninitialized(.ty = Ty.new_not_inferred());
-        &mut template^.instantiations |> OrdMap.add(args, place);
         let value = (
             with Scope.Context = Scope.new(
                 .parent = :Some template^.captured,

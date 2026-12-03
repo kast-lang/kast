@@ -1,6 +1,6 @@
 module:
 
-const t = [T] (
+const t = [T] type (
     (@native "type ArrayList" :: Type -> Type)(T)
 );
 
