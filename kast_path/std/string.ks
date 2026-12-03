@@ -80,6 +80,29 @@ const StringMod = (
         ),
     };
 
+    const split_str = (
+        s :: String,
+        split_on :: String,
+    ) -> iter.Iterable[String] => {
+        .iter = @move consumer => (
+            let mut start = 0;
+            let perform_split = i => (
+                consumer(substring(s, start, i - start));
+                start = i + length(split_on);
+            );
+            let mut i = 0;
+            while i <= length(s) - length(split_on) do (
+                if substring(s, i, length(split_on)) == split_on then (
+                    perform_split(i);
+                    i += length(split_on);
+                ) else (
+                    i += 1;
+                );
+            );
+            perform_split(length(s));
+        ),
+    };
+
     const lines = (s :: String) -> iter.Iterable[String] => (
         split(s, '\n')
     );

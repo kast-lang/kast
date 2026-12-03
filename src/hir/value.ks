@@ -238,6 +238,10 @@ impl Value as module = (
 
     const print = (value :: &Value) => (
         Inference.Var.print(&value^^.shape, ValueShape.print);
+    );
+
+    const print_with_ty = (value :: &Value) => (
+        print(value);
         locked_output.write_str(" :: ");
         Ty.print(&value^^.ty);
     );

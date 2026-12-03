@@ -2,6 +2,18 @@ impl syntax (@opaque$name) = `(@opaque @name $name);
 impl syntax (type $expr) = `(type @expr $expr);
 impl syntax (@comment_out ($body)) = `();
 
+impl syntax ($list.[$i]) = `(
+    (&$list |> std.collections.ArrayList.at($i))^
+);
+
+impl syntax ($a and $b) = `(
+    if $a then $b else false
+);
+
+impl syntax ($a or $b) = `(
+    if $a then true else $b
+);
+
 impl syntax ($arg |> $f) = `(
     (
         let _arg = $arg;

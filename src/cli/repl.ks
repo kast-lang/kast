@@ -34,7 +34,7 @@ const Repl = (
             let value = Interpreter.eval(&expr);
             if &value |> Value.inferred_opt is :Some &(:Unit) then () else (
                 lock_output(() => (
-                    Value.print(&value);
+                    Value.print_with_ty(&value);
                     locked_output.write_str("\n");
                 ));
             );
