@@ -62,7 +62,7 @@
           packages = [
             (pkgs.writeShellScriptBin "kast-bootstrap" ''
               export KAST_PATH=${kast-bootstrap}
-              systemd-run --quiet --user --scope -p MemoryMax=100G \
+              systemd-run --quiet --user --scope -p MemoryMax=5G \
                 ${kast-bootstrap}/bin/kast "$@"
             '')
             (pkgs.writeShellScriptBin "record-logs" ''

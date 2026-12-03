@@ -8,7 +8,7 @@ const auto_instantiate_place_expr = (
 ) -> PlaceExpr => with_return (
     if &expr^.ty |> Ty.inferred_opt is :Some &(:Template _) then (
         let place = Interpreter.eval_place(&expr);
-        let { .place, .ty } = auto_instantiate(place);
+        let { .place, .ty } = auto_instantiate(place, .span = expr^.span);
         return Rc.new({
             .shape = :Const place,
             .span = expr^.span,
@@ -20,6 +20,7 @@ const auto_instantiate_place_expr = (
 
 const auto_instantiate = (
     place :: Place,
+    .span :: Span,
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => with_return (
     unwindable stop_autoinstantiate (
         if place^.state is :Occupied ref value then (
@@ -34,7 +35,7 @@ const auto_instantiate = (
                         ),
                     ),
                 });
-                return instantiate_template(template, args);
+                return instantiate_template(template, args, .span);
             );
         );
     );
@@ -44,9 +45,28 @@ const auto_instantiate = (
 const instantiate_template = (
     mut template :: Template,
     args :: Args,
+    .span :: Span,
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => (
     let place = Lazy.new(@move () => with_return (
-        # TODO complete inference of args
+        (
+            with InferenceCompletion.Context = {
+                .handle_not_inferred = () => (
+                    let diagnostic = {
+                        .severity = :Error,
+                        .source = :Compiler,
+                        .span,
+                        .message = () => (
+                            locked_output.write_str(
+                                "Could not infer template arguments"
+                            );
+                        ),
+                        .related = ArrayList.new(),
+                    };
+                    Diagnostic.report_and_unwind(diagnostic)
+                ),
+            };
+            InferenceCompletion.complete_args(&args);
+        );
         if &template^.instantiations |> OrdMap.get(&args) is :Some instantiated then (
             return instantiated^;
         );

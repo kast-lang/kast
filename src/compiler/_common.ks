@@ -21,6 +21,7 @@ use hir.*;
 use (import "../interpreter/_lib.ks").*;
 use (import "../mini/ast_helpers.ks").*;
 use (import "../lazy.ks").*;
+use (import "../inference_completion.ks").*;
 use std.collections.OrdMap;
 use std.rc.Rc;
 

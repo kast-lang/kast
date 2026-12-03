@@ -22,7 +22,11 @@ const compile_impl = (
         .get_ty = expr => expr^^.ty,
     );
     let args = args |> Tuple.map(expr => Interpreter.eval(&expr));
-    let { .ty, .place } = instantiate_template(template, Rc.new({ .tuple = args }));
+    let { .ty, .place } = instantiate_template(
+        template,
+        Rc.new({ .tuple = args }),
+        .span = ast^.span,
+    );
     {
         .shape = :Place :Const place,
         .ty,
