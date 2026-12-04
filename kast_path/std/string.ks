@@ -1,4 +1,3 @@
-const Char :: Type = @native "type Char";
 const String :: Type = @native "type String";
 const StringSlice :: Type = @native "type &str";
 
@@ -29,6 +28,10 @@ const StringMod = (
         (@native "String.iteri" :: _ -> _)(s)
     );
 
+    const iteri_rev = (s :: String) -> iter.Iterable[type { Int, Char }] => (
+        (@native "String.iteri_rev" :: _ -> _)(s)
+    );
+
     const iter_todo_rename = (s :: String) -> iter.Iterable[Char] => {
         .iter = @move consumer => (
             for { i, c } in iteri(s) do (
@@ -36,6 +39,34 @@ const StringMod = (
             );
         ),
     };
+
+    const iter_rev = (s :: String) -> iter.Iterable[Char] => {
+        .iter = @move consumer => (
+            for { i, c } in iteri_rev(s) do (
+                consumer(c);
+            );
+        ),
+    };
+
+    const trim = (s :: String) -> String => with_return (
+        let first_char = unwindable first_char (
+            for { i, c } in iteri(s) do (
+                if not CharMod.is_whitespace(c) then (
+                    unwind first_char i;
+                );
+            );
+            return ""
+        );
+        let last_char = unwindable last_char (
+            for { i, c } in iteri_rev(s) do (
+                if not CharMod.is_whitespace(c) then (
+                    unwind last_char i;
+                );
+            );
+            return ""
+        );
+        s |> substring(first_char, last_char - first_char + 1)
+    );
 
     const index_of = (s :: String, c :: Char) -> Int => with_return (
         for { i, s_c } in iteri(s) do (
@@ -57,8 +88,14 @@ const StringMod = (
         result
     );
 
+    const to_string = [T] (value :: &T) -> String => (
+        (@native "to_string" :: _ -> _)(value)
+    );
+    const to_string_repr = [T] (value :: &T) -> String => (
+        (@native "to_string_repr" :: _ -> _)(value)
+    );
     const parse = [T] (s :: String) -> T => (
-        (@native "parse" :: String -> T)(s)
+        (@native "parse" :: _ -> _)(s)
     );
 
     const split = (

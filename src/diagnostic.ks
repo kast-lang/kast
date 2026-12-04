@@ -154,4 +154,25 @@ const Diagnostic = (
         (@current HandlerContext).handle(diagnostic);
         (@current UnwindableHandler).unwind_on_error() |> from_never
     );
+
+    const report_and_unwind_fmt = (args_ast :: std.Ast) -> std.Ast => (
+        let args :: ArrayList.t[std.Ast] = args_ast
+            |> std.Ast.get_comma_separated_list;
+        if &args |> ArrayList.length != 4 then (
+            panic("Expected exactly 4 args");
+        );
+        let severity = args.[0];
+        let source = args.[1];
+        let fmt = args.[2];
+        let span = args.[3];
+        `(
+            report_and_unwind({
+                .severity = $severity,
+                .source = $source,
+                .message = () => locked_output.write_fmt!($fmt),
+                .related = ArrayList.new(),
+                $span,
+            })
+        )
+    );
 );

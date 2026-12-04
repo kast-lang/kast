@@ -24,6 +24,7 @@ const Float64 :: Type = @native "type Float64";
 
 const iter = include "./iter.ks";
 
+include "./char.ks";
 include "./string.ks";
 const Ast :: Type = @native "type Ast";
 

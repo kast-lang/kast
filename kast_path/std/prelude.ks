@@ -26,6 +26,9 @@ const StringMod = std.StringMod;
 const print = std.io.print;
 const println = std.io.println;
 const debug = std.debug;
+const to_string = std.StringMod.to_string;
+const to_string_repr = std.StringMod.to_string_repr;
 const parse = std.StringMod.parse;
+const panic = std.panic.panic;
 
 const ArrayList = std.collections.ArrayList;
