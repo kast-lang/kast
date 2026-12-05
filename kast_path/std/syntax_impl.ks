@@ -2,6 +2,8 @@ impl syntax (@opaque$name) = `(@opaque @name $name);
 impl syntax (type $expr) = `(type @expr $expr);
 impl syntax (@comment_out ($body)) = `();
 
+impl syntax (newtype $t) = `(type $t);
+
 impl syntax ($list.[$i]) = `(
     (&$list |> std.collections.ArrayList.at($i))^
 );

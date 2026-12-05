@@ -29,6 +29,17 @@ const skip = [T] (
     ),
 };
 
+const map = [T, U] (
+    iter :: Iterable[T],
+    f :: T -> U,
+) -> Iterable[U] => {
+    .iter = @move consumer => (
+        for value in iter do (
+            consumer(f(value));
+        );
+    ),
+};
+
 const limit = [T] (
     iter :: Iterable[T],
     n :: Int,

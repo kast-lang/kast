@@ -85,6 +85,11 @@ const Scope = (
                     inject_pattern_bindings(field_pattern);
                 );
             )
+            | :Variant { .label = _, .data = ref data } => (
+                if data^ is :Some ref data then (
+                    inject_pattern_bindings(data);
+                );
+            )
         );
     );
 

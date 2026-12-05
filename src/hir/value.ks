@@ -12,6 +12,7 @@ const ValueShape = newtype (
     | :Type Ty
     | :Fn Fn
     | :Tuple TupleValue
+    | :Variant VariantValue
     | :NativeFn NativeFn
     | :Ast Ast.t
     | :ArrayList ArrayListValue
@@ -23,6 +24,24 @@ const ValueShape = newtype (
 const ArrayListValue = type (ArrayList.t[Place]);
 
 const NativeOpaqueValue = @opaque_type "size_t";
+
+const VariantValue = newtype {
+    .label :: RcStr,
+    .data :: Option.t[Place],
+};
+
+impl VariantValue as module = (
+    module:
+
+    const print = (self :: &VariantValue) => (
+        locked_output.write_str(":");
+        locked_output.write(&self^.label);
+        if self^.data is :Some ref data then (
+            locked_output.write_str(" ");
+            Place.print(data);
+        );
+    );
+);
 
 const UnwindTokenValue = newtype {
     .id :: Id,
@@ -67,7 +86,7 @@ impl Args as module = (
 
 impl Args as std.cmp.Ord = {
     .compare = (a, b) => (
-        Tuple.compare_with(&a^^.tuple, &b^^.tuple, .compare = Value.compare)
+        Tuple.compare_with(&a^^.tuple, &b^^.tuple, .compare_value = Value.compare)
     ),
 };
 
@@ -113,6 +132,7 @@ impl ValueShape as module = (
                 # TODO
                 :None
             )
+            | :OneOf _ => :None
             | :ArrayList _ => :None
             | :UnwindToken _ => :None
             | :Ast => :None
@@ -153,6 +173,7 @@ impl ValueShape as module = (
                 locked_output.write_str("<template>");
             )
             | :Tuple ref t => TupleValue.print(t)
+            | :Variant ref v => VariantValue.print(v)
             | :NativeFn ref f => (
                 locked_output.write_str("<native ");
                 match f^.name with (

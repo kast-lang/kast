@@ -47,6 +47,32 @@ const instantiate_template = (
     args :: Args,
     .span :: Span,
 ) -> { .place :: Lazy.t[Place], .ty :: Ty } => (
+    let pattern_match_args = @move () => (
+        Interpreter.pattern_match_args(
+            &template^.args,
+            args,
+            (member, place) => {
+                .failed_to_match = () => (
+                    let diagnostic = {
+                        .severity = :Error,
+                        .source = :Compiler,
+                        .span,
+                        .message = () => (
+                            locked_output.write_str(
+                                "Failed to match template argument "
+                            );
+                            Tuple.Member.print(&member);
+                            locked_output.write_str(" with value ");
+                            Place.print(&place);
+                        ),
+                        .related = ArrayList.new(),
+                    };
+                    Diagnostic.report_and_unwind(diagnostic)
+                ),
+                .matched_binding = Scope.inject_const_place,
+            }
+        );
+    );
     let place = Lazy.new(@move () => with_return (
         let mut place = unwindable check_already_instantiated (
             let prepare_place = () => (
@@ -84,12 +110,7 @@ const instantiate_template = (
                 .parent = :Some template^.captured,
                 .recursive = false,
             );
-            (
-                with Interpreter.PatternMatchContext = {
-                    .matched_binding = Scope.inject_const_place,
-                };
-                Interpreter.pattern_match_args(&template^.args, args);
-            );
+            pattern_match_args();
             eval_ast(&template^.body, .expected_ty = :Some place^.ty)
         );
         Interpreter.assign_place(&mut place, value);
@@ -102,12 +123,7 @@ const instantiate_template = (
                     .parent = :Some template^.captured,
                     .recursive = false,
                 );
-                (
-                    with Interpreter.PatternMatchContext = {
-                        .matched_binding = Scope.inject_const_place,
-                    };
-                    Interpreter.pattern_match_args(&template^.args, args);
-                );
+                pattern_match_args();
                 let { .fn_ty, .arg_patterns = _ } = parse_fn_signature(
                     &template^.body,
                     .root,

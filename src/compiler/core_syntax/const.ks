@@ -10,7 +10,21 @@ const compile_const = (
     let pattern = compile[Pattern](pattern, .expected_ty = :None);
     let value = compile[Expr](value_ast, .expected_ty = :Some pattern^.ty);
     let value = Interpreter.eval(&value);
+    let value = Place.init(value);
     with Interpreter.PatternMatchContext = {
+        .failed_to_match = () => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Compiler,
+                .span = pattern^.span,
+                .message = () => (
+                    locked_output.write_str("Failed to match const pattern against ");
+                    Place.print(&value);
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        ),
         .matched_binding = (binding, value) => (
             Scope.inject_const(
                 binding,
@@ -18,7 +32,6 @@ const compile_const = (
             );
         ),
     };
-    let value = Place.init(value);
     Interpreter.pattern_match(&pattern, value);
     let expr_shape = if (@current Scope.Context)^.recursive then (
         :Assign {

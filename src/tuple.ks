@@ -325,20 +325,24 @@ const Tuple = (
     const compare_with = [T] (
         a :: &Tuple.t[T],
         b :: &Tuple.t[T],
-        .compare :: std.cmp.Compare[T],
+        .compare_value :: std.cmp.Compare[T],
     ) -> std.cmp.Ordering => with_return (
-        match compare_array_list_with(&a^.unnamed, &b^.unnamed, .compare) with (
+        match compare_array_list_with(
+            &a^.unnamed,
+            &b^.unnamed,
+            .compare_element = compare_value,
+        ) with (
             | :Equal => ()
             | other => return other
         );
-        compare_ord_map_with(&a^.named, &b^.named, .compare)
+        compare_ord_map_with(&a^.named, &b^.named, .compare_value)
     );
 
     const compare = [T] (
         a :: &Tuple.t[T],
         b :: &Tuple.t[T],
     ) -> std.cmp.Ordering => (
-        compare_with(a, b, .compare = std.cmp.compare[T])
+        compare_with(a, b, .compare_value = std.cmp.compare[T])
     );
 
     const map = [T, U] (self :: Tuple.t[T], f :: T -> U) -> Tuple.t[U] => (

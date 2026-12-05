@@ -1,4 +1,5 @@
 use (import "../_common.ks").*;
+use (import "../pattern_match/_lib.ks").*;
 
 module:
 
@@ -104,6 +105,42 @@ const eval = (expr :: &Expr) -> Value => (
                 :Tuple tuple_value,
                 expr^^.ty,
             )
+        )
+        | :Variant { .label, .data = ref data } => (
+            let data = data
+                |> Option.as_ref
+                |> Option.map(data => eval(data) |> Place.init);
+            Value.new_inferred(
+                :Variant { .label, .data },
+                expr^^.ty,
+            )
+        )
+        | :Match { .value = ref value, .cases = ref cases } => with_return (
+            let value = eval_place(value);
+            for case in cases |> ArrayList.iter do (
+                with Scope.Context = Scope.new(
+                    .parent = :Some (@current Scope.Context),
+                );
+                with PatternMatchContext = {
+                    .failed_to_match = () => continue,
+                    .matched_binding = match_binding,
+                };
+                pattern_match(&case^.pattern, value);
+                return eval(&case^.body);
+            );
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Interpreter,
+                .span,
+                .message = () => (
+                    locked_output.write_str(
+                        "pattern match was not exhaustive, value = "
+                    );
+                    Place.print(&value);
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
         )
     );
     result

@@ -110,6 +110,7 @@ const InferenceCompletion = (
         let {
             .tuple = ref tuple,
             .ty = ref ty,
+            .span = _,
         } = args^^;
         for { _member, pattern } in tuple |> Tuple.iter do (
             complete_pattern(pattern);

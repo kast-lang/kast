@@ -34,7 +34,7 @@ const compare_option = [T] (
 const compare_array_list_with = [T] (
     a :: &ArrayList.t[T],
     b :: &ArrayList.t[T],
-    .compare :: std.cmp.Compare[T],
+    .compare_element :: std.cmp.Compare[T],
 ) -> std.cmp.Ordering => with_return (
     let a_len = a |> ArrayList.length;
     let b_len = b |> ArrayList.length;
@@ -46,7 +46,7 @@ const compare_array_list_with = [T] (
         if i >= b_len then (
             return :Greater;
         );
-        match compare(&a^.[i], &b^.[i]) with (
+        match compare_element(&a^.[i], &b^.[i]) with (
             | :Equal => ()
             | other => return other
         );
@@ -55,10 +55,23 @@ const compare_array_list_with = [T] (
     :Equal
 );
 
+const compare_option_with = [T] (
+    a :: &Option.t[T],
+    b :: &Option.t[T],
+    .compare_value :: std.cmp.Compare[T],
+) => (
+    match ({ a, b } :: { _, _ }) with (
+        | { &(:None), &(:None) } => :Equal
+        | { &(:None), &(:Some _) } => :Less
+        | { &(:Some _), &(:None) } => :Greater
+        | { &(:Some ref a), &(:Some ref b) } => compare_value(a, b)
+    )
+);
+
 const compare_ord_map_with = [K, V] (
     a :: &OrdMap.t[K, V],
     b :: &OrdMap.t[K, V],
-    .compare :: std.cmp.Compare[V],
+    .compare_value :: std.cmp.Compare[V],
 ) -> std.cmp.Ordering => with_return (
     let a_len = a |> OrdMap.length;
     let b_len = b |> OrdMap.length;
@@ -78,7 +91,7 @@ const compare_ord_map_with = [K, V] (
     );
     for &{ .key = ref key, .value = ref value_a } in a |> OrdMap.iter do (
         let value_b = b |> OrdMap.get(key) |> Option.unwrap;
-        match compare(value_a, value_b) with (
+        match compare_value(value_a, value_b) with (
             | :Equal => ()
             | other => return other
         );

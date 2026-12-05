@@ -46,7 +46,20 @@ const ExprShape = newtype (
     | :Tuple {
         .fields :: Tuple.t[Expr],
     }
+    | :Variant {
+        .label :: RcStr,
+        .data :: Option.t[Expr],
+    }
+    | :Match {
+        .value :: PlaceExpr,
+        .cases :: ArrayList.t[MatchCase],
+    }
 );
+
+const MatchCase = newtype {
+    .pattern :: Pattern,
+    .body :: Expr,
+};
 
 const Expr = Rc.t[newtype {
     .shape :: ExprShape,

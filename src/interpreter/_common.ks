@@ -193,6 +193,7 @@ const expect_ty = (
 
     const into_fn = include_ast impl_ty_into("fn", FnTy, `(Fn));
     const into_tuple = include_ast impl_ty_into("tuple", TupleTy, `(Tuple));
+    const into_oneof = include_ast impl_ty_into("oneof", OneOfTy, `(OneOf));
     const into_array_list_element = include_ast impl_ty_into(
         "array list",
         Ty,
@@ -211,6 +212,16 @@ const expect_value = (
     const into_type = include_ast impl_value_into("type", Ty, `(Type));
     const into_ast = include_ast impl_value_into("ast", Ast.t, `(Ast));
     const into_ref = include_ast impl_value_into("reference", Place, `(Ref));
+    const into_variant = include_ast impl_value_into(
+        "variant",
+        VariantValue,
+        `(Variant),
+    );
+    const as_variant = include_ast impl_value_as(
+        "variant",
+        VariantValue,
+        `(Variant),
+    );
     const as_array_list = include_ast impl_value_as(
         "array list",
         ArrayListValue,

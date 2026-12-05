@@ -10,6 +10,7 @@ const TyShape = newtype (
     | :Fn FnTy
     | :Template TemplateTy
     | :Tuple TupleTy
+    | :OneOf OneOfTy
     | :UnwindToken Ty
     | :Ref RefTy
     | :ArrayList Ty
@@ -96,6 +97,47 @@ impl OpaqueTy as module = (
     );
 );
 
+const OneOfTy = Rc.t[newtype {
+    .variants :: OrdMap.t[RcStr, Option.t[Ty]],
+}];
+
+impl OneOfTy as module = (
+    module:
+
+    const print = (self :: &OneOfTy) => (
+        locked_output.write_str("oneof (");
+        locked_output.inc_indentation();
+        let mut first = true;
+        for &{ .key = ref name, .value = ref ty } in (
+            &self^^.variants |> OrdMap.iter
+        ) do (
+            if first then (
+                locked_output.write_str("\n");
+                first = false;
+            );
+            locked_output.write_str("| :");
+            locked_output.write(name);
+            if ty^ is :Some ref ty then (
+                locked_output.write_str(" ");
+                Ty.print(ty);
+            );
+            locked_output.write_str("\n");
+        );
+        locked_output.dec_indentation();
+        locked_output.write_str(")")
+    );
+
+    const compare = (a :: &OneOfTy, b :: &OneOfTy) -> std.cmp.Ordering => (
+        compare_ord_map_with(
+            &a^^.variants,
+            &b^^.variants,
+            .compare_value = (a, b) => (
+                compare_option_with(a, b, .compare_value = Ty.compare)
+            ),
+        )
+    );
+);
+
 const TupleTy = Rc.t[newtype {
     .fields :: Tuple.t[Ty],
 }];
@@ -118,7 +160,7 @@ impl TupleTy as module = (
     );
 
     const compare = (a :: &TupleTy, b :: &TupleTy) -> std.cmp.Ordering => (
-        Tuple.compare_with(&a^^.fields, &b^^.fields, .compare = Ty.compare)
+        Tuple.compare_with(&a^^.fields, &b^^.fields, .compare_value = Ty.compare)
     );
 );
 
@@ -246,6 +288,7 @@ impl TyShape as module = (
             | :Fn ref f => FnTy.print(f)
             | :Template ref t => TemplateTy.print(t)
             | :Tuple ref t => TupleTy.print(t)
+            | :OneOf ref t => OneOfTy.print(t)
             | :Ast => locked_output.write_str("Ast")
             | :ArrayList ref ty => (
                 locked_output.write_str("ArrayList[");
@@ -334,6 +377,9 @@ impl Ty as module = (
             | { &(:Tuple ref a), &(:Tuple ref b) } => TupleTy.compare(a, b)
             | { &(:Tuple _), _ } => :Less
             | { _, &(:Tuple _) } => :Greater
+            | { &(:OneOf ref a), &(:OneOf ref b) } => OneOfTy.compare(a, b)
+            | { &(:OneOf _), _ } => :Less
+            | { _, &(:OneOf _) } => :Greater
             | { &(:ArrayList ref a), &(:ArrayList ref b) } => Ty.compare(a, b)
             | { &(:ArrayList _), _ } => :Less
             | { _, &(:ArrayList _) } => :Greater

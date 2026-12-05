@@ -47,7 +47,7 @@
 @syntax "core:if" 7.5 @wrap never = "if" " " condition " " "then" " " then_case " " "else" " " else_case ->;
 @syntax "if_is" 7.5 @wrap never = "if" " " value " " "is" " " pattern " " "then" " " body;
 @syntax "if_is_else" 7.5 @wrap never = "if" " " value " " "is" " " pattern " " "then" " " body " " "else" " " else_body ->;
-@syntax "core:match" 7.5 @wrap if_any = "match" " " value " " "with" " " "(" " "/"\n\t" branches:any " "/"\\\n" ")";
+@syntax "core:match" 7.5 @wrap if_any = "match" " " value " " "with" " " "(" " "/"\n\t" cases:any " "/"\\\n" ")";
 @syntax "while" 7.5 @wrap never = "while" " " cond " " "do" " " body;
 @syntax "while_is" 7.5 @wrap never = "while" " " value " " "is" " " pattern " " "do" " " body;
 @syntax "for" 7.5 @wrap never = "for" " " pattern " " "in" " " iterable " " "do" " " body;
@@ -93,8 +93,8 @@
 @syntax "/" 17 @wrap if_any_assoc = <- _ " "/"\n" "/" " " _;
 @syntax "%" 17 @wrap if_any_assoc = <- _ " "/"\n" "%" " " _;
 
-@syntax "core:variant_without_value" 42 @wrap never = ":" label: >=1000;
-@syntax "core:variant" 42 @wrap never = ":" label: >=1000 " " value ->;
+@syntax "core:variant_without_data" 42 @wrap never = ":" label: >=1000;
+@syntax "core:variant" 42 @wrap never = ":" label: >=1000 " " data ->;
 @syntax "unary -" 45 @wrap never = "-" _;
 @syntax "unary +" 45 @wrap never = "+" _;
 @syntax "with_return" 60 @wrap never = "with_return" " " body;
@@ -110,7 +110,7 @@
 @syntax "core:apply" 70 @wrap never = <- f _=(@wrap if_any "(" ""/"\n\t" args:any ""/"\\\n" ")");
 @syntax "invoke_macro" 70 @wrap never = <- macro "!" _=(@wrap if_any "(" ""/"\n\t" ast:any ""/"\\\n" ")");
 @syntax "core:mut" 500 @wrap never = "mut" " " _;
-@syntax "core:newtype" 500 @wrap never = "newtype" " " _;
+@syntax "newtype" 500 @wrap never = "newtype" " " _;
 @syntax "core:typeof" 500 @wrap never = "typeof" " " _;
 @syntax "core:type" 500 @wrap never = "type" expr=( " " "@expr" " " _ )?;
 @syntax "type expr" 500 @wrap never = "type" " " _;
@@ -138,4 +138,5 @@
 @syntax "comment_out" 1000 @wrap if_any = "@comment_out" " " "(" ""/"\n\t" _:any ""/"\\\n" ")";
 @syntax "core:array_type" 1000 @wrap never = "@array" "[" _:any "]";
 @syntax "core:array" 1000 @wrap never = "@array" " " "{" _:any "}";
+@syntax "core:oneof" 1000 @wrap if_any = "oneof" " " "(" " "/"\n\t" _:any " "/"\\\n" ")";
 

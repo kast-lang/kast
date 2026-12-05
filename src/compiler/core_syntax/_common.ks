@@ -53,7 +53,7 @@ const parse_tuple = [T] (
     );
     let mut fields = Tuple.new();
     let mut unnamed_idx = 0;
-    for field_ast in iter_comma_separated_list(body) do (
+    for field_ast in ast_iter_comma(body) do (
         if field_ast^.shape^ is :Rule { .rule = ref rule, .root = ref root } then (
             if &rule^^.name |> RcStr.as_str == "core:field init" then (
                 let label_ast = &root^.children
@@ -230,16 +230,27 @@ const compile_arg_patterns = (
     Rc.new({
         .tuple = patterns,
         .ty,
+        .span = ast^.span,
     })
 );
 
-const iter_comma_separated_list = (
+const ast_iter_comma = (
     ast :: &Ast.t,
 ) -> std.iter.Iterable[type (&Ast.t)] => (
     Ast.iter_list(
         ast,
         .binary_rule_name = "core:comma",
         .trailing_or_leading_rule_name = :Some "core:trailing comma",
+    )
+);
+
+const ast_iter_union = (
+    ast :: &Ast.t,
+) -> std.iter.Iterable[type (&Ast.t)] => (
+    Ast.iter_list(
+        ast,
+        .binary_rule_name = "core:union",
+        .trailing_or_leading_rule_name = :Some "core:leading union",
     )
 );
 

@@ -8,6 +8,10 @@ const PatternShape = newtype (
     | :Tuple {
         .fields :: Tuple.t[Pattern],
     }
+    | :Variant {
+        .label :: RcStr,
+        .data :: Option.t[Pattern],
+    }
 );
 
 const Pattern = Rc.t[newtype {
@@ -19,4 +23,5 @@ const Pattern = Rc.t[newtype {
 const ArgPatterns = Rc.t[newtype {
     .tuple :: Tuple.t[Pattern],
     .ty :: ArgTypes,
+    .span :: Span,
 }];

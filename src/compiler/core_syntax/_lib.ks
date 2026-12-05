@@ -49,9 +49,14 @@ const CoreSyntax = (
         add(&mut map, import "./comptime_eval.ks");
         add(&mut map, import "./__FILE__.ks");
         add(&mut map, import "./deref.ks");
+        add(&mut map, import "./oneof.ks");
         let refs = import "./refs.ks";
         add(&mut map, refs.immutable);
         add(&mut map, refs.mutable);
+        let variant = import "./variant.ks";
+        add(&mut map, variant.with_data);
+        add(&mut map, variant.without_data);
+        add(&mut map, import "./match.ks");
         map
     );
 );
