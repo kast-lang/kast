@@ -96,6 +96,33 @@ const construct_native_fn_value = (
     )
 );
 
+const construct_variant_value = (
+    .span :: Span,
+    ty :: Ty,
+    label :: &RcStr,
+    data :: Option.t[type (Ty -> Value)],
+) -> Value => (
+    let oneof_ty = ty |> expect_ty.into_oneof(.span);
+    match (
+        &oneof_ty^.variants
+            |> OrdMap.get(label)
+            |> Option.unwrap
+            |> Option.as_ref
+    ) with (
+        | :Some data_ty => (
+            let data = Place.init((data |> Option.unwrap)(data_ty^));
+            Value.new_inferred(
+                :Variant { .label = label^, .data = :Some data },
+                ty,
+            )
+        )
+        | :None => Value.new_inferred(
+            :Variant { .label = label^, .data = :None },
+            ty,
+        )
+    )
+);
+
 const construct_tuple_value = (
     .span :: Span,
     ty :: Ty,

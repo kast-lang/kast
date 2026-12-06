@@ -48,10 +48,36 @@ use (import "./_common.ks").*;
             let list :: &ArrayListValue = &list
                 |> read_place(.span = caller)
                 |> expect_value.as_array_list(.span = caller);
-            # TODO
+            # TODO casting & into &mut
             let list :: &mut ArrayListValue = unsafe_cast(list);
             list |> ArrayList.push_back(Place.init(value));
             Value.UNIT
+        )
+    ));
+    init_fn("ArrayList.pop_back", @move (fn_ty, .span = _) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let list = args^.tuple |> Tuple.unwrap_unnamed_1;
+            let list = list
+                |> expect_value.into_ref(.span = caller);
+            let list :: &ArrayListValue = &list
+                |> read_place(.span = caller)
+                |> expect_value.as_array_list(.span = caller);
+            # TODO casting & into &mut
+            let list :: &mut ArrayListValue = unsafe_cast(list);
+            if &list^ |> ArrayList.length != 0 then (
+                let value = list |> ArrayList.pop_back |> claim(.span = caller);
+                construct_variant_value(
+                    fn_ty^.result,
+                    &RcStr.allocate("Some"),
+                    :Some (_ => value),
+                    .span = caller,
+                )
+            ) else (construct_variant_value(
+                fn_ty^.result,
+                &RcStr.allocate("None"),
+                :None,
+                .span = caller,
+            ))
         )
     ));
 )

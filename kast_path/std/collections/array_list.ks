@@ -24,6 +24,10 @@ const push_back = [T] (self :: &mut ArrayList.t[T], value :: T) -> () => (
     (@native "ArrayList.push_back" :: (_, _) -> ())(self, value)
 );
 
+const pop_back = [T] (self :: &mut ArrayList.t[T]) -> Option.t[T] => (
+    (@native "ArrayList.pop_back" :: _ -> _)(self)
+);
+
 const iter_todo_rename = [T] (self :: &ArrayList.t[T]) -> iter.Iterable[type (&T)] => {
     .iter = @move consumer => (
         for i in 0..(self |> length[T]) do (

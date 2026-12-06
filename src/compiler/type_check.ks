@@ -56,10 +56,10 @@ const type_check_fn = (
                 .only_a = ref unexpected,
                 .only_b = ref expected,
             } then (
-                if written_smth then (
-                    locked_output.write_str(", ");
-                );
                 if expected |> ArrayList.length != 0 then (
+                    if written_smth then (
+                        locked_output.write_str(", ");
+                    );
                     locked_output.write_str("missing named arg(s) ");
                     for { i, name } in (
                         expected |> ArrayList.iter |> std.iter.enumerate
@@ -120,10 +120,10 @@ const type_check_tuple = (
                 .only_a = ref unexpected,
                 .only_b = ref expected,
             } then (
-                if written_smth then (
-                    locked_output.write_str(", ");
-                );
                 if expected |> ArrayList.length != 0 then (
+                    if written_smth then (
+                        locked_output.write_str(", ");
+                    );
                     locked_output.write_str("missing fields ");
                     for { i, name } in (
                         expected |> ArrayList.iter |> std.iter.enumerate
@@ -150,6 +150,75 @@ const type_check_tuple = (
                     );
                     locked_output.write_str("were not expected");
                 );
+            );
+        ))
+    );
+);
+
+const type_check_oneof = (
+    .actual :: &OneOfTy,
+    .expected :: &OneOfTy,
+) => (
+    let fail = (@current TypeCheckContext).fail;
+    match ord_map_iter_zip_ensure_same_keys(
+        &actual^^.variants,
+        &expected^^.variants,
+    ) with (
+        | :Ok iter => for { label, actual_data, expected_data } in iter do (
+            let actual_data = actual_data |> Option.as_ref;
+            let expected_data = expected_data |> Option.as_ref;
+            match ({ actual_data, expected_data } :: { _, _ }) with (
+                | { :None, :None } => ()
+                | { :None, :Some expected_data } => fail(() => (
+                    locked_output.write_str("variant :");
+                    locked_output.write(label);
+                    locked_output.write_str(" expected to have data of type ");
+                    Ty.print(expected_data);
+                ))
+                | { :Some actual_data, :None } => fail(() => (
+                    locked_output.write_str("variant :");
+                    locked_output.write(label);
+                    locked_output.write_str(" expected to have no data, got ");
+                    Ty.print(actual_data);
+                ))
+                | { :Some actual_data, :Some expected_data } => (
+                    type_check_impl(
+                        .actual = actual_data,
+                        .expected = expected_data,
+                    );
+                )
+            );
+        )
+        | :Error { .only_a = ref unexpected, .only_b = ref expected } => fail(() => (
+            let mut written_smth = false;
+            if expected |> ArrayList.length != 0 then (
+                locked_output.write_str("missing variants ");
+                for { i, &name } in (
+                    expected |> ArrayList.iter |> std.iter.enumerate
+                ) do (
+                    if i != 0 then (
+                        locked_output.write_str(", ");
+                    );
+                    locked_output.write_str(":");
+                    locked_output.write(name);
+                );
+                written_smth = true;
+            );
+            if unexpected |> ArrayList.length != 0 then (
+                if written_smth then (
+                    locked_output.write_str(", ");
+                );
+                locked_output.write_str("variants ");
+                for { i, &name } in (
+                    unexpected |> ArrayList.iter |> std.iter.enumerate
+                ) do (
+                    if i != 0 then (
+                        locked_output.write_str(", ");
+                    );
+                    locked_output.write_str(":");
+                    locked_output.write(name);
+                );
+                locked_output.write_str("were not expected");
             );
         ))
     );
@@ -229,6 +298,12 @@ const type_check_impl = (
             )
             | { &(:Tuple _), _ } => fail()
             | { _, &(:Tuple _) } => fail()
+            | { &(:OneOf ref a), &(:OneOf ref b) } => type_check_oneof(
+                .actual = a,
+                .expected = b,
+            )
+            | { &(:OneOf _), _ } => fail()
+            | { _, &(:OneOf _) } => fail()
             | { &(:Ref ref a), &(:Ref ref b) } => (
                 if a^.mutable != b^.mutable then (
                     fail();

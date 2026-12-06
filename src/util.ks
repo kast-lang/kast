@@ -2,6 +2,12 @@ use std.collections.OrdMap;
 
 module:
 
+const MaybeBoth = [A, B] newtype (
+    | :Left A
+    | :Right B
+    | :Both { A, B }
+);
+
 const unsafe_cast = [T, U] (x :: T) -> U => (
     @native "\(x)"
 );
@@ -98,3 +104,68 @@ const compare_ord_map_with = [K, V] (
     );
     :Equal
 );
+
+const ord_map_iter_zip_ensure_same_keys = [K, A, B] (
+    a :: &OrdMap.t[K, A],
+    b :: &OrdMap.t[K, B],
+) -> Result.t[std.iter.Iterable[type { &K, &A, &B }], type {
+    .only_a :: ArrayList.t[type (&K)],
+    .only_b :: ArrayList.t[type (&K)],
+}] => (
+    let mut conflict = false;
+    let mut only_a = ArrayList.new();
+    let mut only_b = ArrayList.new();
+    for { key, value } in ord_map_iter_zip(a, b) do (
+        match value with (
+            | :Left _ => (
+                conflict = true;
+                &mut only_a |> ArrayList.push_back(key)
+            )
+            | :Right _ => (
+                conflict = true;
+                &mut only_a |> ArrayList.push_back(key)
+            )
+            | :Both _ => ()
+        )
+    );
+    if conflict then (
+        :Error { .only_a, .only_b }
+    ) else (
+        :Ok {
+            .iter = @move consumer => (
+                for { key, value } in ord_map_iter_zip(a, b) do (
+                    if value is :Both { a, b } then (
+                        consumer({ key, a, b });
+                    ) else (
+                        panic("unreachable");
+                    );
+                );
+            ),
+        }
+    )
+);
+
+const ord_map_iter_zip = [K, A, B] (
+    a :: &OrdMap.t[K, A],
+    b :: &OrdMap.t[K, B],
+) -> std.iter.Iterable[type {
+    type (&K),
+    MaybeBoth[type (&A), type (&B)],
+}] => {
+    .iter = @move consumer => (
+        for &{ .key = ref key, .value = ref value_a } in a |> OrdMap.iter do (
+            let value_b = b
+                |> OrdMap.get(key)
+                |> Option.unwrap_or_else(() => (
+                    consumer({ key, :Left value_a });
+                    continue
+                ));
+            consumer({ key, :Both { value_a, value_b } });
+        );
+        for &{ .key = ref key, .value = ref value_b } in b |> OrdMap.iter do (
+            if a |> OrdMap.get(key) is :None then (
+                consumer({ key, :Right value_b });
+            );
+        );
+    ),
+};

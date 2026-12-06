@@ -84,6 +84,27 @@ impl syntax (while $condition do $body) = `(
     )
 );
 
+impl syntax (while $expr is $pattern do $body) = `(
+    loop (
+        if $expr is $pattern then (
+            $body
+        ) else (
+            break;
+        )
+    )
+);
+
+impl syntax (if $value is $pattern then $then_case) = `(
+    if $value is $pattern then $then_case else ()
+);
+
+impl syntax (if $value is $pattern then $then_case else $else_case) = `(
+    match $value with (
+        | $pattern => $then_case
+        | _ => $else_case
+    )
+);
+
 impl syntax (break) = `(
     unwind loop_block ();
 );
