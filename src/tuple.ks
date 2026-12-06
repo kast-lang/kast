@@ -379,12 +379,6 @@ const Tuple = (
         result
     );
 
-    const MaybeBoth = [A, B] newtype (
-        | :Left A
-        | :Right B
-        | :Both { A, B }
-    );
-
     const iter_zip_ensure_same_members = [A, B] (
         a :: &Tuple.t[A],
         b :: &Tuple.t[B],
