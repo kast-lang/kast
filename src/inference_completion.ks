@@ -4,6 +4,7 @@ use (import "./span.ks").*;
 use (import "./id.ks").*;
 use (import "./lazy.ks").*;
 use (import "./rc_str.ks").*;
+use std.collections.OrdMap;
 
 module:
 
@@ -35,6 +36,11 @@ const InferenceCompletion = (
                     complete_place(field);
                 );
             )
+            | :Variant { .label = _, .data = ref data } => (
+                if data^ is :Some ref data then (
+                    complete_place(data);
+                );
+            )
             | :NativeFn _ => ()
             | :Ast _ => ()
             | :ArrayList ref list => (
@@ -62,6 +68,7 @@ const InferenceCompletion = (
             | :Fn ref f => complete_fn_ty(f)
             | :Template ref t => complete_template_ty(t)
             | :Tuple ref ty => complete_tuple_ty(ty)
+            | :OneOf ref ty => complete_oneof_ty(ty)
             | :UnwindToken ref ty => complete_ty(ty)
             | :Ref { .mutable = _, .referenced = ref referenced } => (
                 complete_ty(referenced);
@@ -69,6 +76,15 @@ const InferenceCompletion = (
             | :ArrayList ref ty => complete_ty(ty)
             | :Ast => ()
             | :Opaque _ => ()
+        );
+    );
+
+    const complete_oneof_ty = (ty :: &OneOfTy) => (
+        let { .variants = ref variants } = ty^^;
+        for &{ .key = _, .value = ref variant_data_ty } in variants |> OrdMap.iter do (
+            if variant_data_ty^ is :Some ref variant_data_ty then (
+                complete_ty(variant_data_ty);
+            );
         );
     );
 

@@ -379,6 +379,103 @@ const Tuple = (
         result
     );
 
+    const MaybeBoth = [A, B] newtype (
+        | :Left A
+        | :Right B
+        | :Both { A, B }
+    );
+
+    const iter_zip_ensure_same_members = [A, B] (
+        a :: &Tuple.t[A],
+        b :: &Tuple.t[B],
+    ) -> Result.t[std.iter.Iterable[type { Member, &A, &B }], type {
+        .mismatch_unnamed :: Option.t[type {
+            .a :: Int32,
+            .b :: Int32,
+        }],
+        .mismatch_named :: Option.t[type {
+            .only_a :: ArrayList.t[RcStr],
+            .only_b :: ArrayList.t[RcStr],
+        }],
+    }] => (
+        let mut conflict = false;
+        let mut only_a = ArrayList.new();
+        let mut only_b = ArrayList.new();
+        for { member, value } in iter_zip(a, b) do (
+            match value with (
+                | :Left _ => (
+                    conflict = true;
+                    if member is :Name name then (
+                        &mut only_a |> ArrayList.push_back(name)
+                    );
+                )
+                | :Right _ => (
+                    conflict = true;
+                    if member is :Name name then (
+                        &mut only_a |> ArrayList.push_back(name)
+                    );
+                )
+                | :Both _ => ()
+            )
+        );
+        if conflict then (
+            let unnamed_a = unnamed_length(a);
+            let unnamed_b = unnamed_length(b);
+            :Error {
+                .mismatch_unnamed = if unnamed_a != unnamed_b then (
+                    :Some { .a = unnamed_a, .b = unnamed_b }
+                ) else (
+                    :None
+                ),
+                .mismatch_named = if (
+                    &only_a |> ArrayList.length != 0
+                    or &only_b |> ArrayList.length != 0
+                ) then (
+                    :Some { .only_a, .only_b }
+                ) else (
+                    :None
+                ),
+            }
+        ) else (
+            :Ok {
+                .iter = @move consumer => (
+                    for { member, value } in iter_zip(a, b) do (
+                        if value is :Both { a, b } then (
+                            consumer({ member, a, b });
+                        ) else (
+                            panic("unreachable");
+                        );
+                    );
+                ),
+            }
+        )
+    );
+
+    const iter_zip = [A, B] (
+        a :: &Tuple.t[A],
+        b :: &Tuple.t[B],
+    ) -> std.iter.Iterable[type {
+        Member,
+        MaybeBoth[type (&A), type (&B)],
+    }] => {
+        .iter = @move consumer => (
+            for { member, value_a } in a |> iter do (
+                let value_b = b
+                    |> get_opt(member)
+                    |> Option.unwrap_or_else(() => (
+                        consumer({ member, :Left value_a });
+                        continue
+                    ));
+                consumer({ member, :Both { value_a, value_b } });
+            );
+            for { member, value_b } in b |> iter do (
+                if a |> get_opt(member) is :None then (
+                    consumer({ member, :Right value_b });
+                );
+            );
+        ),
+    };
+
     const singleton = [T] (name :: Option.t[RcStr], value :: T) -> Tuple.t[T] => (
         let mut tuple = new();
         &mut tuple |> add(name, value);

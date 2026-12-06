@@ -30,20 +30,129 @@ const type_check_fn = (
     .actual :: &FnTy,
     .expected :: &FnTy,
 ) => (
-    let fail = () => (@current TypeCheckContext).fail(() => (
-        locked_output.write_str("TODO type check fn");
-    ));
-    fail();
+    let fail = (@current TypeCheckContext).fail;
+    let { .args = ref actual_args, .result = ref actual_result } = actual^^;
+    let { .args = ref expected_args, .result = ref expected_result } = actual^^;
+    match Tuple.iter_zip_ensure_same_members(
+        &actual_args^^.tuple^.fields,
+        &expected_args^^.tuple^.fields,
+    ) with (
+        | :Ok iter => for { member, actual_arg, expected_arg } in iter do (
+            type_check_impl(
+                .actual = actual_arg,
+                .expected = expected_arg,
+            );
+        )
+        | :Error { .mismatch_unnamed, .mismatch_named } => fail(() => (
+            let mut written_smth = false;
+            if mismatch_unnamed is :Some { .a, .b } then (
+                locked_output.write_str("Expected ");
+                locked_output.write_str(&to_string(b) |> as_str);
+                locked_output.write_str(" unnamed args, but got ");
+                locked_output.write_str(&to_string(a) |> as_str);
+                written_smth = true;
+            );
+            if mismatch_named is :Some {
+                .only_a = ref unexpected,
+                .only_b = ref expected,
+            } then (
+                if written_smth then (
+                    locked_output.write_str(", ");
+                );
+                if expected |> ArrayList.length != 0 then (
+                    locked_output.write_str("missing named arg(s) ");
+                    for { i, name } in (
+                        expected |> ArrayList.iter |> std.iter.enumerate
+                    ) do (
+                        if i != 0 then (
+                            locked_output.write_str(", ");
+                        );
+                        locked_output.write(name);
+                    );
+                    written_smth = true;
+                );
+                if unexpected |> ArrayList.length != 0 then (
+                    if written_smth then (
+                        locked_output.write_str(", ");
+                    );
+                    locked_output.write_str("arg(s) ");
+                    for { i, name } in (
+                        unexpected |> ArrayList.iter |> std.iter.enumerate
+                    ) do (
+                        if i != 0 then (
+                            locked_output.write_str(", ");
+                        );
+                        locked_output.write(name);
+                    );
+                    locked_output.write_str("were not expected");
+                );
+            );
+        ))
+    );
+    type_check_impl(.actual = actual_result, .expected = expected_result);
 );
 
 const type_check_tuple = (
     .actual :: &TupleTy,
     .expected :: &TupleTy,
 ) => (
-    let fail = () => (@current TypeCheckContext).fail(() => (
-        locked_output.write_str("TODO type check tuple");
-    ));
-    fail();
+    let fail = (@current TypeCheckContext).fail;
+    match Tuple.iter_zip_ensure_same_members(
+        &actual^^.fields,
+        &expected^^.fields,
+    ) with (
+        | :Ok iter => for { member, actual_field, expected_field } in iter do (
+            type_check_impl(
+                .actual = actual_field,
+                .expected = expected_field,
+            );
+        )
+        | :Error { .mismatch_unnamed, .mismatch_named } => fail(() => (
+            let mut written_smth = false;
+            if mismatch_unnamed is :Some { .a, .b } then (
+                locked_output.write_str("Expected ");
+                locked_output.write_str(&to_string(b) |> as_str);
+                locked_output.write_str(" unnamed fields, but got ");
+                locked_output.write_str(&to_string(a) |> as_str);
+                written_smth = true;
+            );
+            if mismatch_named is :Some {
+                .only_a = ref unexpected,
+                .only_b = ref expected,
+            } then (
+                if written_smth then (
+                    locked_output.write_str(", ");
+                );
+                if expected |> ArrayList.length != 0 then (
+                    locked_output.write_str("missing fields ");
+                    for { i, name } in (
+                        expected |> ArrayList.iter |> std.iter.enumerate
+                    ) do (
+                        if i != 0 then (
+                            locked_output.write_str(", ");
+                        );
+                        locked_output.write(name);
+                    );
+                    written_smth = true;
+                );
+                if unexpected |> ArrayList.length != 0 then (
+                    if written_smth then (
+                        locked_output.write_str(", ");
+                    );
+                    locked_output.write_str("fields ");
+                    for { i, name } in (
+                        unexpected |> ArrayList.iter |> std.iter.enumerate
+                    ) do (
+                        if i != 0 then (
+                            locked_output.write_str(", ");
+                        );
+                        locked_output.write(name);
+                    );
+                    locked_output.write_str("were not expected");
+                );
+            );
+        ))
+    );
 );
 
 const type_check_impl = (
