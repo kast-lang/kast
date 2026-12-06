@@ -46,42 +46,57 @@ const get_field = (
     place :: &Place,
     member :: Tuple.Member,
     .span :: Span,
-) -> &Place => (
-    let value = read_place(place, .span);
-    let field_doesnt_exist = () => (
-        let diagnostic = {
-            .severity = :Error,
-            .source = :Internal,
-            .span,
-            .message = () => (
-                locked_output.write_str("No field .");
-                Tuple.Member.print(&member);
-                locked_output.write_str(" in ");
-                Value.print(value);
-            ),
-            .related = ArrayList.new(),
-        };
-        Diagnostic.report_and_unwind(diagnostic)
-    );
-    let value_shape = value |> Value.ensure_inferred_or(() => (
-        let diagnostic = {
-            .severity = :Error,
-            .source = :Internal,
-            .span,
-            .message = () => (
-                locked_output.write_str("Can't get field of uninferred value");
-            ),
-            .related = ArrayList.new(),
-        };
-        Diagnostic.report_and_unwind(diagnostic)
-    ));
-    match value_shape^ with (
-        | :Tuple ref tuple => (
-            match &tuple^.fields |> Tuple.get_opt(member) with (
-                | :Some field_place => field_place
-                | :None => field_doesnt_exist()
+) -> &Place => with_return (
+    # without looking up associated module
+    const get_field_impl = (
+        place :: &Place,
+        member :: Tuple.Member,
+        .span :: Span,
+    ) -> Option.t[type (&Place)] => (
+        let value = read_place(place, .span);
+        let value_shape = value |> Value.ensure_inferred_or(() => (
+            let diagnostic = {
+                .severity = :Error,
+                .source = :Internal,
+                .span,
+                .message = () => (
+                    locked_output.write_str("Can't get field of uninferred value");
+                ),
+                .related = ArrayList.new(),
+            };
+            Diagnostic.report_and_unwind(diagnostic)
+        ));
+        match value_shape^ with (
+            | :Tuple ref tuple => (
+                match &tuple^.fields |> Tuple.get_opt(member) with (
+                    | :Some field_place => :Some field_place
+                    | :None => :None
+                )
             )
+            | _ => :None
         )
-        | _ => field_doesnt_exist()
-    )
+    );
+    if get_field_impl(place, member, .span) is :Some result then (
+        return result;
+    );
+    let value = read_place(place, .span);
+    if &(@current Interpreter.StateContext)^.impl_as_module
+        |> OrdMap.get(value) is :Some mod_place then (
+        if get_field_impl(mod_place, member, .span) is :Some result then (
+            return result;
+        );
+    );
+    let diagnostic = {
+        .severity = :Error,
+        .source = :Internal,
+        .span,
+        .message = () => (
+            locked_output.write_str("No field .");
+            Tuple.Member.print(&member);
+            locked_output.write_str(" in ");
+            Value.print(value);
+        ),
+        .related = ArrayList.new(),
+    };
+    Diagnostic.report_and_unwind(diagnostic)
 );

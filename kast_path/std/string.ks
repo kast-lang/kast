@@ -1,9 +1,7 @@
 const String :: Type = @native "type String";
 const StringSlice :: Type = @native "type &str";
 
-const StringMod = (
-    module:
-
+impl String as module (
     const substring = (
         s :: String,
         offset :: Int,
@@ -51,7 +49,7 @@ const StringMod = (
     const trim = (s :: String) -> String => with_return (
         let first_char = unwindable first_char (
             for { i, c } in iteri(s) do (
-                if not CharMod.is_whitespace(c) then (
+                if not Char.is_whitespace(c) then (
                     unwind first_char i;
                 );
             );
@@ -59,7 +57,7 @@ const StringMod = (
         );
         let last_char = unwindable last_char (
             for { i, c } in iteri_rev(s) do (
-                if not CharMod.is_whitespace(c) then (
+                if not Char.is_whitespace(c) then (
                     unwind last_char i;
                 );
             );

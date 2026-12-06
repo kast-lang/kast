@@ -21,14 +21,14 @@ const Float32 = std.Float32;
 const Float64 = std.Float64;
 const Char = std.Char;
 const String = std.String;
-const StringMod = std.StringMod;
 
 const print = std.io.print;
 const println = std.io.println;
 const debug = std.debug;
-const to_string = std.StringMod.to_string;
-const to_string_repr = std.StringMod.to_string_repr;
-const parse = std.StringMod.parse;
+const to_string = std.String.to_string;
+const to_string_repr = std.String.to_string_repr;
+const parse = std.String.parse;
 const panic = std.panic.panic;
 
 const ArrayList = std.collections.ArrayList;
+const Option = std.Option;

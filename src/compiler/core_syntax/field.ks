@@ -4,11 +4,26 @@ const compile_field = (
     ast :: &Ast.t,
     .root :: &Ast.Group,
     .expected_ty :: Option.t[Ty],
-) -> AnyExpr => (
+) -> AnyExpr => with_return (
     let { obj, member_ast } = root
         |> AstHelpers.expect_two_children(:Some { "obj", "field" });
     let member = member_ast |> AstHelpers.expect_member;
     let obj = compile[PlaceExpr](obj, .expected_ty = :None);
+    if obj^.shape is :Const place then (
+        let span = ast^.span;
+        let field_place = Lazy.new(@move () => (
+            Interpreter.get_field(
+                Lazy.force(&place),
+                member,
+                .span,
+            )^
+        ));
+        let ty = Lazy.force(&field_place)^^.ty;
+        return {
+            .shape = :Place :Const field_place,
+            .ty,
+        };
+    );
     let obj_ty = &obj^.ty |> Ty.ensure_inferred_or(() => (
         let diagnostic = {
             .severity = :Error,

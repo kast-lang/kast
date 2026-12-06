@@ -32,7 +32,6 @@ const CoreSyntax = (
         add(&mut map, import "./scope.ks");
         add(&mut map, import "./impl_syntax.ks");
         add(&mut map, import "./mut.ks");
-        add(&mut map, import "./module.ks");
         add(&mut map, import "./field.ks");
         add(&mut map, import "./if.ks");
         add(&mut map, import "./typeof.ks");
@@ -57,6 +56,8 @@ const CoreSyntax = (
         add(&mut map, variant.with_data);
         add(&mut map, variant.without_data);
         add(&mut map, import "./match.ks");
+        add(&mut map, (import "./module.ks").core_syntax);
+        add(&mut map, import "./impl_as_module.ks");
         map
     );
 );

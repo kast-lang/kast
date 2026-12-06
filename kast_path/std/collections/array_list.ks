@@ -36,6 +36,14 @@ const iter_todo_rename = [T] (self :: &ArrayList.t[T]) -> iter.Iterable[type (&T
     ),
 };
 
+const iter_mut = [T] (self :: &mut ArrayList.t[T]) -> iter.Iterable[type (&mut T)] => {
+    .iter = @move consumer => (
+        for i in 0..(&self^ |> length[T]) do (
+            consumer(self |> at_mut[T](i));
+        );
+    ),
+};
+
 const into_iter = [T] (self :: ArrayList.t[T]) -> iter.Iterable[T] => {
     .iter = @move consumer => (
         let self = &self;

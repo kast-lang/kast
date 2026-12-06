@@ -151,6 +151,7 @@ const Interpreter = (
     const State = Rc.t[newtype {
         .argv :: ArrayList.t[RcStr],
         .natives :: Native.Map,
+        .impl_as_module :: OrdMap.t[Value, Place],
     }];
     const StateContext = @context State;
 

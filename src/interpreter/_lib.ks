@@ -46,6 +46,7 @@ const Interpreter = (
         .state = Rc.new({
             .argv = ArrayList.new(),
             .natives = Native.init(),
+            .impl_as_module = OrdMap.new_with_compare(Value.compare),
         }),
         .scope = Scope.new(.parent = :None),
     };

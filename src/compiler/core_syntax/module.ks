@@ -1,12 +1,9 @@
 use (import "./_common.ks").*;
 
-const compile_module = (
-    ast :: &Ast.t,
-    .root :: &Ast.Group,
+const compile_module_body = (
+    body :: &Ast.t,
     .expected_ty :: Option.t[Ty],
-) -> AnyExpr => (
-    let body = root
-        |> AstHelpers.expect_single_child(:None);
+) -> Expr => (
     with Scope.Context = Scope.new(
         .parent = :Some (@current Scope.Context),
         .recursive = true,
@@ -30,16 +27,34 @@ const compile_module = (
             fields
         ),
     }));
-    {
-        .shape = :Expr :Module {
+    Rc.new({
+        .shape = :Module {
             .body,
             .bindings,
         },
-        .ty = check_expected(module_ty, .expected_ty, .span = ast^.span),
+        .ty = check_expected(module_ty, .expected_ty, .span = body^.span),
+        .span = body^.span,
+    })
+);
+
+const compile_module = (
+    ast :: &Ast.t,
+    .root :: &Ast.Group,
+    .expected_ty :: Option.t[Ty],
+) -> AnyExpr => (
+    let body = root
+        |> AstHelpers.expect_single_child(:None);
+    let expr = compile_module_body(body, .expected_ty);
+    {
+        .shape = :Expr expr^.shape,
+        .ty = expr^.ty,
     }
 );
 
-include_ast impl_any_expr_syntax(
-    "module",
-    compile_module,
-)
+{
+    .compile_module_body,
+    .core_syntax = include_ast impl_any_expr_syntax(
+        "module",
+        compile_module,
+    ),
+}
