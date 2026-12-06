@@ -8,6 +8,7 @@
 @syntax "core:impl syntax" 1 @wrap never = "impl" " " "syntax" " " "(" pattern:any ")" " " "=" " " impl;
 @syntax "core:impl_cast" 1 @wrap never = "impl" " " value " " "as" " " target " " "=" " " impl;
 @syntax "core:impl_as_module" 1 @wrap always = "impl" " " value " " "as" " " "module" " " "(" ""/"\n\t" impl:any ""/"\\\n" ")";
+@syntax "compat:impl_as_module" 1 @wrap always = "impl" " " value " " "as" " " "module" " " "=" " " impl;
 @syntax "core:assign" 2 @wrap never = assignee " " "=" " " value;
 @syntax "core:const" 2 @wrap never = "const" " " pattern " " "=" " " value;
 @syntax "add_assign" 2 @wrap never = _ " " "+=" " " _;

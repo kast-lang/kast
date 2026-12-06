@@ -22,7 +22,7 @@ const Float :: Type = @native "type Float";
 const Float32 :: Type = @native "type Float32";
 const Float64 :: Type = @native "type Float64";
 
-const Option = include "./option.ks";
+include "./option.ks";
 const iter = include "./iter.ks";
 
 include "./char.ks";

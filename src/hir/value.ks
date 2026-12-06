@@ -97,6 +97,14 @@ const Template = Rc.t[newtype {
     .instantiations :: OrdMap.t[Args, Place],
 }];
 
+impl Template as module = (
+    module:
+
+    const compare = (a :: &Template, b :: &Template) -> std.cmp.Ordering => (
+        compare_rc_ptr(a, b)
+    );
+);
+
 const Fn = Rc.t[newtype {
     .captured :: Interpreter.Scope.t,
     .args :: ArgPatterns,
@@ -295,6 +303,9 @@ impl Value as module = (
             | { &(:Type ref a), &(:Type ref b) } => Ty.compare(a, b)
             | { &(:Type _), _ } => :Less
             | { _, &(:Type _) } => :Greater
+            | { &(:Template ref a), &(:Template ref b) } => Template.compare(a, b)
+            | { &(:Template _), _ } => :Less
+            | { _, &(:Template _) } => :Greater
         )
     );
 );

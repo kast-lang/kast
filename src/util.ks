@@ -1,6 +1,18 @@
+use std.rc.Rc;
 use std.collections.OrdMap;
 
 module:
+
+const compare_rc_ptr = [T] (a :: &Rc.t[T], b :: &Rc.t[T]) -> std.cmp.Ordering => (
+    let cmp :: @opaque_type "ptrdiff_t" = @native "\(a)->data - \(b)->data";
+    if @native "\(cmp) < 0" then (
+        :Less
+    ) else if @native "\(cmp) > 0" then (
+        :Greater
+    ) else (
+        :Equal
+    )
+);
 
 const MaybeBoth = [A, B] newtype (
     | :Left A

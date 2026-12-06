@@ -1,6 +1,6 @@
 module:
 
-const argv = () -> collections.ArrayList.t[String] => (
+const argv = () -> collections.ArrayList[String] => (
     (@native "sys.argv" :: () -> _)()
 );
 

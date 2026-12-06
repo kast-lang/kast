@@ -1,6 +1,6 @@
 module:
 
 # include "./treap.ks";
-const ArrayList = include "./array_list.ks";
-const Stack = include "./stack.ks";
-const Queue = include "./queue.ks";
+include "./array_list.ks";
+include "./stack.ks";
+include "./queue.ks";
