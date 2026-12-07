@@ -4,6 +4,10 @@ const Option = [T] newtype oneof (
 );
 
 impl Option as module (
-    const unwrap = [T] (self :: Option[T]) -> T => (
+    const map = [T, U] (self :: Option[T], f :: T -> U) -> Option[U] => (
+        match self with (
+            | :None => :None
+            | :Some x => :Some f(x)
+        )
     );
 );

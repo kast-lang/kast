@@ -66,21 +66,21 @@ impl String as module (
         s |> substring(first_char, last_char - first_char + 1)
     );
 
-    const index_of = (s :: String, c :: Char) -> Int => with_return (
+    const index_of = (s :: String, c :: Char) -> Option[Int] => with_return (
         for { i, s_c } in iteri(s) do (
             if s_c == c then (
-                return i;
+                return :Some i;
             );
         );
-        -1
+        :None
     );
 
-    const last_index_of = (s :: String, c :: Char) -> Int => with_return (
-        let mut result = -1;
+    const last_index_of = (s :: String, c :: Char) -> Option[Int] => with_return (
+        let mut result :: Option[Int] = :None;
         # TODO iteri_rev
         for { i, s_c } in iteri(s) do (
             if s_c == c then (
-                result = i;
+                result = :Some i;
             );
         );
         result
@@ -141,4 +141,16 @@ impl String as module (
     const lines = (s :: String) -> iter.Iterable[String] => (
         split(s, '\n')
     );
+
+    const substring_from = (s :: String, i :: Int) -> String => (
+        substring(s, i, length(s) - i)
+    );
+
+    const split_once = (s :: String, c :: Char) -> Option[type { String, String }] => (
+        index_of(s, c) |> Option.map(i => {
+            substring(s, 0, i),
+            substring_from(s, i + 1),
+        })
+    );
+
 );
