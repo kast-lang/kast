@@ -80,6 +80,10 @@ const Scope = (
                 inject_pattern_bindings(referenced);
             )
             | :Binding ref binding => inject_binding(binding)
+            | :ByRef {
+                .binding = ref binding,
+                .mutable = _,
+            } => inject_binding(binding)
             | :Tuple { .fields = ref fields } => (
                 for { _, field_pattern } in fields |> Tuple.iter do (
                     inject_pattern_bindings(field_pattern);

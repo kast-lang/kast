@@ -17,4 +17,11 @@ impl Option as module (
             | :Some ref x => :Some x
         )
     );
+
+    const as_mut = [T] (self :: &mut Option[T]) -> Option[type (&mut T)] => (
+        match self^ with (
+            | :None => :None
+            | :Some ref mut x => :Some x
+        )
+    );
 );

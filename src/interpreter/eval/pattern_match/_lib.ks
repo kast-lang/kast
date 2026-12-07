@@ -20,6 +20,14 @@ const pattern_match = (pattern :: &Pattern, value :: Place) => (
         | :Binding ref binding => (
             (@current PatternMatchContext).matched_binding(binding, value);
         )
+        | :ByRef {
+            .binding = ref binding,
+            .mutable,
+        } => (
+            # TODO matched_binding should take value instead of place? maybe
+            let value = Place.init(Value.new_inferred(:Ref value, binding^^.ty));
+            (@current PatternMatchContext).matched_binding(binding, value);
+        )
         | :Ref {
             .mutable,
             .referenced = ref referenced,

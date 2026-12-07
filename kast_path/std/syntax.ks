@@ -118,8 +118,7 @@
 @syntax "true" 500 @wrap never = "true";
 @syntax "false" 500 @wrap never = "false";
 @syntax "loop" 500 @wrap if_any = "loop" " " "(" " "/"\n\t" _:any " "/"\\\n" ")";
-@syntax "core:by_ref" 500 @wrap never = "ref" " " _;
-@syntax "core:by_ref_mut" 500 @wrap never = "ref" " " "mut" " " _;
+@syntax "core:by_ref" 500 @wrap never = "ref" mut=(" " "mut")? " " _;
 @syntax "opaque_type" 500 @wrap never = "@opaque_type";
 @syntax "opaque_type_with_arg" 500 @wrap never = "@opaque_type" " " native_name;
 @syntax "core:unsafe_copy" 500 @wrap never = "@unsafe_copy" " " _;

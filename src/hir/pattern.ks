@@ -1,6 +1,10 @@
 const PatternShape = newtype (
     | :Placeholder
     | :Binding Binding
+    | :ByRef {
+        .binding :: Binding,
+        .mutable :: Bool,
+    }
     | :Ref {
         .mutable :: Bool,
         .referenced :: Pattern,

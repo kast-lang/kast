@@ -58,6 +58,7 @@ const CoreSyntax = (
         add(&mut map, import "./match.ks");
         add(&mut map, (import "./module.ks").core_syntax);
         add(&mut map, import "./impl_as_module.ks");
+        add(&mut map, import "./by_ref.ks");
         map
     );
 );
