@@ -14,7 +14,7 @@ const eval = (expr :: &Expr) -> Value => (
             read_place(&place, .span)^
         )
         | :Const ref place => (
-            read_place(Lazy.force(place), .span)^
+            read_place(Lazy.force(place, .span), .span)^
         )
         | :Ref {
             .mutable,
@@ -59,6 +59,7 @@ const eval = (expr :: &Expr) -> Value => (
                 .captured = @current Scope.Context,
                 .args = args^,
                 .body = body^,
+                .span,
             }),
             expr^^.ty,
         )

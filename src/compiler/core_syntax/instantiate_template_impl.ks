@@ -137,6 +137,6 @@ const instantiate_template = (
                 return { .ty = Ty.new_inferred(:Fn fn_ty), .place };
             );
         );
-        { .ty = Lazy.force(&place)^^.ty, .place }
+        { .ty = Lazy.force(&place, .span)^^.ty, .place }
     )
 );

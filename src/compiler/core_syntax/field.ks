@@ -13,12 +13,12 @@ const compile_field = (
         let span = ast^.span;
         let field_place = Lazy.new(@move () => (
             Interpreter.get_field(
-                Lazy.force(&place),
+                Lazy.force(&place, .span = ast^.span),
                 member,
                 .span,
             )^
         ));
-        let ty = Lazy.force(&field_place)^^.ty;
+        let ty = Lazy.force(&field_place, .span = ast^.span)^^.ty;
         return {
             .shape = :Place :Const field_place,
             .ty,

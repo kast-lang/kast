@@ -100,9 +100,10 @@ const InferenceCompletion = (
             .captured = _,
             .args = ref args,
             .body = ref body,
+            .span,
         } = f^^;
         complete_arg_patterns(args);
-        complete_expr(Lazy.force(body));
+        complete_expr(Lazy.force(body, .span));
     );
 
     const complete_template = (t :: &Template) => (
@@ -198,14 +199,14 @@ const InferenceCompletion = (
         let {
             .shape = ref shape,
             .ty = ref ty,
-            .span = _,
+            .span,
         } = expr^^;
         complete_ty(ty);
         match shape^ with (
             | :Unit => ()
             | :Read ref place => complete_place_expr(place)
             | :Type ref ty => complete_ty_expr(ty)
-            | :Const ref place => complete_place(Lazy.force(place))
+            | :Const ref place => complete_place(Lazy.force(place, .span))
             | :Ref {
                 .mutable :: Bool = _,
                 .place = ref place,
@@ -229,7 +230,7 @@ const InferenceCompletion = (
                 .body = ref body,
             } => (
                 complete_arg_patterns(args);
-                complete_expr(Lazy.force(body));
+                complete_expr(Lazy.force(body, .span));
             )
             | :Apply {
                 .f = ref f,
@@ -290,7 +291,7 @@ const InferenceCompletion = (
         let {
             .shape = ref shape,
             .ty = ref ty,
-            .span = _,
+            .span,
         } = expr^^;
         complete_ty(ty);
         match shape^ with (
@@ -302,7 +303,7 @@ const InferenceCompletion = (
                 .obj = ref obj,
                 .member :: Tuple.Member = _,
             } => complete_place_expr(obj)
-            | :Const ref place => complete_place(Lazy.force(place))
+            | :Const ref place => complete_place(Lazy.force(place, .span))
         );
     );
 

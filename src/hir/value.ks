@@ -123,6 +123,7 @@ const Fn = Rc.t[newtype {
     .captured :: Interpreter.Scope.t,
     .args :: ArgPatterns,
     .body :: Lazy.t[Expr],
+    .span :: Span,
 }];
 
 const NativeFnImpl = type (

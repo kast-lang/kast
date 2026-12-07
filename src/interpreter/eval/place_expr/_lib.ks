@@ -21,7 +21,7 @@ const eval_place = (expr :: &PlaceExpr) -> Place => (
             );
             eval_place(expr)
         )
-        | :Const ref place => Lazy.force(place)^
+        | :Const ref place => Lazy.force(place, .span)^
         | :Field {
             .obj = ref obj,
             .member,

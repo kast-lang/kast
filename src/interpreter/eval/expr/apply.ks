@@ -9,7 +9,7 @@ const apply_fn = (
 ) -> Value => (
     with Scope.Context = Scope.new(.parent = :Some f^^.captured);
     pattern_match_and_inject_args(&f^^.args, args);
-    eval(Lazy.force(&f^^.body))
+    eval(Lazy.force(&f^^.body, .span = caller))
 );
 
 const apply = (

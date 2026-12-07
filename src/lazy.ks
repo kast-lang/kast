@@ -1,4 +1,7 @@
 use (import "./util.ks").*;
+use (import "./span.ks").*;
+use (import "./diagnostic.ks").*;
+use (import "./output.ks").*;
 
 module:
 
@@ -24,18 +27,29 @@ const Lazy = (
         :Calculated value
     );
 
-    const force = [T] (lazy :: &Lazy.t[T]) -> &T => (
+    const force = [T] (lazy :: &Lazy.t[T], .span :: Span) -> &T => (
         let lazy :: &mut Lazy.t[T] = unsafe_cast(lazy);
         match lazy^ with (
             | :Deferred f => (
+                Diagnostic.add_context!(.span, () => (
+                    locked_output.write_str("while forcing lazy");
+                ));
                 lazy^ = :Calculating;
                 lazy^ = :Calculated f();
                 let :Calculated ref value = lazy^;
                 value
             )
             | :Calculating => (
-                # TODO good errors
-                panic("recursive lazy forced")
+                let diagnostic = {
+                    .severity = :Error,
+                    .source = :Internal,
+                    .span,
+                    .message = () => (
+                        locked_output.write_str("recursive lazy force");
+                    ),
+                    .related = ArrayList.new(),
+                };
+                Diagnostic.report_and_unwind(diagnostic)
             )
             | :Calculated ref value => value
         )
