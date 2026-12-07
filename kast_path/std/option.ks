@@ -10,4 +10,11 @@ impl Option as module (
             | :Some x => :Some f(x)
         )
     );
+
+    const as_ref = [T] (self :: &Option[T]) -> Option[type (&T)] => (
+        match self^ with (
+            | :None => :None
+            | :Some ref x => :Some x
+        )
+    );
 );
