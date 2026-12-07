@@ -148,4 +148,12 @@ impl ArrayList as module (
     const sort = [T] (self :: &mut ArrayList[T]) -> () => (
         sort_with[T](self, (a, b) => a^ < b^);
     );
+
+    const swap = [T] (self :: &mut ArrayList[T], i :: Int, j :: Int) -> () => (
+        let a = self |> at_mut(i);
+        let b = self |> at_mut(j);
+        let t = a^;
+        a^ = b^;
+        b^ = t;
+    );
 );

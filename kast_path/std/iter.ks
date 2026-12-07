@@ -66,3 +66,15 @@ const filter = [T] (
         );
     ),
 };
+
+const find_map = [T, U] (
+    iter :: Iterable[T],
+    f :: T -> Option[U],
+) -> Option[U] => with_return (
+    for value in iter do (
+        if f(value) is :Some result then (
+            return :Some result;
+        );
+    );
+    :None
+);

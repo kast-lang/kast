@@ -468,18 +468,10 @@ const Compiler = (
 
     const compile = [K] (ast :: &Ast.t, .expected_ty :: Option.t[Ty]) -> K => (
         let span = ast^.span;
+        Diagnostic.add_context!(.span, () => (
+            locked_output.write_str("while compiling this");
+        ));
         # TODO better wrap these contexts
-        let parent_diagnostic_handler = @current Diagnostic.HandlerContext;
-        with Diagnostic.HandlerContext = {
-            .stop_on_error = parent_diagnostic_handler.stop_on_error,
-            .handle = @move diagnostic => (
-                Log.error_fn(() => (
-                    locked_output.write_str("while compiling ");
-                    Span.print(&span);
-                ));
-                parent_diagnostic_handler.handle(diagnostic);
-            ),
-        };
         let parent_panic_handler = @current std.PanicHandler;
         with std.PanicHandler = {
             .handle = @move (msg :: &str) => (

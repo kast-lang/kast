@@ -151,11 +151,17 @@ impl String as module (
         split(s, '\n')
     );
 
-    const substring_from = (s :: String, i :: Int) -> String => (
+    const substring_from = (
+        s :: String,
+        i :: Int,
+    ) -> String => (
         substring(s, i, length(s) - i)
     );
 
-    const split_once = (s :: String, c :: Char) -> Option[type { String, String }] => (
+    const split_once = (
+        s :: String,
+        c :: Char,
+    ) -> Option[type { String, String }] => (
         index_of(s, c) |> Option.map(i => {
             substring(s, 0, i),
             # TODO +Char.encoding_len instead of +1
@@ -163,18 +169,27 @@ impl String as module (
         })
     );
 
-    const split_once_str = (s :: String, pattern :: String) -> Option[type { String, String }] => (
+    const split_once_str = (
+        s :: String,
+        pattern :: String,
+    ) -> Option[type { String, String }] => (
         index_of_str(s, pattern) |> Option.map(i => {
             substring(s, 0, i),
             substring_from(s, i + length(pattern)),
         })
     );
 
-    const starts_with = (s :: String, prefix :: String) -> Bool => (
+    const starts_with = (
+        s :: String,
+        prefix :: String,
+    ) -> Bool => (
         length(s) >= length(prefix) and substring(s, 0, length(prefix)) == prefix
     );
 
-    const strip_prefix = (s :: String, prefix :: String) -> Option[String] => (
+    const strip_prefix = (
+        s :: String,
+        prefix :: String,
+    ) -> Option[String] => (
         if s |> starts_with(prefix) then (
             :Some substring_from(s, length(prefix))
         ) else (
@@ -182,7 +197,10 @@ impl String as module (
         )
     );
 
-    const trim_prefix = (s :: String, prefix :: String) -> String => (
+    const trim_prefix = (
+        s :: String,
+        prefix :: String,
+    ) -> String => (
         match strip_prefix(s, prefix) with (
             | :None => s
             | :Some suffix => suffix

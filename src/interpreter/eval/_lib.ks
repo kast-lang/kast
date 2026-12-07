@@ -57,7 +57,7 @@ const get_field = (
         let value_shape = value |> Value.ensure_inferred_or(() => (
             let diagnostic = {
                 .severity = :Error,
-                .source = :Internal,
+                .source = :Interpreter,
                 .span,
                 .message = () => (
                     locked_output.write_str("Can't get field of uninferred value");
@@ -88,7 +88,7 @@ const get_field = (
     );
     let diagnostic = {
         .severity = :Error,
-        .source = :Internal,
+        .source = :Interpreter,
         .span,
         .message = () => (
             locked_output.write_str("No field .");

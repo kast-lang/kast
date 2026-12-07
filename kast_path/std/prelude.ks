@@ -32,3 +32,8 @@ const panic = std.panic.panic;
 
 const ArrayList = std.collections.ArrayList;
 const Option = std.Option;
+
+const min = std.cmp.min;
+const max = std.cmp.max;
+
+const Iterable = std.iter.Iterable;

@@ -150,6 +150,27 @@ const Diagnostic = (
         (@current HandlerContext).handle(diagnostic);
     );
 
+    const handler_with_context = (
+        .span :: Span,
+        message :: () -> (),
+    ) -> Handler => (
+        let parent_diagnostic_handler = @current HandlerContext;
+        {
+            .stop_on_error = parent_diagnostic_handler.stop_on_error,
+            .handle = @move mut diagnostic => (
+                &mut diagnostic.related |> ArrayList.push_back({
+                    .span,
+                    .message,
+                });
+                parent_diagnostic_handler.handle(diagnostic);
+            ),
+        }
+    );
+
+    const add_context = (args :: std.Ast) -> std.Ast => `(
+        with HandlerContext = handler_with_context($args);
+    );
+
     const report_and_unwind = [T] (diagnostic :: Diagnostic.t) -> T => (
         (@current HandlerContext).handle(diagnostic);
         (@current UnwindableHandler).unwind_on_error() |> from_never

@@ -106,10 +106,10 @@ impl syntax (if $value is $pattern then $then_case else $else_case) = `(
 );
 
 impl syntax (break) = `(
-    unwind loop_block ();
+    unwind loop_block ()
 );
 impl syntax (continue) = `(
-    unwind loop_body ();
+    unwind loop_body ()
 );
 
 impl syntax ($a + $b) = `(std.op.add[type _]($a, $b));

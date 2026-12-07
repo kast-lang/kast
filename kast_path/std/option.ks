@@ -4,6 +4,33 @@ const Option = [T] newtype oneof (
 );
 
 impl Option as module (
+    const unwrap = [T] (self :: Option[T]) -> T => (
+        match self with (
+            | :None => panic.panic("Tried to unwrap :None")
+            | :Some value => value
+        )
+    );
+
+    const unwrap_or = [T] (
+        self :: Option[T],
+        default :: T,
+    ) -> T => (
+        match self with (
+            | :None => default
+            | :Some value => value
+        )
+    );
+
+    const unwrap_or_else = [T] (
+        self :: Option[T],
+        default :: () -> T,
+    ) -> T => (
+        match self with (
+            | :None => default()
+            | :Some value => value
+        )
+    );
+
     const map = [T, U] (self :: Option[T], f :: T -> U) -> Option[U] => (
         match self with (
             | :None => :None
@@ -22,6 +49,13 @@ impl Option as module (
         match self^ with (
             | :None => :None
             | :Some ref mut x => :Some x
+        )
+    );
+
+    const claimed = [T] (self :: Option[type (&T)]) -> Option[T] => (
+        match self with (
+            | :None => :None
+            | :Some &value => :Some value
         )
     );
 );

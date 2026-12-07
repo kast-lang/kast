@@ -18,3 +18,10 @@ const greater_or_equal = [T] (lhs :: T, rhs :: T) -> Bool => (
 const greater = [T] (lhs :: T, rhs :: T) -> Bool => (
     (@native ">" :: (T, T) -> Bool)(lhs, rhs)
 );
+
+const min = [T] (a :: T, b :: T) -> T => (
+    if a < b then a else b
+);
+const max = [T] (a :: T, b :: T) -> T => (
+    if a > b then a else b
+);

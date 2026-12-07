@@ -82,6 +82,20 @@ impl Args as module = (
             .tuple,
         })
     );
+
+    const print = (self :: &Args) => (
+        Tuple.print(
+            &self^^.tuple,
+            .open = "",
+            .close = "",
+            .delimiter = ",",
+            .before_field_name = ".",
+            .after_field_name = " = ",
+            .print_value = Value.print,
+            .trailing_delimiter = false,
+            .multiline = false,
+        );
+    );
 );
 
 impl Args as std.cmp.Ord = {
