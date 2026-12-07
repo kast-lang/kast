@@ -75,6 +75,15 @@ impl String as module (
         :None
     );
 
+    const index_of_str = (s :: String, pattern :: String) -> Option[Int] => with_return (
+        for i in 0..length(s) - length(pattern) + 1 do (
+            if substring(s, i, length(pattern)) == pattern then (
+                return :Some i;
+            );
+        );
+        :None
+    );
+
     const last_index_of = (s :: String, c :: Char) -> Option[Int] => with_return (
         let mut result :: Option[Int] = :None;
         # TODO iteri_rev
@@ -149,8 +158,34 @@ impl String as module (
     const split_once = (s :: String, c :: Char) -> Option[type { String, String }] => (
         index_of(s, c) |> Option.map(i => {
             substring(s, 0, i),
+            # TODO +Char.encoding_len instead of +1
             substring_from(s, i + 1),
         })
     );
 
+    const split_once_str = (s :: String, pattern :: String) -> Option[type { String, String }] => (
+        index_of_str(s, pattern) |> Option.map(i => {
+            substring(s, 0, i),
+            substring_from(s, i + length(pattern)),
+        })
+    );
+
+    const starts_with = (s :: String, prefix :: String) -> Bool => (
+        length(s) >= length(prefix) and substring(s, 0, length(prefix)) == prefix
+    );
+
+    const strip_prefix = (s :: String, prefix :: String) -> Option[String] => (
+        if s |> starts_with(prefix) then (
+            :Some substring_from(s, length(prefix))
+        ) else (
+            :None
+        )
+    );
+
+    const trim_prefix = (s :: String, prefix :: String) -> String => (
+        match strip_prefix(s, prefix) with (
+            | :None => s
+            | :Some suffix => suffix
+        )
+    );
 );
