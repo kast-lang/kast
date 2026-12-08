@@ -46,8 +46,10 @@ const IntTy = newtype {
 impl IntTy as module = (
     module:
 
-    const literal_range = (self :: IntTy) -> { .min :: IntValue, .max :: IntValue } => (
-        let mut bits = self.bits |> Option.unwrap_or(32);
+    const literal_range = (
+        self :: IntTy,
+    ) -> Option.t[type { .min :: IntValue, .max :: IntValue }] => with_return (
+        let mut bits = self.bits |> Option.unwrap_or_else(() => return :None);
         if self.signed then (
             bits -= 1;
         );
@@ -56,7 +58,7 @@ impl IntTy as module = (
             bits = 63;
         );
         let max = @native "(1LL << \(bits)) - 1";
-        { .min = if self.signed then (-max - 1) else 0, .max }
+        :Some { .min = if self.signed then (-max - 1) else 0, .max }
     );
 
     const compare = (a :: &IntTy, b :: &IntTy) -> std.cmp.Ordering => with_return (

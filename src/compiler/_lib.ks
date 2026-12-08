@@ -89,22 +89,23 @@ const Compiler = (
                 let value_shape :: ValueShape = match ty_shape^ with (
                     | :Int { .signed, .bits } => (
                         let value = parse(raw |> RcStr.as_str);
-                        let range = IntTy.literal_range({ .signed, .bits });
-                        if value < range.min or value > range.max then (
-                            let diagnostic = {
-                                .severity = :Error,
-                                .source = :Compiler,
-                                .span,
-                                .message = () => (
-                                    Ty.print(&ty);
-                                    locked_output.write_str(" must be between ");
-                                    locked_output.write_str(&to_string(range.min) |> as_str);
-                                    locked_output.write_str(" and ");
-                                    locked_output.write_str(&to_string(range.max) |> as_str);
-                                ),
-                                .related = ArrayList.new(),
-                            };
-                            Diagnostic.report_and_unwind(diagnostic)
+                        if IntTy.literal_range({ .signed, .bits }) is :Some range then (
+                            if value < range.min or value > range.max then (
+                                let diagnostic = {
+                                    .severity = :Error,
+                                    .source = :Compiler,
+                                    .span,
+                                    .message = () => (
+                                        Ty.print(&ty);
+                                        locked_output.write_str(" must be between ");
+                                        locked_output.write_str(&to_string(range.min) |> as_str);
+                                        locked_output.write_str(" and ");
+                                        locked_output.write_str(&to_string(range.max) |> as_str);
+                                    ),
+                                    .related = ArrayList.new(),
+                                };
+                                Diagnostic.report_and_unwind(diagnostic)
+                            );
                         );
                         :Int value
                     )
