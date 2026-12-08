@@ -206,4 +206,12 @@ impl String as module (
             | :Some suffix => suffix
         )
     );
+
+    const reverse = (s :: String) -> String => (
+        let mut result = "";
+        for c in iter_rev(s) do (
+            result = concat(result, to_string(&c));
+        );
+        result
+    );
 );
