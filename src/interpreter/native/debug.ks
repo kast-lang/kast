@@ -11,7 +11,7 @@ const init_debug_print = () => (
                     .delimiter = ",",
                     .before_field_name = ".",
                     .after_field_name = " = ",
-                    .print_value = Value.print_with_ty,
+                    .print_value = Value.print,
                     .trailing_delimiter = false,
                     .multiline = false,
                 );
