@@ -12,6 +12,11 @@ const init_cmp_op = (name :: &str, f :: (std.Ast, std.Ast) -> std.Ast) -> std.As
                     |> Ty.ensure_inferred_or(() => (
                         panic("type not inferred")
                     )))^ with (
+                    | :Bool => (
+                        let $a = $a |> expect_value.into_bool(.span = caller);
+                        let $b = $b |> expect_value.into_bool(.span = caller);
+                        $(f(a, b))
+                    )
                     | :Int _ => (
                         let $a = $a |> expect_value.into_int(.span = caller);
                         let $b = $b |> expect_value.into_int(.span = caller);

@@ -107,6 +107,7 @@
 @syntax "core:instantiate_template" 70 @wrap never = <- template args=("[" ""/"\n\t" _:any ""/"\\\n" "]");
 @syntax "core:." 70 @wrap never = <- obj ""/"\n\t" "." field ""/"\\";
 @syntax "index" 70 @wrap never = <- obj "." "[" index:any "]";
+@syntax "index_mut" 70 @wrap never = <- obj "." "mut" "[" index:any "]";
 @syntax "core:deref" 70 @wrap never = <- _ "^";
 @syntax "core:apply" 70 @wrap never = <- f _=(@wrap if_any "(" ""/"\n\t" args:any ""/"\\\n" ")");
 @syntax "invoke_macro" 70 @wrap never = <- macro "!" _=(@wrap if_any "(" ""/"\n\t" ast:any ""/"\\\n" ")");

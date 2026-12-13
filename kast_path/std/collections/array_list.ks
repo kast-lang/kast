@@ -60,6 +60,15 @@ impl ArrayList as module (
         list
     );
 
+    const extend = [T] (
+        self :: &mut ArrayList[T],
+        iter :: iter.Iterable[T],
+    ) => (
+        for x in iter do (
+            self |> push_back(x);
+        );
+    );
+
     # TODO std.cmp.Ordering
     const sort_with = [T] (
         self :: &mut ArrayList[T],
@@ -155,5 +164,24 @@ impl ArrayList as module (
         let t = a^;
         a^ = b^;
         b^ = t;
+    );
+
+    const truncate = [T] (self :: &mut ArrayList[T], length :: Int) => (
+        for _ in length..ArrayList.length(&self^) do (
+            self |> pop_back;
+        );
+    );
+
+    const dedup = [T] (self :: &mut ArrayList[T]) => (
+        let mut i = 1;
+        let mut target_i = 1;
+        while i < length(&self^) do (
+            if self^.[i] != self^.[i - 1] then (
+                self^.mut[i] = self^.[i];
+                target_i += 1;
+            );
+            i += 1;
+        );
+        self |> truncate(target_i);
     );
 );

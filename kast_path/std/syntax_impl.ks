@@ -7,6 +7,9 @@ impl syntax (newtype $t) = `(type $t);
 impl syntax ($list.[$i]) = `(
     (&$list |> std.collections.ArrayList.at($i))^
 );
+impl syntax ($list.mut[$i]) = `(
+    (&mut $list |> std.collections.ArrayList.at_mut($i))^
+);
 
 impl syntax ($a and $b) = `(
     if $a then $b else false
