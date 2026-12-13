@@ -11,12 +11,28 @@ impl ArrayList as module (
         (@native "ArrayList.length" :: _ -> _)(self)
     );
 
+    const is_empty = [T] (self :: &ArrayList[T]) -> Bool => (
+        length(self) == 0
+    );
+
+    const is_correct_index = [T] (self :: &ArrayList[T], index :: Int) -> Bool => (
+        0 <= index and index < length(self)
+    );
+
     const at = [T] (self :: &ArrayList[T], index :: Int) -> &T => (
         (@native "ArrayList.at" :: (_, _) -> _)(self, index)
     );
 
+    const at_opt = [T] (self :: &ArrayList[T], index :: Int) -> Option[type (&T)] => (
+        if is_correct_index(self, index) then :Some at(self, index) else :None
+    );
+
     const at_mut = [T] (self :: &mut ArrayList[T], index :: Int) -> &mut T => (
         (@native "ArrayList.at" :: (_, _) -> _)(self, index)
+    );
+
+    const at_mut_opt = [T] (self :: &mut ArrayList[T], index :: Int) -> Option[type (&mut T)] => (
+        if is_correct_index(&self^) then :Some at_mut(self, index) else :None
     );
 
     const push_back = [T] (self :: &mut ArrayList[T], value :: T) -> () => (
@@ -174,14 +190,14 @@ impl ArrayList as module (
 
     const dedup = [T] (self :: &mut ArrayList[T]) => (
         let mut i = 1;
-        let mut target_i = 1;
+        let mut prev_i = 0;
         while i < length(&self^) do (
-            if self^.[i] != self^.[i - 1] then (
-                self^.mut[i] = self^.[i];
-                target_i += 1;
+            if self^.[i] != self^.[prev_i] then (
+                prev_i += 1;
+                self^.mut[prev_i] = self^.[i];
             );
             i += 1;
         );
-        self |> truncate(target_i);
+        self |> truncate(prev_i + 1);
     );
 );
