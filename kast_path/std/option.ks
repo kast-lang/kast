@@ -58,4 +58,18 @@ impl Option as module (
             | :Some &value => :Some value
         )
     );
+
+    const union_with = [T] (
+        a :: Option[T],
+        b :: Option[T],
+        f :: (T, T) -> T,
+    ) -> Option[T] => (
+        match a with (
+            | :None => b
+            | :Some a => match b with (
+                | :None => :Some a
+                | :Some b => :Some f(a, b)
+            )
+        )
+    );
 );
