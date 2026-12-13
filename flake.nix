@@ -141,28 +141,6 @@
               '';
             });
           kast = default;
-          js-runtime =
-            let
-              npmDeps = pkgs.importNpmLock.buildNodeModules {
-                npmRoot = package_json;
-                nodejs = pkgs.nodejs;
-              };
-            in
-            pkgs.stdenv.mkDerivation {
-              name = "kast-js-runtime";
-              src = filter {
-                root = ./src/transpiler/javascript;
-                include = [ "runtime.mts" "tsconfig.json" ];
-              };
-              nativeBuildInputs = [ pkgs.nodejs ];
-              buildPhase = ''
-                ln -s ${npmDeps}/node_modules ./node_modules
-                cp ${package_json}/* .
-                npm exec tsc
-                mkdir $out
-                cp runtime.mjs $out/runtime.mjs
-              '';
-            };
         };
         devShells.default = pkgs.mkShell {
           inputsFrom = [ main ];
