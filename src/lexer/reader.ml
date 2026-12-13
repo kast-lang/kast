@@ -22,6 +22,10 @@ let peek2 : reader -> char option =
   fun reader -> String.get reader.contents (reader.position.index + 1)
 ;;
 
+let peek3 : reader -> char option =
+  fun reader -> String.get reader.contents (reader.position.index + 2)
+;;
+
 let peek2_as_string : reader -> string =
   fun reader ->
   match peek reader with

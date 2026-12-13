@@ -47,6 +47,7 @@ let format : formatter -> Parser.result -> unit =
           then printf " "
           else print_newline_if_not_yet ())
      | Some Line -> print_newline_if_not_yet ()
+     | Some Multiline -> fail "we dont use this formatter anymore"
      | Some Block ->
        if
          !prev_span.finish.line = span.start.line

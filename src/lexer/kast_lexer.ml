@@ -487,13 +487,85 @@ module DefaultRules = struct
   ;;
 
   let read_line_comment lexer =
+    let reader = lexer.reader in
+    let* () = if Reader.peek reader = Some '-' then Some () else None in
+    let* () = if Reader.peek2 reader = Some '-' then Some () else None in
+    let raw = lexer.reader |> Reader.read_while (fun c -> c <> '\n') in
+    Some (Token.Types.Comment { raw; ty = Line })
+  ;;
+
+  let read_multiline_comment lexer =
+    let reader = lexer.reader in
+    let* () = if Reader.peek reader = Some '-' then Some () else None in
+    let* () = if Reader.peek2 reader = Some '-' then Some () else None in
+    let* () = if Reader.peek3 reader = Some '-' then Some () else None in
+    let recording = Reader.start_rec reader in
+    Reader.advance reader;
+    Reader.advance reader;
+    Reader.advance reader;
+    let suffix = lexer.reader |> Reader.read_while (fun c -> c <> '\n') in
+    let go = ref true in
+    while !go && Reader.peek reader = Some '\n' do
+      Reader.advance reader;
+      let line = lexer.reader |> Reader.read_while (fun c -> c <> '\n') in
+      match line |> String.strip_prefix ~prefix:"---" with
+      | None -> ()
+      | Some line_suffix -> if suffix = line_suffix then go := false
+    done;
+    let raw = Reader.finish_rec recording in
+    Some (Token.Types.Comment { raw; ty = Multiline })
+  ;;
+
+  let read_block_comment lexer : Token.Shape.t option =
+    let* () = if Reader.peek lexer.reader = Some '(' then Some () else None in
+    let* () = if Reader.peek2 lexer.reader = Some '-' then Some () else None in
+    let* () = if Reader.peek3 lexer.reader = Some '-' then Some () else None in
+    let raw = Reader.start_rec lexer.reader in
+    let start_pos = lexer.reader.position in
+    Reader.advance lexer.reader;
+    Reader.advance lexer.reader;
+    Reader.advance lexer.reader;
+    let nestiness = ref 1 in
+    while !nestiness > 0 do
+      if
+        Reader.peek lexer.reader = Some '-'
+        && Reader.peek2 lexer.reader = Some '-'
+        && Reader.peek3 lexer.reader = Some ')'
+      then (
+        Reader.advance lexer.reader;
+        Reader.advance lexer.reader;
+        Reader.advance lexer.reader;
+        nestiness := !nestiness - 1)
+      else if
+        Reader.peek lexer.reader = Some '('
+        && Reader.peek2 lexer.reader = Some '-'
+        && Reader.peek3 lexer.reader = Some '-'
+      then (
+        Reader.advance lexer.reader;
+        Reader.advance lexer.reader;
+        Reader.advance lexer.reader;
+        nestiness := !nestiness + 1)
+      else if Reader.peek lexer.reader = None
+      then
+        error
+          "Unclosed block comment (start at %a) @{<dim>at %a@}"
+          Position.print
+          start_pos
+          Position.print
+          lexer.reader.position
+      else Reader.advance lexer.reader
+    done;
+    Some (Token.Types.Comment { raw = Reader.finish_rec raw; ty = Block })
+  ;;
+
+  let read_old_line_comment lexer =
     let* c = Reader.peek lexer.reader in
     let* () = if c = '#' then Some () else None in
     let raw = lexer.reader |> Reader.read_while (fun c -> c <> '\n') in
     Some (Token.Types.Comment { raw; ty = Line })
   ;;
 
-  let read_block_comment lexer : Token.Shape.t option =
+  let read_old_block_comment lexer : Token.Shape.t option =
     let* () = if Reader.peek lexer.reader = Some '(' then Some () else None in
     let* () = if Reader.peek2 lexer.reader = Some '#' then Some () else None in
     let raw = Reader.start_rec lexer.reader in
@@ -556,8 +628,11 @@ module DefaultRules = struct
     ; read_hex
     ; read_number
     ; read_string
+    ; read_multiline_comment
     ; read_line_comment
     ; read_block_comment
+    ; read_old_line_comment
+    ; read_old_block_comment
     ; read_punct
     ]
   ;;

@@ -50,6 +50,7 @@ module Types = struct
   and comment_ty =
     | Line
     | Block
+    | Multiline
 
   and shape =
     | Punct of punct
