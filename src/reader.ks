@@ -32,18 +32,26 @@ impl Reader as module = (
         )
     );
 
-    const peek2 = (reader :: &Reader) -> Option.t[Char] => (
-        match peek(reader) with (
-            | :Some peek => (
-                let next_index = reader^.position.string_encoding_index + Char.string_encoding_len(peek);
-                if next_index < &reader^.contents |> RcStr.length then (
-                    :Some (&reader^.contents |> RcStr.at(next_index))
-                ) else (
-                    :None
-                )
-            )
-            | :None => :None
-        )
+    const peek2 = (reader :: &Reader) -> Option.t[Char] => with_return (
+        for { i, c } in (
+            &(&reader^.contents
+                |> RcStr.substring_from(reader^.position.string_encoding_index))
+                |> RcStr.iteri
+        ) do (
+            if i == 1 then return :Some c;
+        );
+        :None
+    );
+
+    const peek3 = (reader :: &Reader) -> Option.t[Char] => with_return (
+        for { i, c } in (
+            &(&reader^.contents
+                |> RcStr.substring_from(reader^.position.string_encoding_index))
+                |> RcStr.iteri
+        ) do (
+            if i == 2 then return :Some c;
+        );
+        :None
     );
 
     const advance = (reader :: &mut Reader) => (

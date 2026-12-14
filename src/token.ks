@@ -87,7 +87,7 @@ const Token = (
         const t = newtype (
             | :Comment {
                 .raw :: RcStr,
-                .ty :: (:Line | :Block),
+                .ty :: (:Line | :Multiline | :Block),
             }
             | :Punct {
                 .raw :: RcStr,

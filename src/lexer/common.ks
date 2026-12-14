@@ -36,6 +36,27 @@ const next_two_are = (reader :: &Reader, c1 :: Char, c2 :: Char) -> Bool => with
     true
 );
 
+const next_three_are = (
+    reader :: &Reader,
+    c1 :: Char,
+    c2 :: Char,
+    c3 :: Char,
+) -> Bool => with_return (
+    match reader |> Reader.peek with (
+        | :Some c => if c != c1 then return false
+        | :None => return false
+    );
+    match reader |> Reader.peek2 with (
+        | :Some c => if c != c2 then return false
+        | :None => return false
+    );
+    match reader |> Reader.peek3 with (
+        | :Some c => if c != c3 then return false
+        | :None => return false
+    );
+    true
+);
+
 const Lexer = newtype {
     .reader :: Reader,
     .source :: Source,

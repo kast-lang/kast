@@ -14,7 +14,7 @@ build continuous="" main="src/cli/_main.ks" name="kast":
         {{main}}
 
 build-release:
-    CFLAGS='-g -O3 -lbacktrace' just build
+    CFLAGS='-g -O3 -lbacktrace -lffi -lm' just build
     cp target/kast.exe target/kast-release.exe
 
 post-build src="target/kast.c" out="target/kast.exe":

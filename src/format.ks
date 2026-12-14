@@ -134,6 +134,12 @@ const Format = (
                     );
                     flush();
                 )
+                | :Multiline => (
+                    if ctx^.queued_newlines == 0 then (
+                        queue_newline();
+                    );
+                    flush();
+                )
                 | :Block => ()
             );
         ) else (

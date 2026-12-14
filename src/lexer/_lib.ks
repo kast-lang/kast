@@ -9,8 +9,11 @@ const root_scope = @current_scope;
 
 const read_fns :: ArrayList.t[ReadFn] = (
     let mut read_fns = ArrayList.new();
+    &mut read_fns |> ArrayList.push_back(read_multiline_comment);
     &mut read_fns |> ArrayList.push_back(read_line_comment);
     &mut read_fns |> ArrayList.push_back(read_block_comment);
+    &mut read_fns |> ArrayList.push_back(old_read_line_comment);
+    &mut read_fns |> ArrayList.push_back(old_read_block_comment);
     &mut read_fns |> ArrayList.push_back(read_raw_ident);
     &mut read_fns |> ArrayList.push_back(read_raw_keyword);
     &mut read_fns |> ArrayList.push_back(read_punct);
