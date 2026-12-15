@@ -2,17 +2,18 @@ use (import "./util.ks").*;
 use (import "./span.ks").*;
 use (import "./diagnostic.ks").*;
 use (import "./output.ks").*;
+use std.rc.Rc;
 
 module:
 
 const Lazy = (
     module:
 
-    const t = [T] newtype (
+    const t = [T] Rc.t[newtype (
         | :Deferred (() -> T)
         | :Calculating
         | :Calculated T
-    );
+    )];
 
     const new = [T] (f :: () -> T) -> Lazy.t[T] => (
         let mut captured_context = @context;
@@ -20,23 +21,23 @@ const Lazy = (
             let &@context = &mut captured_context;
             f()
         );
-        :Deferred f
+        Rc.new(:Deferred f)
     );
 
     const new_forced = [T] (value :: T) -> Lazy.t[T] => (
-        :Calculated value
+        Rc.new(:Calculated value)
     );
 
     const force = [T] (lazy :: &Lazy.t[T], .span :: Span) -> &T => (
         let lazy :: &mut Lazy.t[T] = unsafe_cast(lazy);
-        match lazy^ with (
+        match lazy^^ with (
             | :Deferred f => (
                 Diagnostic.add_context!(.span, () => (
                     locked_output.write_str("while forcing lazy");
                 ));
-                lazy^ = :Calculating;
-                lazy^ = :Calculated f();
-                let :Calculated ref value = lazy^;
+                lazy^^ = :Calculating;
+                lazy^^ = :Calculated f();
+                let :Calculated ref value = lazy^^;
                 value
             )
             | :Calculating => (
