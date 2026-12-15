@@ -1,3 +1,5 @@
+const ffi = std.ffi;
+
 let libc = ffi.dlopen("libc.so.6");
 
 let printf :: String -> Int = @unsafe_cast ffi.dlsym(libc, "printf");
