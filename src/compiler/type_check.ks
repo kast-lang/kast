@@ -84,7 +84,7 @@ const type_check_fn = (
                         );
                         locked_output.write(name);
                     );
-                    locked_output.write_str("were not expected");
+                    locked_output.write_str(" were not expected");
                 );
             );
         ))
@@ -148,7 +148,7 @@ const type_check_tuple = (
                         );
                         locked_output.write(name);
                     );
-                    locked_output.write_str("were not expected");
+                    locked_output.write_str(" were not expected");
                 );
             );
         ))
@@ -218,7 +218,7 @@ const type_check_oneof = (
                     locked_output.write_str(":");
                     locked_output.write(name);
                 );
-                locked_output.write_str("were not expected");
+                locked_output.write_str(" were not expected");
             );
         ))
     );
