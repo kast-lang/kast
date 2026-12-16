@@ -7,6 +7,7 @@ use (import "../rc_str.ks").*;
 use (import "../tuple.ks").*;
 use (import "../lazy.ks").*;
 use (import "../util.ks").*;
+use (import "../diagnostic.ks").*;
 use std.rc.Rc;
 use std.collections.OrdMap;
 

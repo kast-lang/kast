@@ -321,6 +321,21 @@ impl Value as module = (
             | { &(:Template ref a), &(:Template ref b) } => Template.compare(a, b)
             | { &(:Template _), _ } => :Less
             | { _, &(:Template _) } => :Greater
+            | _ => Diagnostic.report_and_unwind({
+                .severity = :Error,
+                .source = :Interpreter,
+                .message = () => (
+                    locked_output.write_str("TODO compare\n");
+                    locked_output.inc_indentation();
+                    locked_output.write_str("a = ");
+                    Value.print(a);
+                    locked_output.write_str("\nb = ");
+                    Value.print(b);
+                    locked_output.dec_indentation();
+                ),
+                .related = ArrayList.new(),
+                .span = Span.beginning_of(:Special RcStr.allocate(__FILE__)),
+            })
         )
     );
 );
