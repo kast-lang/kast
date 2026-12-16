@@ -20,6 +20,7 @@ impl ArrayList as module (
     );
 
     const at = [T] (self :: &ArrayList[T], index :: Int) -> &T => (
+        if not is_correct_index(self, index) then panic.panic("oob");
         (@native "ArrayList.at" :: (_, _) -> _)(self, index)
     );
 
@@ -28,6 +29,7 @@ impl ArrayList as module (
     );
 
     const at_mut = [T] (self :: &mut ArrayList[T], index :: Int) -> &mut T => (
+        if not is_correct_index(&self^, index) then panic.panic("oob");
         (@native "ArrayList.at" :: (_, _) -> _)(self, index)
     );
 
