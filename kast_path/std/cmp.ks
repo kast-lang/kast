@@ -1,5 +1,15 @@
 module:
 
+const Ordering = newtype oneof (
+    | :Less
+    | :Equal
+    | :Greater
+);
+
+const compare = [T] (a :: &T, b :: &T) -> Ordering => (
+    if a^ < b^ then :Less else if a^ > b^ then :Greater else :Equal
+);
+
 const less = [T] (lhs :: T, rhs :: T) -> Bool => (
     (@native "<" :: (T, T) -> Bool)(lhs, rhs)
 );
