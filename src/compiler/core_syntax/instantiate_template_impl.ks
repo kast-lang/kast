@@ -111,9 +111,11 @@ const instantiate_template = (
                 .recursive = false,
             );
             Diagnostic.add_context!(.span, @move () => (
-                locked_output.write_str("while instantiating template with [");
+                locked_output.write_str("while instantiating ");
+                Template.print(&template);
+                locked_output.write_str("[");
                 Args.print(&args);
-                locked_output.write_str("while instantiating template with ]");
+                locked_output.write_str("]");
             ));
             pattern_match_args();
             eval_ast(&template^.body, .expected_ty = :Some place^.ty)

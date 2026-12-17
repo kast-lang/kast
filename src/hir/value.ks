@@ -117,6 +117,10 @@ impl Template as module = (
     const compare = (a :: &Template, b :: &Template) -> std.cmp.Ordering => (
         compare_rc_ptr(a, b)
     );
+
+    const print = (self :: &Template) => (
+        locked_output.write_str("<template>");
+    );
 );
 
 const Fn = Rc.t[newtype {
@@ -125,6 +129,14 @@ const Fn = Rc.t[newtype {
     .body :: Lazy.t[Expr],
     .span :: Span,
 }];
+
+impl Fn as module = (
+    module:
+
+    const print = (self :: &Fn) => (
+        locked_output.write_str("<fn>");
+    );
+);
 
 const NativeFnImpl = type (
     (Args, .caller :: Span) -> Value
@@ -189,12 +201,8 @@ impl ValueShape as module = (
                 locked_output.write_str("type ");
                 Ty.print(ty)
             )
-            | :Fn _ => (
-                locked_output.write_str("<fn>");
-            )
-            | :Template _ => (
-                locked_output.write_str("<template>");
-            )
+            | :Fn ref f => Fn.print(f)
+            | :Template ref t => Template.print(t)
             | :Tuple ref t => TupleValue.print(t)
             | :Variant ref v => VariantValue.print(v)
             | :NativeFn ref f => (

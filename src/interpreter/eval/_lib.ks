@@ -80,8 +80,9 @@ const get_field = (
         return result;
     );
     let value = read_place(place, .span);
-    if &(@current Interpreter.StateContext)^.impl_as_module
-        |> OrdMap.get(value) is :Some mod_place then (
+    let as_module = &(@current Interpreter.StateContext)^.impl_as_module
+        |> OrdMap.get(value);
+    if as_module is :Some mod_place then (
         if get_field_impl(mod_place, member, .span) is :Some result then (
             return result;
         );
@@ -95,6 +96,10 @@ const get_field = (
             Tuple.Member.print(&member);
             locked_output.write_str(" in ");
             Value.print(value);
+            if as_module is :Some mod_place then (
+                locked_output.write_str(", as module = ");
+                Place.print(mod_place);
+            );
         ),
         .related = ArrayList.new(),
     };
