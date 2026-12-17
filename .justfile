@@ -2,23 +2,25 @@ default:
     echo Hello there!
     just --list
 
+[arg("sanitize", long, value="--sanitize")]
 [arg("continuous", long="continuous", value="--continuous")]
-build continuous="" main="src/cli/_main.ks" name="kast":
+build sanitize="" continuous="" main="src/cli/_main.ks" name="kast":
     mkdir -p target
     # flock --exclusive target 
     time ${KAST_BIN:-kast-bootstrap} compile \
         {{continuous}} \
         --target c \
         --output target/{{name}}.c \
-        --post-compile-cmd 'just post-build target/{{name}}.c target/{{name}}.exe' \
+        --post-compile-cmd 'just post-build {{sanitize}} target/{{name}}.c target/{{name}}.exe' \
         {{main}}
 
 build-release:
     CFLAGS='-g -O3 -lbacktrace -lffi -lm' just build
     cp target/kast.exe target/kast-release.exe
 
-post-build src="target/kast.c" out="target/kast.exe":
-    ${KAST_BIN:-kast-bootstrap} cc {{src}} -o {{out}}
+[arg("sanitize", long, value="-fsanitize=address,leak,undefined")]
+post-build sanitize="" src="target/kast.c" out="target/kast.exe":
+    ${KAST_BIN:-kast-bootstrap} cc {{sanitize}} {{src}} -o {{out}}
 
 raylib-to-c:
     kast mini \

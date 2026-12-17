@@ -15,6 +15,12 @@ const compile_impl = (
     let mod = &compile_module_body(@"impl", .expected_ty = :None)
         |> Interpreter.eval
         |> Place.init;
+    Log.debug_fn(() => (
+        locked_output.write_str("impl ");
+        Value.print(&value);
+        locked_output.write_str(" as module at ");
+        Span.print(&ast^.span);
+    ));
     # TODO check existing
     &mut (@current Interpreter.StateContext)^.impl_as_module |> OrdMap.add(value, mod);
     {

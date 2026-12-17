@@ -22,7 +22,8 @@ const init_fn = (
     name :: &str,
     f :: (FnTy, .span :: Span) -> NativeFnImpl,
 ) => (
-    init_value_with(name, @move (ty, .span) => (
+    let name = RcStr.allocate(name);
+    init_value_with(&name |> RcStr.as_str, @move (ty, .span) => (
         let ty_error = @move (msg :: () -> ()) -> Never => (
             let diagnostic = {
                 .severity = :Error,
@@ -30,7 +31,7 @@ const init_fn = (
                 .span,
                 .message = @move () => (
                     locked_output.write_str("Native ");
-                    locked_output.write_escaped(&RcStr.allocate(name));
+                    locked_output.write_escaped(&name);
                     msg();
                 ),
                 .related = ArrayList.new(),
@@ -51,7 +52,7 @@ const init_fn = (
         );
         Value.new_inferred(
             :NativeFn {
-                .name = :Some RcStr.allocate(name),
+                .name = :Some name,
                 .@"impl" = f(fn_ty, .span),
             },
             ty,

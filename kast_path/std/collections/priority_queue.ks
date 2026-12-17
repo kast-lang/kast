@@ -13,7 +13,7 @@ impl PriorityQueue as module (
         new_with_compare(cmp.compare[T])
     );
     const new_with_key = [T, K] (key :: &T -> K) -> PriorityQueue[T] => (
-        new_with_compare(@move (a, b) => compare(key(a), key(b)))
+        new_with_compare(@move (a, b) => cmp.compare(&key(a), &key(b)))
     );
     const pop = [T] (self :: &mut PriorityQueue[T]) -> Option[T] => (
         let mut found_rightmost = false;
