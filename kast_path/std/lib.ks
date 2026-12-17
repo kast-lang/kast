@@ -1,6 +1,6 @@
 module:
 
-# const std = @current_scope;
+const std = @current_scope;
 include "./syntax_impl.ks";
 
 const Type :: type = @native "type Type";

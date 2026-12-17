@@ -16,6 +16,7 @@ const TyShape = newtype (
     | :ArrayList Ty
     | :Ast
     | :Opaque OpaqueTy
+    | :CompilerScope
 );
 
 const RefTy = newtype {
@@ -292,6 +293,7 @@ impl TyShape as module = (
             | :Tuple ref t => TupleTy.print(t)
             | :OneOf ref t => OneOfTy.print(t)
             | :Ast => locked_output.write_str("Ast")
+            | :CompilerScope => locked_output.write_str("CompilerScope")
             | :ArrayList ref ty => (
                 locked_output.write_str("ArrayList[");
                 Ty.print(ty);
@@ -334,6 +336,7 @@ impl Ty as module = (
     const STRING_SLICE :: Ty = new_inferred(:StringSlice);
     const TYPE :: Ty = new_inferred(:Type);
     const AST :: Ty = new_inferred(:Ast);
+    const COMPILER_SCOPE :: Ty = new_inferred(:CompilerScope);
 
     const print = (self :: &Ty) => (
         Inference.Var.print(self, TyShape.print);
@@ -394,6 +397,9 @@ impl Ty as module = (
             | { &(:Ast), &(:Ast) } => :Equal
             | { &(:Ast), _ } => :Less
             | { _, &(:Ast) } => :Greater
+            | { &(:CompilerScope), &(:CompilerScope) } => :Equal
+            | { &(:CompilerScope), _ } => :Less
+            | { _, &(:CompilerScope) } => :Greater
             | { &(:Opaque ref a), &(:Opaque ref b) } => OpaqueTy.compare(a, b)
             | { &(:Opaque _), _ } => :Less
             | { _, &(:Opaque _) } => :Greater

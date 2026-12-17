@@ -87,6 +87,7 @@ const Fns = newtype {
         .bindings :: OrdMap.t[RcStr, Binding],
         .@"impl" :: Expr,
     ) -> (),
+    .scope_lookup :: (&RcStr, .span :: Span) -> &Compiler.Scope.Local,
 };
 
 const FnsContext = @context Fns;

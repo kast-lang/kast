@@ -149,6 +149,14 @@ const Common = (
             .state = interpreter_state,
             .scope,
         } = Interpreter.init();
+        with Interpreter.CompilerFnsContext = {
+            .Scope = {
+                .lookup = (scope, ...args) => (
+                    with Compiler.Scope.Context = scope^;
+                    compiler_fns.scope_lookup(...args)
+                ),
+            },
+        };
         with Interpreter.FnsContext = interpreter_fns;
         with Interpreter.StateContext = interpreter_state;
         with Interpreter.Scope.Context = scope;

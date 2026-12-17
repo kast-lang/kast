@@ -73,6 +73,29 @@ const get_field = (
                     | :None => :None
                 )
             )
+            | :CompilerScope ref scope => with_return (
+                let member_name = match member with (
+                    | :Name ref name => name
+                    | :Index _ => return :None
+                );
+                let compiler_fns = @current Interpreter.CompilerFnsContext;
+                let local = compiler_fns.Scope.lookup(scope, member_name, .span);
+                match local^.shape with (
+                    | :Const ref place => :Some place
+                    | :Binding _ => (
+                        let diagnostic = {
+                            .severity = :Error,
+                            .source = :Interpreter,
+                            .span,
+                            .message = () => (
+                                locked_output.write_str("Can't reference runtime binding like that (should work in future)");
+                            ),
+                            .related = ArrayList.new(),
+                        };
+                        Diagnostic.report_and_unwind(diagnostic)
+                    )
+                )
+            )
             | _ => :None
         )
     );

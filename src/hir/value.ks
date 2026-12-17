@@ -19,6 +19,7 @@ const ValueShape = newtype (
     | :UnwindToken UnwindTokenValue
     | :NativeOpaque NativeOpaqueValue
     | :Template Template
+    | :CompilerScope Compiler.Scope.t
 );
 
 const ArrayListValue = type (ArrayList.t[Place]);
@@ -163,6 +164,7 @@ impl ValueShape as module = (
             | :Type => :Some :Type Ty.new_not_inferred()
             | :Fn _ => :None
             | :Template _ => :None
+            | :CompilerScope => :None
             | :Tuple _ => (
                 # TODO
                 :None
@@ -203,6 +205,9 @@ impl ValueShape as module = (
             )
             | :Fn ref f => Fn.print(f)
             | :Template ref t => Template.print(t)
+            | :CompilerScope _ => (
+                locked_output.write_str("<compiler scope>");
+            )
             | :Tuple ref t => TupleValue.print(t)
             | :Variant ref v => VariantValue.print(v)
             | :NativeFn ref f => (

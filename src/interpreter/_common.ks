@@ -174,6 +174,17 @@ const Interpreter = (
         .get_field :: (&Place, Tuple.Member, .span :: Span) -> &Place,
     };
     const FnsContext = @context Fns;
+
+    const CompilerFns = newtype {
+        .Scope :: {
+            .lookup :: (
+                &Compiler.Scope.t,
+                &RcStr,
+                .span :: Span,
+            ) -> &Compiler.Scope.Local,
+        },
+    };
+    const CompilerFnsContext = @context CompilerFns;
 );
 
 forward!(apply_fn);

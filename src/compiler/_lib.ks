@@ -38,6 +38,7 @@ const Compiler = (
                 .pattern = compile[Pattern],
             },
             .impl_syntax,
+            .scope_lookup = Scope.lookup,
         },
         .state = Rc.new({
             .core_syntax = CoreSyntax.init(),
