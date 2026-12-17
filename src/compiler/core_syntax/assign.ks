@@ -9,7 +9,22 @@ const compile_assign = (
         |> AstHelpers.expect_two_children(:Some { "assignee", "value" });
     let assignee = compile[Assignee](assignee, .expected_ty = :None);
     let value = compile[PlaceExpr](value, .expected_ty = :Some assignee^.ty);
-    (@current FnsContext).inject_assignee_bindings(&assignee);
+    if (@current Scope.Context)^.recursive then (
+        (@current FnsContext).inject_assignee_bindings(&assignee);
+    ) else (
+        -- create new scope, but only if there are new bindings
+        let new_scope = (
+            with Scope.Context = Scope.new(
+                .parent = :Some (@current Scope.Context),
+                .recursive = false,
+            );
+            (@current FnsContext).inject_assignee_bindings(&assignee);
+            @current Scope.Context
+        );
+        if &new_scope^.locals |> OrdMap.length != 0 then (
+            @current Scope.Context = new_scope;
+        );
+    );
     {
         .shape = :Expr :Assign {
             .assignee,

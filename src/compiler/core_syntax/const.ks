@@ -7,6 +7,7 @@ const compile_const = (
 ) -> AnyExpr => (
     let { pattern, value_ast } = root
         |> AstHelpers.expect_two_children(:Some { "pattern", "value" });
+    -- TODO maybe need a separate scope while compiling/evaluating value?
     let pattern = compile[Pattern](pattern, .expected_ty = :None);
     let value = compile[Expr](value_ast, .expected_ty = :Some pattern^.ty);
     let value = Interpreter.eval(&value);
@@ -32,6 +33,12 @@ const compile_const = (
             );
         ),
     };
+    if not (@current Scope.Context)^.recursive then (
+        @current Scope.Context = Scope.new(
+            .parent = :Some (@current Scope.Context),
+            .recursive = false,
+        );
+    );
     Interpreter.pattern_match(&pattern, value);
     let expr_shape = if (@current Scope.Context)^.recursive then (
         :Assign {
