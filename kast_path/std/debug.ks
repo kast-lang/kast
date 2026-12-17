@@ -6,5 +6,5 @@ const print = [T :: Type] (x :: T) -> () => (
 
 const println = [T :: Type] (x :: T) -> () => (
     debug.print(x);
-    io.print("\n");
+    io.stderr.print("\n");
 );

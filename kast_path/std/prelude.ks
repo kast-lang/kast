@@ -22,8 +22,8 @@ const Float64 = std.Float64;
 const Char = std.Char;
 const String = std.String;
 
-const print = std.io.print;
-const println = std.io.println;
+const print = std.io.stdout.print;
+const println = std.io.stdout.println;
 const debug = std.debug;
 const to_string = std.String.to_string;
 const to_string_repr = std.String.to_string_repr;

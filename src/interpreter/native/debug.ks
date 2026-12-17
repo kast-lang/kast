@@ -3,6 +3,7 @@ use (import "./_common.ks").*;
 const init_debug_print = () => (
     init_fn("debug.print", @move (fn_ty, .span) => (
         @move (args :: Args, .caller :: Span) -> Value => (
+            with Output = (@current Stderr);
             lock_output(() => (
                 Tuple.print(
                     &args^.tuple,
