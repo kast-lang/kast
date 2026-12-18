@@ -5,7 +5,7 @@ const stdout = (
 
     const print :: String -> () = @native "stdout.print";
 
-    const println = (line :: String) => (
+    const println = (line :: String) -> () => (
         print(line);
         print("\n");
     );
@@ -16,7 +16,7 @@ const stderr = (
 
     const print :: String -> () = @native "stderr.print";
 
-    const println = (line :: String) => (
+    const println = (line :: String) -> () => (
         print(line);
         print("\n");
     );
