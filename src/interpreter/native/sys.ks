@@ -74,4 +74,29 @@ use (import "./_common.ks").*;
             )
         )
     ));
+    init_fn("sys.env", @move (fn_ty, .span) => (
+        @move (args :: Args, .caller :: Span) -> Value => (
+            let name = args^.tuple
+                |> Tuple.unwrap_unnamed_1
+                |> expect_value.into_string(.span = caller);
+            if std.sys.get_env(&name |> RcStr.as_str) is :Some value then (
+                construct_variant_value(
+                    fn_ty^.result,
+                    &RcStr.allocate("Some"),
+                    :Some (ty => Value.new_inferred(
+                        :String RcStr.from_String(value),
+                        ty
+                    )),
+                    .span = caller,
+                )
+            ) else (
+                construct_variant_value(
+                    fn_ty^.result,
+                    &RcStr.allocate("None"),
+                    :None,
+                    .span = caller,
+                )
+            )
+        )
+    ));
 )

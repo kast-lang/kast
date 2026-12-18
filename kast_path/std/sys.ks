@@ -1,5 +1,9 @@
 module:
 
+const env = (name :: String) -> Option[String] => (
+    (@native "sys.env" :: String -> Option[String])(name)
+);
+
 const argv = () -> collections.ArrayList[String] => (
     (@native "sys.argv" :: () -> _)()
 );
