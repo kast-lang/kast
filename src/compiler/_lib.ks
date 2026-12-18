@@ -68,7 +68,7 @@ const Compiler = (
 
     const Compilable = [Self] newtype {
         .set_span :: (&mut Self, Span) -> (),
-        .unit :: (.span :: Span) -> Self,
+        .unit :: (.span :: Span, .expected_ty :: Option.t[Ty]) -> Self,
         .number :: (&Token.NumberToken, .span :: Span, .expected_ty :: Option.t[Ty]) -> Self,
         .ident :: (&RcStr, .span :: Span, .expected_ty :: Option.t[Ty]) -> Self,
         .string :: (&Token.StringToken, .span :: Span, .expected_ty :: Option.t[Ty]) -> Self,
@@ -77,7 +77,10 @@ const Compiler = (
 
     impl AnyExpr as Compilable = {
         .set_span = (...) => (),
-        .unit = (.span) => { .shape = :Expr :Unit, .ty = Ty.UNIT },
+        .unit = (.span, .expected_ty) => {
+            .shape = :Expr :Unit,
+            .ty = check_expected(Ty.UNIT, .expected_ty, .span),
+        },
         .number = (&{ .raw }, .span, .expected_ty) => (
             let const_place = Lazy.new(@move () => (
                 let raw = &raw;
@@ -235,8 +238,8 @@ const Compiler = (
         .set_span = (self, span) => (
             self^^.span = span;
         ),
-        .unit = (.span) => any_expr_to_expr(
-            (AnyExpr as Compilable).unit(.span),
+        .unit = (.span, .expected_ty) => any_expr_to_expr(
+            (AnyExpr as Compilable).unit(.span, .expected_ty),
             .span,
         ),
         .number = (...args) => any_expr_to_expr(
@@ -260,8 +263,8 @@ const Compiler = (
         .set_span = (self, span) => (
             self^^.span = span;
         ),
-        .unit = (.span) => any_expr_to_place_expr(
-            (AnyExpr as Compilable).unit(.span),
+        .unit = (.span, .expected_ty) => any_expr_to_place_expr(
+            (AnyExpr as Compilable).unit(.span, .expected_ty),
             .span,
         ),
         .number = (...args) => any_expr_to_place_expr(
@@ -285,10 +288,13 @@ const Compiler = (
         .set_span = (self, span) => (
             self^^.span = span;
         ),
-        .unit = (.span) => Rc.new({
-            .shape = :Const Ty.UNIT,
-            .span,
-        }),
+        .unit = (.span, .expected_ty) => (
+            check_expected(Ty.TYPE, .expected_ty, .span);
+            Rc.new({
+                .shape = :Const Ty.UNIT,
+                .span,
+            })
+        ),
         .number = (.span, ...) => (
             let diagnostic = {
                 .severity = :Error,
@@ -328,7 +334,7 @@ const Compiler = (
         .set_span = (self, span) => (
             self^^.span = span;
         ),
-        .unit = (.span) => panic("TODO unit assignee"),
+        .unit = (.span, .expected_ty) => panic("TODO unit assignee"),
         .number = (..., .span) => (
             let diagnostic = {
                 .severity = :Error,
@@ -429,7 +435,7 @@ const Compiler = (
         .set_span = (self, span) => (
             self^^.span = span;
         ),
-        .unit = (.span) => panic("TODO unit pattern"),
+        .unit = (.span, .expected_ty) => panic("TODO unit pattern"),
         .number = (...) => panic("TODO number pattern"),
         .string = (...) => panic("TODO string pattern"),
         .ident = (name, .span, .expected_ty) => (
@@ -486,7 +492,7 @@ const Compiler = (
         };
         let state = @current StateContext;
         match ast^.shape^ with (
-            | :Empty => (K as Compilable).unit(.span)
+            | :Empty => (K as Compilable).unit(.span, .expected_ty)
             | :Token ref token => match token^.shape^ with (
                 | :Ident { .name = ref name, ... } => (K as Compilable).ident(name, .span, .expected_ty)
                 | :Number ref number => (K as Compilable).number(number, .span, .expected_ty)
