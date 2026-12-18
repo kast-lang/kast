@@ -117,18 +117,20 @@ const new_output = (
             if s == "" then break;
             let i = s |> String.index_of('\n');
             if not started_line and i != 0 then (
-                if (@current LockedOutput)^.color then (
-                    write("\x1b[");
-                    write(ansi.Mode.open_code(:Dim));
-                    write("m");
-                );
-                for _ in 0..indentation^ do (
-                    write(&indentation_string |> as_str);
-                );
-                if (@current LockedOutput)^.color then (
-                    write("\x1b[");
-                    write(ansi.Mode.close_code(:Dim));
-                    write("m");
+                if indentation^ != 0 then (
+                    if (@current LockedOutput)^.color then (
+                        write("\x1b[");
+                        write(ansi.Mode.open_code(:Dim));
+                        write("m");
+                    );
+                    for _ in 0..indentation^ do (
+                        write(&indentation_string |> as_str);
+                    );
+                    if (@current LockedOutput)^.color then (
+                        write("\x1b[");
+                        write(ansi.Mode.close_code(:Dim));
+                        write("m");
+                    );
                 );
             );
             if i < 0 then (
