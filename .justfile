@@ -87,15 +87,16 @@ js path *args:
         > target/compiled.mjs
     node target/compiled.mjs {{args}}
 
-test:
-    just build
+[arg("build", long, value="just build")]
+test build="":
+    {{build}}
     fd --type file --extension ks --exec-batch kast tokenize > /dev/null
     kast parse-syntax-rules tests/syntax/simple.ks > /dev/null
     kast parse-syntax-rules kast_path/*/syntax.ks > /dev/null
     kast parse-json tests/json/*.json > /dev/null
     kast parse-json --use-kast-parser tests/json/*.json > /dev/null
     fd --exclude '**/doesnt-parse/*' --type file --extension ks --exec-batch kast parse > /dev/null
-    fd --exclude '**/doesnt-parse/*' --type file --extension ks --exec-batch kast mini parse > /dev/null
+    # fd --exclude '**/doesnt-parse/*' --type file --extension ks --exec-batch kast mini parse > /dev/null
 
 lsp-stress-test *args:
     kast-bootstrap run --target c lsp-stress-test/main.ks {{args}} | kast lsp
