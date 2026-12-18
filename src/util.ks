@@ -4,10 +4,12 @@ use std.collections.OrdMap;
 module:
 
 const compare_rc_ptr = [T] (a :: &Rc.t[T], b :: &Rc.t[T]) -> std.cmp.Ordering => (
-    let cmp :: @opaque_type "ptrdiff_t" = @native "\(a)->data - \(b)->data";
-    if @native "\(cmp) < 0" then (
+    const ip = @opaque_type "uintptr_t";
+    let a :: ip = @native "(uintptr_t)\(a)->data";
+    let b :: ip = @native "(uintptr_t)\(b)->data";
+    if @native "\(a) < \(b)" then (
         :Less
-    ) else if @native "\(cmp) > 0" then (
+    ) else if @native "\(a) > \(b)" then (
         :Greater
     ) else (
         :Equal
