@@ -123,30 +123,32 @@ const get_field = (
                 locked_output.write_str(", as module = ");
                 Place.print(mod_place);
             );
-            let mut prev :: Option.t[Value] = :None;
-            for { .key, .value = _ } in (@current Interpreter.StateContext)^.impl_as_module
-                |> OrdMap.into_iter do (
-                locked_output.write_str("\nexisting impl as module for ");
-                Value.print(&key);
-                if prev is :Some prev then (
-                    locked_output.write_str(", prev = ");
-                    Value.print(&prev);
-                    locked_output.write_str(", compare with prev = ");
-                    let ordering = match Value.compare(&key, &prev) with (
+            @comment_out (
+                let mut prev :: Option.t[Value] = :None;
+                for { .key, .value = _ } in (@current Interpreter.StateContext)^.impl_as_module
+                    |> OrdMap.into_iter do (
+                    locked_output.write_str("\nexisting impl as module for ");
+                    Value.print(&key);
+                    if prev is :Some prev then (
+                        locked_output.write_str(", prev = ");
+                        Value.print(&prev);
+                        locked_output.write_str(", compare with prev = ");
+                        let ordering = match Value.compare(&key, &prev) with (
+                            | :Less => "less"
+                            | :Greater => "greater"
+                            | :Equal => "equal"
+                        );
+                        locked_output.write_str(ordering);
+                    );
+                    locked_output.write_str(", compare with value = ");
+                    let ordering = match Value.compare(&key, value) with (
                         | :Less => "less"
                         | :Greater => "greater"
                         | :Equal => "equal"
                     );
                     locked_output.write_str(ordering);
+                    prev = :Some key;
                 );
-                locked_output.write_str(", compare with value = ");
-                let ordering = match Value.compare(&key, value) with (
-                    | :Less => "less"
-                    | :Greater => "greater"
-                    | :Equal => "equal"
-                );
-                locked_output.write_str(ordering);
-                prev = :Some key;
             );
         ),
         .related = ArrayList.new(),
