@@ -123,6 +123,13 @@ const get_field = (
                 locked_output.write_str(", as module = ");
                 Place.print(mod_place);
             );
+            for { .key, .value } in (@current Interpreter.StateContext)^.impl_as_module
+                |> OrdMap.into_iter do (
+                locked_output.write_str("\nexisting impl as module for ");
+                Value.print(&key);
+                locked_output.write_str(" = ");
+                Place.print(&value);
+            );
         ),
         .related = ArrayList.new(),
     };

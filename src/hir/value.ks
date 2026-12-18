@@ -120,7 +120,9 @@ impl Template as module = (
     );
 
     const print = (self :: &Template) => (
-        locked_output.write_str("<template>");
+        locked_output.write_str("<template ");
+        locked_output.write_str(&to_string(@native "(\(type Int64))\(self)->data" :: Int64) |> as_str);
+        locked_output.write_str(">");
     );
 );
 

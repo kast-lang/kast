@@ -21,10 +21,13 @@ const Log = (
         | :Error => 4
     );
 
-    const min_level :: Level = :Info;
+    const Context = @context newtype {
+        .min_level :: Level,
+        .output :: OutputSync,
+    };
 
     const should_log = (level :: Level) -> Bool => (
-        level_idx(level) >= level_idx(min_level)
+        level_idx(level) >= level_idx((@current Context).min_level)
     );
 
     const with_level_impl = (level :: Level, message :: () -> ()) => with_return (
@@ -36,7 +39,7 @@ const Log = (
             | :Warn => { :Yellow, "WARN" }
             | :Error => { :Red, "ERROR" }
         );
-        with Output = (@current Stderr);
+        with Output = (@current Context).output;
         lock_output(() => (
             let output = @current LockedOutput;
             ansi.with_mode(

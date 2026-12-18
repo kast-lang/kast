@@ -1,5 +1,6 @@
 module:
 
+use (import "../log.ks").*;
 use (import "../diagnostic.ks").*;
 use (import "../token_stream.ks").*;
 use (import "../source.ks").*;
@@ -66,12 +67,14 @@ const Common = (
             ),
             .stop_on_error :: Bool,
             .color :: ColorMode,
+            .min_log_level :: Log.Level,
         };
 
         const default = () -> Args.t => {
             .output_mode = :Human,
             .stop_on_error = true,
             .color = :Auto,
+            .min_log_level = :Info,
         };
 
         const parse_arg = (
@@ -97,6 +100,20 @@ const Common = (
             if arg == "--continue-on-error" then (
                 args^.stop_on_error = false;
                 arg_idx^ += 1;
+                return;
+            );
+            if arg == "--log" then (
+                let value = std.sys.argv_at(arg_idx^ + 1);
+                args^.min_log_level = if value == "info" then (
+                    :Info
+                ) else if value == "debug" then (
+                    :Debug
+                ) else if value == "trace" then (
+                    :Trace
+                ) else (
+                    Diagnostic.abort("Unexpected value for --log. Use info/debug/trace")
+                );
+                arg_idx^ += 2;
                 return;
             );
             if arg == "--color" then (

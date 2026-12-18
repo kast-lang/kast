@@ -178,7 +178,7 @@ const Parser = (
                 | :Error _ => ()
                 | _ => break
             );
-            Log.debug_fn(() => (
+            Log.trace_fn(() => (
                 locked_output.write_str("Skipping ");
                 Token.print(&peek);
             ));
@@ -211,7 +211,7 @@ const Parser = (
         );
         if do_parse then (
             let ignored_tokens_before = Rc.new(claim_ignored_tokens());
-            Log.debug!("Parsed single token \(String.escape(peek_raw))");
+            Log.trace!("Parsed single token \(String.escape(peek_raw))");
             ctx^.token_stream |> TokenStream.advance;
             let parsed = match peek.shape^ with (
                 | :InterpolatedString {
@@ -333,6 +333,10 @@ const Parser = (
                 for part in &parts |> ArrayList.iter do (
                     locked_output.write_str(" ");
                     match part^ with (
+                        | :Ignored ref token => (
+                            locked_output.write_str("ignored:");
+                            locked_output.write_str(token |> Token.raw);
+                        )
                         | :Keyword ref token => (
                             locked_output.write_str(token |> Token.raw);
                         )
@@ -353,7 +357,7 @@ const Parser = (
             let peek = &ctx^.token_stream^ |> TokenStream.peek;
             let peek_raw = &peek |> Token.raw;
 
-            Log.debug_fn(() => (
+            Log.trace_fn(() => (
                 locked_output.write_str("Looking at ");
                 Token.print(&peek);
                 locked_output.write_str("\ncontinuation keywords:");
@@ -372,7 +376,7 @@ const Parser = (
                         and &dyn_ctx^.continuation_keywords
                             |> OrdSet.contains(keyword)
                     ) then (
-                        Log.debug!("Not following keyword \(String.escape(keyword |> RcStr.as_str)) because it is a continuation keyword");
+                        Log.trace!("Not following keyword \(String.escape(keyword |> RcStr.as_str)) because it is a continuation keyword");
                         return false;
                     );
                 );
@@ -387,7 +391,7 @@ const Parser = (
                         &mut parts |> ArrayList.push_back(:Ignored token);
                     );
                     ctx^.token_stream |> TokenStream.advance;
-                    Log.debug!("Following with keyword \(String.escape(peek_raw))");
+                    Log.trace!("Following with keyword \(String.escape(peek_raw))");
                     node = &edge^.target;
                     made_progress = true;
                     &mut parts |> ArrayList.push_back(:Keyword peek);
@@ -438,7 +442,7 @@ const Parser = (
                             :None
                         );
                         if value is :Some ast then (
-                            Log.debug!("Following with value");
+                            Log.trace!("Following with value");
                             node = &edge^.target;
                             made_progress = true;
                             &mut parts |> ArrayList.push_back(:Value ast);
@@ -535,7 +539,7 @@ const Parser = (
             .shape = Rc.new(shape),
             .span,
         };
-        Log.debug_fn(() => (
+        Log.trace_fn(() => (
             locked_output.write_str("Parsed at ");
             Span.print(&span);
             locked_output.write_str("\n");
@@ -567,7 +571,7 @@ const Parser = (
         rule :: &SyntaxRule.t,
         .error_span :: Span,
     ) -> Ast.Group => (
-        Log.debug!("Collecting values for \(String.escape(&rule^.name |> RcStr.as_str))");
+        Log.trace!("Collecting values for \(String.escape(&rule^.name |> RcStr.as_str))");
         let mut parsed_part_idx = 0;
         let result = collect_values_from(
             &mut parsed_part_idx,
@@ -580,7 +584,7 @@ const Parser = (
             print_parsed_parts(&parsed_parts);
             panic_fmt!("Too many values supplied for the rule \(String.escape(&rule^.name |> RcStr.as_str))")
         ) else (
-            Log.debug!("Values have been collected for \(String.escape(&rule^.name |> RcStr.as_str))");
+            Log.trace!("Values have been collected for \(String.escape(&rule^.name |> RcStr.as_str))");
             result
         )
     );
@@ -620,7 +624,7 @@ const Parser = (
             let rule_part = &rule_group_parts^.[rule_part_idx];
             match ({ parsed_part, rule_part } :: { _, _ }) with (
                 | { &(:Value ast), &(:Value { .name, ... }) } => (
-                    Log.debug_fn(() => (
+                    Log.trace_fn(() => (
                         locked_output.write_str("Matched value ");
                         Span.print(&ast.span);
                     ));
@@ -637,7 +641,7 @@ const Parser = (
                             () => locked_output.write_str("Incorrectly matched keyword")
                         );
                     );
-                    Log.debug_fn(() => (
+                    Log.trace_fn(() => (
                         locked_output.write_str("Matched keyword ");
                         Token.print(token);
                     ));
@@ -677,7 +681,7 @@ const Parser = (
                             );
                         )
                     );
-                    Log.debug_fn(() => (
+                    Log.trace_fn(() => (
                         locked_output.write_str("Matching group at ");
                         Span.print(&rule_group^.span);
                     ));
@@ -688,7 +692,7 @@ const Parser = (
                         .rule_group = :Some rule_group,
                         .error_span,
                     );
-                    Log.debug!("Group matched");
+                    Log.trace!("Group matched");
                     let group = Rc.new(group);
                     &mut ast_parts |> ArrayList.push_back(:Group group);
                     &mut children |> Tuple.add(name, :Group group);
@@ -770,11 +774,11 @@ const Parser = (
 
     const try_parse = (.priority_filter :: SyntaxRule.PriorityFilter) -> ParseResult => (
         let mut progress = :None;
-        Log.debug!("Try parse");
+        Log.trace!("Try parse");
         loop (
             match try_parse_or_extend_minimal(progress, .priority_filter) with (
                 | :MadeProgress ast => (
-                    Log.debug!("Made progress");
+                    Log.trace!("Made progress");
                     progress = :Some ast;
                 )
                 | :NoProgress { .starting_value } => (
@@ -783,7 +787,7 @@ const Parser = (
                 )
             );
         );
-        Log.debug!("Try parse done");
+        Log.trace!("Try parse done");
         match progress with (
             | :None => :NoProgress
             | :Some ast => :MadeProgress ast

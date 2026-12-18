@@ -365,7 +365,7 @@ const SyntaxParser = (
             with Diagnostic.UnwindableHandler = {
                 .unwind_on_error = () => (
                     if token_stream^.index == index_before then (
-                        Log.debug!("skipping \(String.escape(Token.raw(&peek)))");
+                        Log.trace!("skipping \(String.escape(Token.raw(&peek)))");
                         token_stream |> TokenStream.advance;
                     );
                     continue
@@ -380,10 +380,10 @@ const SyntaxParser = (
             token_stream |> expect_and_advance("@syntax");
             match parse_syntax_command(token_stream).command with (
                 | :FromScratch => (
-                    Log.debug!("parsed from_scratch");
+                    Log.trace!("parsed from_scratch");
                 )
                 | :Rule rule => (
-                    Log.debug!("parsed rule \(String.escape(&rule.name |> RcStr.as_str))");
+                    Log.trace!("parsed rule \(String.escape(&rule.name |> RcStr.as_str))");
                     &mut result |> ArrayList.push_back(rule);
                 )
             );

@@ -18,7 +18,7 @@ build-release:
     CFLAGS='-g -O3 -lbacktrace -lffi -lm' just build
     cp target/kast.exe target/kast-release.exe
 
-[arg("sanitize", long, value="-fsanitize=address,leak,undefined")]
+[arg("sanitize", long, value="-fsanitize=address,leak,undefined -fno-sanitize-recover=all")]
 post-build sanitize="" src="target/kast.c" out="target/kast.exe":
     ${KAST_BIN:-kast-bootstrap} cc {{sanitize}} {{src}} -o {{out}}
 

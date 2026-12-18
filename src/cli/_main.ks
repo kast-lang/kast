@@ -127,6 +127,11 @@ with Stderr = new_std_output(
 @defer Output_drop(@current Stderr);
 with Output = (@current Stdout);
 
+with Log.Context = {
+    .min_level = common_args.min_log_level,
+    .output = @current Stderr,
+};
+
 with Diagnostic.HandlerContext = Diagnostic.default_handler(.stop_on_error = common_args.stop_on_error);
 match subcommand with (
     | :Tokenize args => Tokenize.run(common_args, args)

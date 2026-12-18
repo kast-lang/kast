@@ -109,6 +109,7 @@
             inotify-tools
             hyperfine
             gcc
+            # clang
             gdb
             boehmgc
             raylib
