@@ -458,8 +458,8 @@ module Impl = struct
 
   and unite_ty_generic : ty_generic Inference.unite =
     fun ~span
-      { args = { pattern = args_a }; result = result_a }
-      { args = { pattern = args_b }; result = result_b } ->
+      ({ args = { pattern = args_a }; result = result_a } as a)
+      ({ args = { pattern = args_b }; result = result_b } as b) ->
     let result : ty_generic =
       let bindings_ab = unite_pattern ~span args_a args_b in
       let sub_ty = Option.get !sub_ty in
@@ -468,7 +468,9 @@ module Impl = struct
         let target_scope =
           bindings
           |> List.map snd
-          |> List.fold_left (fun acc binding -> VarScope.deepest acc binding.scope) None
+          |> List.fold_left
+               (fun acc binding -> VarScope.deepest acc binding.scope)
+               (VarScope.unite (VarScope.of_ty_generic a) (VarScope.of_ty_generic b))
         in
         Log.trace (fun log -> log "target_scope = %a" Print.print_var_scope target_scope);
         let state : Types.interpreter_state =
