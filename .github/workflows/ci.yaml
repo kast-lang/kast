@@ -21,6 +21,8 @@ jobs:
           nix develop . --command npm install
           nix develop . --command dune build
           nix develop . --command dune runtest
+        env:
+          KAST_PATH: ".."
       - name: Collect artifacts
         run: |
           mkdir -p artifacts
