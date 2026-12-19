@@ -312,34 +312,42 @@ and instantiate
            arg
            Ty.print
            (Value.ty_of result));
-       fork (fun () ->
-         Log.trace (fun log -> log "Waiting for instantiation name at %a" Span.print span);
-         let name = Value.name result in
-         Log.trace (fun log ->
-           log
-             "Inferred instantiation value at %a name = %a"
-             Span.print
-             span
-             Value.print
-             result);
-         let name =
-           name.var |> Inference.Var.await_inferred ~error_shape:(fun () -> None)
-         in
-         (match name with
-          | None -> ()
-          | Some name ->
-            Log.trace (fun log ->
-              log
-                "Inferred instantiation at %a name = %a"
-                Span.print
-                span
-                Kast_types.Print.print_name_shape
-                name));
-         match name with
-         | Some (Instantiation { generic = ty_generic; arg = ty_arg }) ->
-           generic |> Inference.Value.expect_inferred_as ~span ty_generic;
-           arg |> Inference.Value.expect_inferred_as ~span ty_arg
-         | _ -> ());
+       if false
+       then
+         fork (fun () ->
+           (* THIS IS INFERRING THE GENERIC ITSELF
+              if we unify the result of instantiation with result of another instantiation
+              it assumes the generic was the same, and argument was the same
+              we probably actually dont want that
+            *)
+           Log.trace (fun log ->
+             log "Waiting for instantiation name at %a" Span.print span);
+           let name = Value.name result in
+           Log.trace (fun log ->
+             log
+               "Inferred instantiation value at %a name = %a"
+               Span.print
+               span
+               Value.print
+               result);
+           let name =
+             name.var |> Inference.Var.await_inferred ~error_shape:(fun () -> None)
+           in
+           (match name with
+            | None -> ()
+            | Some name ->
+              Log.trace (fun log ->
+                log
+                  "Inferred instantiation at %a name = %a"
+                  Span.print
+                  span
+                  Kast_types.Print.print_name_shape
+                  name));
+           match name with
+           | Some (Instantiation { generic = ty_generic; arg = ty_arg }) ->
+             generic |> Inference.Value.expect_inferred_as ~span ty_generic;
+             arg |> Inference.Value.expect_inferred_as ~span ty_arg
+           | _ -> ());
        fork (fun () ->
          let actual_result =
            match generic |> Value.await_inferred with
