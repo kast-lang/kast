@@ -61,7 +61,42 @@ impl OrdMap as module (
         )) |> Option.map(kv => &kv^.value)
     );
 
-    const into_iter = [K, V] (self :: OrdMap[K, V]) -> std.iter.Iterable[KV[K, V]] => (
+    const get_mut = [K, V] (
+        self :: &mut OrdMap[K, V],
+        key :: &K,
+    ) -> Option[type (&mut V)] => (
+        Treap.find_mut(&mut self^.inner, node => (
+            let kv = &node^.data.data;
+            match self^.compare(key, &kv^.key) with (
+                | :Less => :Left
+                | :Equal => :Here
+                | :Greater => :Right
+            )
+        )) |> Option.map(kv => &mut kv^.value)
+    );
+
+    const get_or_init = [K, V] (
+        self :: &mut OrdMap[K, V],
+        key :: K,
+        init :: () -> V,
+    ) -> &mut V => (
+        if self |> get_mut(&key) is :Some existing then (
+            existing
+        ) else (
+            self |> set(key, init());
+            self |> get_mut(&key) |> Option.unwrap
+        )
+    );
+
+    const iter = [K, V] (
+        self :: &OrdMap[K, V],
+    ) -> std.iter.Iterable[type (&KV[K, V])] => (
+        Treap.iter(&self^.inner)
+    );
+
+    const into_iter = [K, V] (
+        self :: OrdMap[K, V],
+    ) -> std.iter.Iterable[KV[K, V]] => (
         Treap.into_iter(self.inner)
     );
 

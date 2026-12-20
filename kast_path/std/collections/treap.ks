@@ -147,6 +147,51 @@ impl Treap as module (
         find_impl(&self^.arena^, self^.root, f)
     );
 
+    const find_mut_impl = [T] (
+        arena :: &mut Arena[T],
+        root :: Option[Int],
+        f :: &BinaryTree.Node[Treap.Node[T]] -> FindBehavior,
+    ) -> Option[type (&mut T)] => (
+        match root with (
+            | :None => :None
+            | :Some root => (
+                let node = &mut arena^.[root];
+                match f(&node^) with (
+                    | :Here => :Some &mut node^.data.data
+                    | :Left => find_mut_impl(arena, node^.left, f)
+                    | :Right => find_mut_impl(arena, node^.right, f)
+                )
+            )
+        )
+    );
+    const find_mut = [T] (
+        self :: &mut Treap[T],
+        f :: &BinaryTree.Node[Treap.Node[T]] -> FindBehavior,
+    ) -> Option[type (&mut T)] => (
+        find_mut_impl(&mut self^.arena^, self^.root, f)
+    );
+
+    const iter_impl = [T] (
+        arena :: &mut Arena[T],
+        root :: Option[Int],
+        consumer :: &T -> (),
+    ) => (
+        match root with (
+            | :None => ()
+            | :Some root_index => (
+                let node = &arena^.[root_index];
+                iter_impl(arena, node^.left, consumer);
+                consumer(&node^.data.data);
+                iter_impl(arena, node^.right, consumer);
+            )
+        )
+    );
+    const iter = [T] (self :: &Treap[T]) -> std.iter.Iterable[type (&T)] => {
+        .iter = @move consumer => (
+            iter_impl(self^.arena, self^.root, consumer)
+        ),
+    };
+
     const into_iter_impl = [T] (
         arena :: &mut Arena[T],
         root :: Option[Int],
@@ -162,7 +207,6 @@ impl Treap as module (
             )
         )
     );
-
     const into_iter = [T] (self :: Treap[T]) -> std.iter.Iterable[T] => {
         .iter = @move consumer => (
             into_iter_impl(self.arena, self.root, consumer)
