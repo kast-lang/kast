@@ -45,7 +45,7 @@ impl ArrayList as module (
         (@native "ArrayList.pop_back" :: _ -> _)(self)
     );
 
-    const iter_todo_rename = [T] (self :: &ArrayList[T]) -> iter.Iterable[type (&T)] => {
+    const iter = [T] (self :: &ArrayList[T]) -> std.iter.Iterable[type (&T)] => {
         .iter = @move consumer => (
             for i in 0..(self |> length[T]) do (
                 consumer(self |> at[T](i));
@@ -53,7 +53,7 @@ impl ArrayList as module (
         ),
     };
 
-    const iter_mut = [T] (self :: &mut ArrayList[T]) -> iter.Iterable[type (&mut T)] => {
+    const iter_mut = [T] (self :: &mut ArrayList[T]) -> std.iter.Iterable[type (&mut T)] => {
         .iter = @move consumer => (
             for i in 0..(&self^ |> length[T]) do (
                 consumer(self |> at_mut[T](i));
@@ -61,7 +61,7 @@ impl ArrayList as module (
         ),
     };
 
-    const into_iter = [T] (self :: ArrayList[T]) -> iter.Iterable[T] => {
+    const into_iter = [T] (self :: ArrayList[T]) -> std.iter.Iterable[T] => {
         .iter = @move consumer => (
             let self = &self;
             for i in 0..length[T](self) do (
@@ -70,7 +70,7 @@ impl ArrayList as module (
         ),
     };
 
-    const from_iter = [T] (iter :: iter.Iterable[T]) -> ArrayList[T] => (
+    const from_iter = [T] (iter :: std.iter.Iterable[T]) -> ArrayList[T] => (
         let mut list = new[T]();
         for value in iter do (
             push_back[T](&mut list, value);
@@ -80,7 +80,7 @@ impl ArrayList as module (
 
     const extend = [T] (
         self :: &mut ArrayList[T],
-        iter :: iter.Iterable[T],
+        iter :: std.iter.Iterable[T],
     ) => (
         for x in iter do (
             self |> push_back(x);

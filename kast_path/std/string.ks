@@ -22,15 +22,15 @@ impl String as module (
         (@native "String.concat" :: (_, _) -> _)(a, b)
     );
 
-    const iteri = (s :: String) -> iter.Iterable[type { Int, Char }] => (
+    const iteri = (s :: String) -> std.iter.Iterable[type { Int, Char }] => (
         (@native "String.iteri" :: _ -> _)(s)
     );
 
-    const iteri_rev = (s :: String) -> iter.Iterable[type { Int, Char }] => (
+    const iteri_rev = (s :: String) -> std.iter.Iterable[type { Int, Char }] => (
         (@native "String.iteri_rev" :: _ -> _)(s)
     );
 
-    const iter_todo_rename = (s :: String) -> iter.Iterable[Char] => {
+    const iter = (s :: String) -> std.iter.Iterable[Char] => {
         .iter = @move consumer => (
             for { i, c } in iteri(s) do (
                 consumer(c);
@@ -38,7 +38,7 @@ impl String as module (
         ),
     };
 
-    const iter_rev = (s :: String) -> iter.Iterable[Char] => {
+    const iter_rev = (s :: String) -> std.iter.Iterable[Char] => {
         .iter = @move consumer => (
             for { i, c } in iteri_rev(s) do (
                 consumer(c);
@@ -108,7 +108,7 @@ impl String as module (
     const split = (
         s :: String,
         split_on :: Char,
-    ) -> iter.Iterable[String] => {
+    ) -> std.iter.Iterable[String] => {
         .iter = @move consumer => (
             let mut start = 0;
             let perform_split = i => (
@@ -127,7 +127,7 @@ impl String as module (
     const split_str = (
         s :: String,
         split_on :: String,
-    ) -> iter.Iterable[String] => {
+    ) -> std.iter.Iterable[String] => {
         .iter = @move consumer => (
             let mut start = 0;
             let perform_split = i => (
@@ -147,7 +147,7 @@ impl String as module (
         ),
     };
 
-    const lines = (s :: String) -> iter.Iterable[String] => (
+    const lines = (s :: String) -> std.iter.Iterable[String] => (
         split(s, '\n')
     );
 
