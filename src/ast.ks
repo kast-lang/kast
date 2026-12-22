@@ -92,6 +92,10 @@ const MakeAstModule = (
         };
 
         const Group = newtype {
+            -- TODO: parts duplicate children
+            -- maybe children should just be indices into parts?
+            -- there have been performance bugs because of processing
+            -- children multiple times (exponential because of nested repeating)
             .parts :: ArrayList.t[Part],
             .children :: Tuple.t[Child],
             .span :: Span,

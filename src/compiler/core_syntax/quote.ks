@@ -1,6 +1,7 @@
 use (import "./_common.ks").*;
 
 const quote = (
+    -- TODO copypasta when evaluating (other direction QuoteExpr -> Ast)
     module:
 
     const Context = @context newtype {
@@ -47,14 +48,27 @@ const quote = (
         )
     );
 
+    const GroupContext = @context newtype {
+        .values :: OrdMap.t[Rc.t[Ast.t], Rc.t[QuoteExpr.t]],
+        .groups :: OrdMap.t[Rc.t[Ast.Group], Rc.t[QuoteExpr.Group]],
+    };
+
     const go_part = (
         part :: &Ast.Part,
     ) -> QuoteExpr.Part => (
         match part^ with (
             | :Ignored token => :Ignored token
             | :Keyword token => :Keyword token
-            | :Value ref ast => :Value Rc.new(go(&ast^^))
-            | :Group ref group => :Group Rc.new(go_group(&group^^))
+            | :Value ref ast => :Value (
+                &(@current GroupContext).values
+                    |> OrdMap.get(ast)
+                    |> Option.unwrap
+            )^
+            | :Group ref group => :Group (
+                &(@current GroupContext).groups
+                    |> OrdMap.get(group)
+                    |> Option.unwrap
+            )^
         )
     );
 
@@ -66,9 +80,17 @@ const quote = (
             .children = ref children,
             .span,
         } = group^;
+        with GroupContext = {
+            .values = OrdMap.new_with_compare(compare_rc_ptr[_]),
+            .groups = OrdMap.new_with_compare(compare_rc_ptr[_]),
+        };
+        -- process children first - to cache then in the group context
+        let children = go_tuple(children, go_child);
+        -- then parts are getting cached stuff
+        let parts = go_list(parts, go_part);
         {
-            .parts = go_list(parts, go_part),
-            .children = go_tuple(children, go_child),
+            .parts,
+            .children,
             .span,
         }
     );
@@ -77,8 +99,18 @@ const quote = (
         child :: &Ast.Child,
     ) -> QuoteExpr.Child => (
         match child^ with (
-            | :Value ref ast => :Value Rc.new(go(&ast^^))
-            | :Group ref group => :Group Rc.new(go_group(&group^^))
+            | :Value ref ast => :Value (
+                let result = Rc.new(go(&ast^^));
+                &mut (@current GroupContext).values
+                    |> OrdMap.add(ast^, result);
+                result
+            )
+            | :Group ref group => :Group (
+                let result = Rc.new(go_group(&group^^));
+                &mut (@current GroupContext).groups
+                    |> OrdMap.add(group^, result);
+                result
+            )
         )
     );
 
