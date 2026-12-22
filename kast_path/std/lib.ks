@@ -43,7 +43,7 @@ const range = include "./range.ks";
 const sys = include "./sys.ks";
 
 -- TODO move closer to type defs
-const impl_primitive_type = (
+const impl_primitive_number_type = (
     T :: Ast,
     .bit_ops :: Bool,
 ) -> Ast => `(
@@ -58,18 +58,19 @@ const impl_primitive_type = (
                 std.op.impl_bit_ops(T)
             ) else `()
         );
+        $(std.cmp.impl_native(T));
     );
 );
-include_ast impl_primitive_type(`(Int), .bit_ops = true);
-include_ast impl_primitive_type(`(UInt), .bit_ops = true);
-include_ast impl_primitive_type(`(Int8), .bit_ops = true);
-include_ast impl_primitive_type(`(Int16), .bit_ops = true);
-include_ast impl_primitive_type(`(Int32), .bit_ops = true);
-include_ast impl_primitive_type(`(Int64), .bit_ops = true);
-include_ast impl_primitive_type(`(UInt8), .bit_ops = true);
-include_ast impl_primitive_type(`(UInt16), .bit_ops = true);
-include_ast impl_primitive_type(`(UInt32), .bit_ops = true);
-include_ast impl_primitive_type(`(UInt64), .bit_ops = true);
-include_ast impl_primitive_type(`(Float), .bit_ops = false);
-include_ast impl_primitive_type(`(Float32), .bit_ops = false);
-include_ast impl_primitive_type(`(Float64), .bit_ops = false);
+include_ast impl_primitive_number_type(`(Int), .bit_ops = true);
+include_ast impl_primitive_number_type(`(UInt), .bit_ops = true);
+include_ast impl_primitive_number_type(`(Int8), .bit_ops = true);
+include_ast impl_primitive_number_type(`(Int16), .bit_ops = true);
+include_ast impl_primitive_number_type(`(Int32), .bit_ops = true);
+include_ast impl_primitive_number_type(`(Int64), .bit_ops = true);
+include_ast impl_primitive_number_type(`(UInt8), .bit_ops = true);
+include_ast impl_primitive_number_type(`(UInt16), .bit_ops = true);
+include_ast impl_primitive_number_type(`(UInt32), .bit_ops = true);
+include_ast impl_primitive_number_type(`(UInt64), .bit_ops = true);
+include_ast impl_primitive_number_type(`(Float), .bit_ops = false);
+include_ast impl_primitive_number_type(`(Float32), .bit_ops = false);
+include_ast impl_primitive_number_type(`(Float64), .bit_ops = false);

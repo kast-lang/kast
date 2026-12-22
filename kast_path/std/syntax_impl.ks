@@ -130,11 +130,11 @@ impl syntax ($a %= $b) = `($a = $a % $b);
 impl syntax (-$x) = `(0 - $x);
 impl syntax (+$x) = `($x);
 
-impl syntax ($a < $b) = `(std.cmp.less[type _]($a, $b));
-impl syntax ($a <= $b) = `(std.cmp.less_or_equal[type _]($a, $b));
-impl syntax ($a == $b) = `(std.cmp.equal[type _]($a, $b));
-impl syntax ($a != $b) = `(std.cmp.not_equal[type _]($a, $b));
-impl syntax ($a >= $b) = `(std.cmp.greater_or_equal[type _]($a, $b));
-impl syntax ($a > $b) = `(std.cmp.greater[type _]($a, $b));
+impl syntax ($a < $b) = `(std.cmp.less[type _](&$a, &$b));
+impl syntax ($a <= $b) = `(std.cmp.less_or_equal[type _](&$a, &$b));
+impl syntax ($a == $b) = `(std.cmp.equal[type _](&$a, &$b));
+impl syntax ($a != $b) = `(std.cmp.not_equal[type _](&$a, &$b));
+impl syntax ($a >= $b) = `(std.cmp.greater_or_equal[type _](&$a, &$b));
+impl syntax ($a > $b) = `(std.cmp.greater[type _](&$a, &$b));
 
 impl syntax (&str) = `(std.StringSlice);
