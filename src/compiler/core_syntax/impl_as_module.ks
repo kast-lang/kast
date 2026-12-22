@@ -12,9 +12,12 @@ const compile_impl = (
             "impl",
         });
     let value = eval_ast(value, .expected_ty = :None);
-    let mod = &compile_module_body(@"impl", .expected_ty = :None)
-        |> Interpreter.eval
-        |> Place.init;
+    let @"impl" = @"impl"^;
+    let mod = Lazy.new(@move () => (
+        &compile_module_body(&@"impl", .expected_ty = :None)
+            |> Interpreter.eval
+            |> Place.init
+    ));
     Log.debug_fn(() => (
         locked_output.write_str("impl ");
         Value.print(&value);

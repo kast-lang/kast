@@ -105,8 +105,9 @@ const get_field = (
     let value = read_place(place, .span);
     let as_module = &(@current Interpreter.StateContext)^.impl_as_module
         |> OrdMap.get(value);
-    if as_module is :Some mod_place then (
-        if get_field_impl(mod_place, member, .span) is :Some result then (
+    if as_module is :Some as_module then (
+        let as_module = as_module |> Lazy.force(.span);
+        if get_field_impl(as_module, member, .span) is :Some result then (
             return result;
         );
     );
@@ -119,9 +120,10 @@ const get_field = (
             Tuple.Member.print(&member);
             locked_output.write_str(" in ");
             Value.print(value);
-            if as_module is :Some mod_place then (
+            if as_module is :Some as_module then (
+                let as_module = as_module |> Lazy.force(.span);
                 locked_output.write_str(", as module = ");
-                Place.print(mod_place);
+                Place.print(as_module);
             );
             @comment_out (
                 let mut prev :: Option.t[Value] = :None;
