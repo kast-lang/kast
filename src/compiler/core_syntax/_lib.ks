@@ -60,6 +60,7 @@ const CoreSyntax = (
         add(&mut map, import "./impl_as_module.ks");
         add(&mut map, import "./by_ref.ks");
         add(&mut map, import "./current_compiler_scope.ks");
+        add(&mut map, import "./include_ast.ks");
         map
     );
 );
