@@ -2,6 +2,8 @@ const String :: Type = @native "type String";
 const StringSlice :: Type = @native "type &str";
 
 impl String as module (
+    include_ast std.cmp.impl_native(`(String));
+
     const substring = (
         s :: String,
         offset :: Int,

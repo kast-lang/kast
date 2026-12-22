@@ -22,15 +22,17 @@ const Float :: Type = @native "type Float";
 const Float32 :: Type = @native "type Float32";
 const Float64 :: Type = @native "type Float64";
 
+const Ast :: Type = @native "type Ast";
+
 include "./option.ks";
 const iter = include "./iter.ks";
 
-include "./char.ks";
-include "./string.ks";
-const Ast :: Type = @native "type Ast";
-
 const op = include "./op.ks";
 const cmp = include "./cmp.ks";
+
+include "./char.ks";
+include "./string.ks";
+
 const io = include "./io.ks";
 const random = include "./random.ks";
 const debug = include "./debug.ks";
@@ -60,6 +62,9 @@ const impl_primitive_number_type = (
         );
         $(std.cmp.impl_native(T));
     );
+);
+impl Bool as module (
+    include_ast std.cmp.impl_native(`(Bool));
 );
 include_ast impl_primitive_number_type(`(Int), .bit_ops = true);
 include_ast impl_primitive_number_type(`(UInt), .bit_ops = true);
