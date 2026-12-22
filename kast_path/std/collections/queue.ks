@@ -25,4 +25,8 @@ impl Queue as module (
             )
         )
     );
+
+    const length = [T] (self :: &Queue[T]) -> Int => (
+        Stack.length(&self^.front) + Stack.length(&self^.back)
+    );
 );

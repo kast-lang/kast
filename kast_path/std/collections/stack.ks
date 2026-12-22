@@ -14,4 +14,8 @@ impl Stack as module (
     const pop = [T] (self :: &mut Stack[T]) -> Option[T] => (
         &mut self^.list |> ArrayList.pop_back
     );
+
+    const length = [T] (self :: &Stack[T]) -> Int => (
+        ArrayList.length(&self^.list)
+    );
 );
