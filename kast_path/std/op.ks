@@ -35,7 +35,7 @@ const impl_sub = (T :: Ast) -> Ast => (
     )
 );
 const sub = [T] (a :: T, b :: T) -> T => (
-    (@native "-" :: (T, T) -> T)(a, b)
+    T.op_sub(a, b)
 );
 
 const impl_mul = (T :: Ast) -> Ast => (
@@ -46,7 +46,7 @@ const impl_mul = (T :: Ast) -> Ast => (
     )
 );
 const mul = [T] (a :: T, b :: T) -> T => (
-    (@native "*" :: (T, T) -> T)(a, b)
+    T.op_mul(a, b)
 );
 
 const impl_div = (T :: Ast) -> Ast => (
@@ -57,7 +57,7 @@ const impl_div = (T :: Ast) -> Ast => (
     )
 );
 const div = [T] (a :: T, b :: T) -> T => (
-    (@native "/" :: (T, T) -> T)(a, b)
+    T.op_div(a, b)
 );
 
 -- TODO rename to rem?
@@ -69,7 +69,7 @@ const impl_mod = (T :: Ast) -> Ast => (
     )
 );
 const mod = [T] (a :: T, b :: T) -> T => (
-    (@native "%" :: (T, T) -> T)(a, b)
+    T.op_mod(a, b)
 );
 
 const impl_bit_ops = (T :: Ast) -> Ast => `(
@@ -105,20 +105,20 @@ const impl_bit_ops = (T :: Ast) -> Ast => `(
     ));
 );
 const bit_and = [T] (a :: T, b :: T) -> T => (
-    (@native "bit_and" :: (T, T) -> T)(a, b)
+    T.op_bit_and(a, b)
 );
 const bit_or = [T] (a :: T, b :: T) -> T => (
-    (@native "bit_or" :: (T, T) -> T)(a, b)
+    T.op_bit_or(a, b)
 );
 const bit_xor = [T] (a :: T, b :: T) -> T => (
-    (@native "bit_xor" :: (T, T) -> T)(a, b)
+    T.op_bit_xor(a, b)
 );
 const bit_not = [T] (x :: T) -> T => (
-    (@native "bit_not" :: T -> T)(x)
+    T.op_bit_not(x)
 );
 const bit_shift_left = [T] (a :: T, b :: T) -> T => (
-    (@native "bit_shift_left" :: (T, T) -> T)(a, b)
+    T.op_bit_shift_left(a, b)
 );
 const bit_shift_right = [T] (a :: T, b :: T) -> T => (
-    (@native "bit_shift_right" :: (T, T) -> T)(a, b)
+    T.op_bit_shift_right(a, b)
 );
