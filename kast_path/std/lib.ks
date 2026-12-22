@@ -41,3 +41,35 @@ const collections = include "./collections/_lib.ks";
 const panic = include "./panic.ks";
 const range = include "./range.ks";
 const sys = include "./sys.ks";
+
+-- TODO move closer to type defs
+const impl_primitive_type = (
+    T :: Ast,
+    .bit_ops :: Bool,
+) -> Ast => `(
+    impl $T as module (
+        $(std.op.impl_add(T));
+        $(std.op.impl_sub(T));
+        $(std.op.impl_mul(T));
+        $(std.op.impl_div(T));
+        $(std.op.impl_mod(T));
+        $(
+            if bit_ops then (
+                std.op.impl_bit_ops(T)
+            ) else `()
+        );
+    );
+);
+include_ast impl_primitive_type(`(Int), .bit_ops = true);
+include_ast impl_primitive_type(`(UInt), .bit_ops = true);
+include_ast impl_primitive_type(`(Int8), .bit_ops = true);
+include_ast impl_primitive_type(`(Int16), .bit_ops = true);
+include_ast impl_primitive_type(`(Int32), .bit_ops = true);
+include_ast impl_primitive_type(`(Int64), .bit_ops = true);
+include_ast impl_primitive_type(`(UInt8), .bit_ops = true);
+include_ast impl_primitive_type(`(UInt16), .bit_ops = true);
+include_ast impl_primitive_type(`(UInt32), .bit_ops = true);
+include_ast impl_primitive_type(`(UInt64), .bit_ops = true);
+include_ast impl_primitive_type(`(Float), .bit_ops = false);
+include_ast impl_primitive_type(`(Float32), .bit_ops = false);
+include_ast impl_primitive_type(`(Float64), .bit_ops = false);
