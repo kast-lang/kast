@@ -122,24 +122,38 @@ const Format = (
                 flush_before();
             );
             flush();
-            if ctx^.just_printed_newline then (
-                locked_output.write_str(&(@current Indentation).string |> as_str);
+            let skip_whitespace_len = token^.span.start.column.string_encoding;
+            if ty is :Multiline then (
+                if not ctx^.just_printed_newline then (
+                    locked_output.write_str("\n");
+                );
+                for line in raw |> RcStr.lines do (
+                    let line = &line |> RcStr.as_str;
+                    for { i, c } in line |> String.iteri do (
+                        if not Char.is_whitespace(c) or i == skip_whitespace_len then (
+                            locked_output.write_str(&(@current Indentation).string |> as_str);
+                            locked_output.write_str(line |> String.substring_from(i));
+                            break;
+                        );
+                    );
+                    locked_output.write_str("\n");
+                );
+                ctx^.just_printed_newline = true;
+            ) else (
+                if ctx^.just_printed_newline then (
+                    locked_output.write_str(&(@current Indentation).string |> as_str);
+                );
+                locked_output.write(raw);
+                ctx^.just_printed_newline = false;
             );
-            locked_output.write(raw);
-            ctx^.just_printed_newline = false;
             match ty with (
                 | :Line => (
-                    if ctx^.queued_newlines == 0 then (
+                    if not ctx^.just_printed_newline and ctx^.queued_newlines == 0 then (
                         queue_newline();
                     );
                     flush();
                 )
-                | :Multiline => (
-                    if ctx^.queued_newlines == 0 then (
-                        queue_newline();
-                    );
-                    flush();
-                )
+                | :Multiline => ()
                 | :Block => ()
             );
         ) else (

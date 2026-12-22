@@ -16,6 +16,7 @@ const read_multiline_comment :: ReadFn = () => with_return (
     let suffix = &suffix |> RcStr.as_str;
     while Reader.peek(&reader^) is :Some _ do (
         Reader.advance(reader);
+        skip_whitespace();
         let line = reader |> Reader.read_while(c => c != '\n');
         if &line |> RcStr.as_str |> String.strip_prefix(.prefix = "---") is :Some line_suffix then (
             if suffix == line_suffix then (
