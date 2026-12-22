@@ -507,6 +507,7 @@ module DefaultRules = struct
     let go = ref true in
     while !go && Reader.peek reader = Some '\n' do
       Reader.advance reader;
+      let _ : Token.Types.shape option = read_whitespace lexer in
       let line = lexer.reader |> Reader.read_while (fun c -> c <> '\n') in
       match line |> String.strip_prefix ~prefix:"---" with
       | None -> ()
