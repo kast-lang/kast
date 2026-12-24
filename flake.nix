@@ -30,10 +30,11 @@
               libbacktrace
               libunwind
               libffi
+              wasmtime
             ];
             buildPhase = ''
               export KAST_PATH=${kast-bootstrap}
-              CFLAGS='-g -O3 -lbacktrace -lunwind -lffi -lm' KAST_BIN=kast just build
+              CFLAGS='-g -O3 -lbacktrace -lunwind -lffi -lm -lwasmtime' KAST_BIN=kast just build
             '';
             installPhase = ''
               mkdir $out
@@ -119,9 +120,10 @@
             libbacktrace
             libunwind
             clang-tools
-            tcc
+            tinycc
             libffi
             lldb
+            wasmtime
           ];
           shellHook = ''
             echo Hello from Kast dev shell
@@ -145,7 +147,7 @@
             -Wfatal-errors
             -Wmissing-field-initializers
             -O0
-            -lm -lffi -lbacktrace -lunwind -g -rdynamic
+            -lm -lffi -lbacktrace -lunwind -lwasmtime -g -rdynamic
             -pthread
           '';
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.raylib ];
