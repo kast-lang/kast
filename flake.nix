@@ -124,6 +124,8 @@
             libffi
             lldb
             wasmtime
+            wasm-tools
+            wasm-language-tools
           ];
           shellHook = ''
             echo Hello from Kast dev shell
