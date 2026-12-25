@@ -148,6 +148,7 @@
             -I.
             -Wfatal-errors
             -Wmissing-field-initializers
+            -Wno-cpp
             -O0
             -lm -lffi -lbacktrace -lunwind -lwasmtime -g -rdynamic
             -pthread
