@@ -8,6 +8,7 @@ use (import "../../rc_str.ks").*;
 use (import "../../lazy.ks").*;
 use (import "../../id.ks").*;
 use (import "../../tuple.ks").*;
+use (import "../../log.ks").*;
 const wasmtime = import "../../wasmtime/_lib.ks";
 use std.collections.OrdMap;
 

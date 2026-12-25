@@ -5,9 +5,11 @@ let four = compile(() -> Int => (
 ));
 ---
 
+---
 let add_one = compile((x :: Int) -> Int => (
     @native "i32.const 1 \(x) i32.add"
 ));
+---
 
 let add = compile((a :: Int, b :: Int) -> Int => (
     @native "(i32.add \(a) \(b))"

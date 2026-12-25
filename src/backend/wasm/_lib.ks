@@ -66,10 +66,21 @@ const wasm = (
         module:
 
         const new = (ty :: &Ty, .span :: Span) -> Local => (
-            let arg_ty = ty |> Ty.ensure_inferred_or(
-                error("All types must be inferred when compiling wasm", .span)
-            );
-            let amount = match arg_ty^ with (
+            let ty_shape = ty |> Ty.ensure_inferred_or(() => (
+                Diagnostic.report_and_unwind({
+                    .severity = :Error,
+                    .source = :Compiler,
+                    .message = () => (
+                        locked_output.write_str(
+                            "Can't compile uninferred types to wasm, got "
+                        );
+                        Ty.print(ty);
+                    ),
+                    .span,
+                    .related = ArrayList.new(),
+                })
+            ));
+            let amount = match ty_shape^ with (
                 | :Unit => 0
                 | :Char => 1
                 | :Bool => 1
@@ -125,12 +136,14 @@ const wasm = (
                         |> compile_instruction
                 )
                 | :List folded => (
-                    let mut i = 0;
-                    let first = Instruction.parse(&folded, &mut i, .span);
-                    compile_instructions(folded, .start = i, .span);
+                    i += 1;
+                    let mut first_length = 0;
+                    let first = Instruction.parse(&folded, &mut first_length, .span);
+                    compile_instructions(folded, .start = first_length, .span);
                     compile_instruction(first);
                 )
                 | :Interpolated expr => (
+                    i += 1;
                     compile_expr(expr)
                 )
             );
@@ -239,6 +252,7 @@ const wasm = (
         f :: &Fn,
         .span :: Span,
     ) -> ExportRef => (
+        let body :: &Expr = Lazy.force(&f^^.body, .span);
         with FnContext = {
             .next_local_index = 0,
             .locals = OrdMap.new(),
@@ -251,7 +265,6 @@ const wasm = (
             pattern_match(pattern, :Local arg);
         );
 
-        let body :: &Expr = Lazy.force(&f^^.body, .span);
         compile_expr(body);
         dbg.print(@current FnContext);
         panic("todo")
@@ -262,12 +275,18 @@ const wasm = (
         .span :: Span,
     ) -> ExportRef with Context => (
         let value_shape = &value |> Value.ensure_inferred_or(() => (
-            Diagnostic.report_and_unwind_fmt!(
-                :Error,
-                :Compiler,
-                "Can't compile uninferred values",
+            Diagnostic.report_and_unwind({
+                .severity = :Error,
+                .source = :Compiler,
+                .message = () => (
+                    locked_output.write_str(
+                        "Can't compile uninferred values to wasm, got "
+                    );
+                    Value.print(&value);
+                ),
                 .span,
-            )
+                .related = ArrayList.new(),
+            })
         ));
         match value_shape^ with (
             | :Fn ref f => compile_fn(f, .span)
