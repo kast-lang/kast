@@ -441,6 +441,10 @@ impl Module as module = (
             )'') |> Error.check;
         result
     );
+
+    const drop = (self :: Module) => (
+        @native "wasmtime_module_delete(\(self))";
+    );
 );
 
 const Instance = @opaque_type "wasmtime_instance_t";

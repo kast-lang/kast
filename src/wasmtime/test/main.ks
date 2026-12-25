@@ -42,6 +42,7 @@ let add_wat = (path :: &str) => (
             |> ArrayList.as_slice
     );
     let @"module" = wasmtime.Module.new(&engine, &wasm |> ArrayList.as_slice);
+    @defer wasmtime.Module.drop(@"module");
     let instance = &linker
         |> wasmtime.Linker.instantiate(&mut context, &@"module");
     &mut linker |> wasmtime.Linker.define_instance(&context, "", &instance);
