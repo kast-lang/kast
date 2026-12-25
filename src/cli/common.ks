@@ -12,6 +12,7 @@ use (import "../parser.ks").*;
 use (import "../hir/_lib.ks").*;
 use (import "../compiler/_lib.ks").*;
 use (import "../interpreter/_lib.ks").*;
+use (import "../backend/wasm/_lib.ks").*;
 use std.rc.Rc;
 
 const Common = (
@@ -177,6 +178,7 @@ const Common = (
         with Interpreter.FnsContext = interpreter_fns;
         with Interpreter.StateContext = interpreter_state;
         with Interpreter.Scope.Context = scope;
+        with wasm.Engine.Context = wasm.Engine.new();
         (
             # Prelude
             let prelude_path = "kast:std/implicit_prelude.ks";

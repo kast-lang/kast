@@ -1,4 +1,5 @@
 use (import "./_common.ks").*;
+const backend = import "./backend.ks";
 
 const super = @current_scope;
 
@@ -44,6 +45,7 @@ const Native = (
         (import "./array_list.ks")();
         (import "./fs.ks")();
         (import "./sys.ks")();
+        backend();
         map
     );
 

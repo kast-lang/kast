@@ -1,5 +1,6 @@
 const ExprShape = newtype (
     | :Unit
+    -- TODO :Claim
     | :Read PlaceExpr
     | :Type TyExpr
     | :Const Lazy.t[Place]
