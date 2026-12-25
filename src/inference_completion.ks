@@ -218,7 +218,16 @@ const InferenceCompletion = (
                 complete_assignee(assignee);
                 complete_place_expr(value);
             )
-            | :Native (_ :: RcStr) => ()
+            | :Native { .parts = ref parts } => (
+                for part in parts |> ArrayList.iter do (
+                    match part^ with (
+                        | :Raw (_ :: RcStr) => ()
+                        | :Interpolated ref expr => (
+                            complete_expr(expr);
+                        )
+                    );
+                );
+            )
             | :Stmt ref expr => complete_expr(expr)
             | :Then ref list => (
                 for expr in list |> ArrayList.iter do (

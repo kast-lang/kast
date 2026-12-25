@@ -35,10 +35,29 @@ const eval = (expr :: &Expr) -> Value => (
             :Type eval_ty(ty_expr),
             Ty.TYPE,
         )
-        | :Native ref s => (
+        | :Native { .parts = ref parts } => (
+            let name = with_return (
+                if parts |> ArrayList.length == 1 then (
+                    if parts^.[0] is :Raw ref s then (
+                        return s;
+                    );
+                );
+                let diagnostic = {
+                    .severity = :Error,
+                    .source = :Interpreter,
+                    .span,
+                    .message = () => (
+                        locked_output.write_str(
+                            "interpreter native must be a pure string"
+                        );
+                    ),
+                    .related = ArrayList.new(),
+                };
+                Diagnostic.report_and_unwind(diagnostic)
+            );
             Native.get(
                 &(@current Interpreter.StateContext)^.natives,
-                s,
+                name,
                 expr^^.ty,
                 .span,
             )

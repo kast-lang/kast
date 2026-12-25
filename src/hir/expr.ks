@@ -11,7 +11,7 @@ const ExprShape = newtype (
         .assignee :: Assignee,
         .value :: PlaceExpr,
     }
-    | :Native RcStr
+    | :Native NativeExpr.t
     | :Stmt Expr
     | :Then ArrayList.t[Expr]
     | :Fn {
@@ -54,6 +54,16 @@ const ExprShape = newtype (
         .value :: PlaceExpr,
         .cases :: ArrayList.t[MatchCase],
     }
+);
+
+const NativeExpr = (
+    module:
+
+    const t = newtype { .parts :: ArrayList.t[Part] };
+    const Part = newtype (
+        | :Raw RcStr
+        | :Interpolated Expr
+    );
 );
 
 const MatchCase = newtype {
