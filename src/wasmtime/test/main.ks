@@ -35,11 +35,10 @@ let print = (data :: Int32, length :: Int32) -> () => (
     wasmtime.Func.wrap(print, &mut context),
 );
 
-if std.sys.argc() < 2 then panic("give path to wasm (may be multiple)");
-
-for i in 1..std.sys.argc() do (
+let add_wat = (path :: &str) => (
+    let path = format!("\(std.path.dirname(__FILE__))/\(path)");
     let wasm = wasmtime.wat2wasm(
-        &std.fs.read_file_bytes(std.sys.argv_at(i))
+        &std.fs.read_file_bytes(&path |> as_str)
             |> ArrayList.as_slice
     );
     let @"module" = wasmtime.Module.new(&engine, &wasm |> ArrayList.as_slice);
@@ -47,6 +46,9 @@ for i in 1..std.sys.argc() do (
         |> wasmtime.Linker.instantiate(&mut context, &@"module");
     &mut linker |> wasmtime.Linker.define_instance(&context, "", &instance);
 );
+
+add_wat("1.wat");
+add_wat("2.wat");
 
 let memory = &linker
     |> wasmtime.Linker.get(&context, "", "memory")
